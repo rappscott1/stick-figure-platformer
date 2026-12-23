@@ -438,7 +438,7 @@ const LEVELS = [{
   top: -1400,
   ground: [
     { x: -200, steps: [[300, -1000], ...stairs(300, -1000, 12), [1440, -520], ...stairs(1440, -520, 10), [2460, -120], ...stairs(2460, -120, 10), [3420, 280], ...stairs(3420, 280, 4), [3900, 440]] },
-    { x: 4030, steps: [[4130, 440], [4190, 400], [4250, 360], [4310, 320], [5000, 280], ...stairsUp(5000, 280, 12), [6260, -200]] },
+    { x: 4000, steps: [[4130, 440], [4190, 400], [4250, 360], [4310, 320], [5000, 280], ...stairsUp(5000, 280, 12), [6260, -200]] },
     // the broken stairs: every piece has a monster on it
     { x: 6370, steps: [[6610, -160]] }, { x: 6720, steps: [[6960, -80]] }, { x: 7070, steps: [[7310, 0]] },
     { x: 7420, steps: [[7560, 0], ...stairs(7560, 0, 11), [10200, 440]] }
@@ -446,17 +446,17 @@ const LEVELS = [{
   // monsters crawl out of "from" and dig back in at "to". Nothing can hurt them!
   // every = seconds between groups; team = who comes, and how many seconds after the group starts
   burrows: [
-    { from: 1110, to: 345, speed: 125, every: 3, team: [["crawler", 0]] },
-    { from: 2095, to: 1390, speed: 145, every: 3.9, team: [["crawler", 0], ["crawler", 1.15]] },
-    { from: 2410, to: 3090, speed: 340, every: 2.7, team: [["roller", 0]] },
-    { from: 3840, to: 3240, speed: 110, every: 7, team: [["big", 0], ["hopper", 3.5]] },
-    { from: 4940, to: 4350, speed: 165, every: 4.6, team: [["crawler", 0], ["crawler", 1.2], ["big", 2.8]] },
-    { from: 5790, to: 5060, speed: 240, every: 3.7, team: [["roller", 0], ["roller", 1.15]] }, // rolling down at you
-    { from: 6575, to: 6405, speed: 95, every: 2.7, team: [["crawler", 0]] },
-    { from: 6925, to: 6755, speed: 85, every: 3, team: [["big", 0]] },
-    { from: 7275, to: 7105, speed: 95, every: 2.7, team: [["crawler", 0]] },
-    { from: 8290, to: 7600, speed: 150, every: 4.4, team: [["crawler", 0], ["big", 2.2]] },
-    { from: 7490, to: 8240, speed: 340, every: 4.4, team: [["roller", 1.1]] } // both ways at once!
+    { from: 1110, to: 345, speed: 110, every: 3.8, team: [["crawler", 0]] },
+    { from: 2095, to: 1390, speed: 120, every: 3.4, team: [["crawler", 0]] },
+    { from: 2410, to: 3090, speed: 300, every: 3.6, team: [["roller", 0]] },
+    { from: 3840, to: 3240, speed: 110, every: 8, team: [["big", 0], ["hopper", 4]] },
+    { from: 4940, to: 4350, speed: 135, every: 5, team: [["crawler", 0], ["big", 2.5]] },
+    { from: 5790, to: 5060, speed: 210, every: 3.4, team: [["roller", 0]] }, // rolling down at you
+    { from: 6575, to: 6405, speed: 80, every: 3.6, team: [["crawler", 0]] },
+    { from: 6925, to: 6755, speed: 75, every: 4, team: [["crawler", 0]] },
+    { from: 7275, to: 7105, speed: 80, every: 3.6, team: [["crawler", 0]] },
+    { from: 8290, to: 7600, speed: 120, every: 4.4, team: [["crawler", 0]] },
+    { from: 7490, to: 8240, speed: 290, every: 4.4, team: [["roller", 2.2]] } // both ways at once!
   ],
   platforms: [
     { x: 3662, y: 522, w: 46 }, { x: 3650, y: 440, w: 70 }, { x: 6870, y: -80, w: 70 }, // ways out of the secret tunnels
@@ -467,15 +467,15 @@ const LEVELS = [{
   dome: { x: 9500, y: 440, r: 135 },
   notInBox: ["giant"], // being a giant makes this level too easy, so the mystery box never gives it
   powers: [{ x: 4220, y: 315, type: "mystery" }],
-  spikes: [], pitSpikes: [[3900, 4030], [6260, 6370], [6610, 6720], [6960, 7070], [7310, 7420]],
-  checkpoints: [{ x: 2170, y: -120 }, { x: 4080, y: 440 }, { x: 6010, y: -200 }, { x: 8420, y: 440 }],
-  hearts: [{ x: 1290, y: -565 }, { x: 3180, y: 235 }, { x: 5900, y: -245 }, { x: 8350, y: 395 }],
+  spikes: [], pitSpikes: [[3900, 4000], [6260, 6370], [6610, 6720], [6960, 7070], [7310, 7420]],
+  checkpoints: [{ x: 1330, y: -520 }, { x: 2170, y: -120 }, { x: 4080, y: 440 }, { x: 4985, y: 280 }, { x: 6010, y: -200 }, { x: 7455, y: 0 }, { x: 8420, y: 440 }],
+  hearts: [{ x: 1290, y: -565 }, { x: 3180, y: 235 }, { x: 4900, y: 235 }, { x: 5900, y: -245 }, { x: 7480, y: -45 }, { x: 8350, y: 395 }, { x: 8470, y: 395 }],
   // trap: this gate slams shut behind you when you walk into the boss's arena
   gates: [{ x: 8560, y: 440, beat: [0], trap: true }, { x: 9350, y: 440, beat: [0] }],
-  enemies: [{ x: 9150, y: 440, min: 8640, max: 9270, big: true, hp: 5, boss: "mama", name: "MAMA MONSTER", arena: [8640, 9340] },
+  enemies: [{ x: 9150, y: 440, min: 8640, max: 9270, big: true, hp: 4, boss: "mama", name: "MAMA MONSTER", arena: [8640, 9340] },
     // the soft ones: you can beat these. Spitters throw slime, swoopers dive at you
-    ...[[1230, -520], [1770, -280], [3150, 280], [4780, 280], [5880, -200], [7530, 0], [8330, 440]].map(([x, y]) => ({ x, y, min: x, max: x, spitter: true })),
-    ...[[700, -900], [1590, -590], [3500, 120], [4560, 90], [5400, -190], [6840, -250], [7900, 30]].map(([x, y]) => ({ x, y, min: x - 90, max: x + 90, swooper: true, hp: 1 }))
+    ...[[1230, -520], [3150, 280], [5880, -200], [8330, 440]].map(([x, y]) => ({ x, y, min: x, max: x, spitter: true })),
+    ...[[1590, -590], [3500, 120], [5400, -190], [7900, 30]].map(([x, y]) => ({ x, y, min: x - 90, max: x + 90, swooper: true, hp: 1 }))
   ],
   signs: [
     { x: 215, y: -1000, text: ["SPIKY? JUMP!", "soft? bop them!"] },
@@ -2671,25 +2671,25 @@ function swoopThink(e, dx, dt) {
 
 // Mama Monster: too spiky to hit, until she charges into a gate and flips onto her back
 function mamaThink(e, dx, dt, awake) {
-  const angry = e.hp <= 2; e.vx = 0;
+  const angry = e.hp <= 1; e.vx = 0;
   if (e.mode === "walk") { // asleep, or waddling toward you
     if (!awake) { e.t = 0.8; return true; }
-    e.dir = Math.sign(dx) || 1; e.vx = e.dir * 70; if (e.t <= 0) { e.mode = "windup"; e.t = angry ? 0.55 : 0.75; e.bounces = angry ? 1 : 0; beep(80, 140, 0.5, "sawtooth", 0.08); }
+    e.dir = Math.sign(dx) || 1; e.vx = e.dir * 70; if (e.t <= 0) { e.mode = "windup"; e.t = angry ? 0.8 : 1; e.bounces = angry ? 1 : 0; beep(80, 140, 0.5, "sawtooth", 0.08); }
   } else if (e.mode === "windup") { if (e.t <= 0) { e.mode = "charge"; e.t = 9; } }
   else if (e.mode === "charge") {
-    e.vx = e.dir * (angry ? 500 : 430);
+    e.vx = e.dir * (angry ? 430 : 370);
     if ((e.dir > 0 && e.x >= e.max - 1) || (e.dir < 0 && e.x <= e.min + 1)) { // crash!
       e.vx = 0; shake = 0.35; puff(e.x + e.dir * 60, e.y - 50, 14, INK); beep(120, 45, 0.3, "square", 0.1);
-      if (e.bounces > 0) { e.bounces--; e.dir *= -1; e.mode = "windup"; e.t = 0.42; }
-      else { e.mode = "dizzy"; e.t = angry ? 2 : 2.5; }
+      if (e.bounces > 0) { e.bounces--; e.dir *= -1; e.mode = "windup"; e.t = 0.75; }
+      else { e.mode = "dizzy"; e.t = angry ? 2.6 : 3; }
     }
   } else if (e.mode === "dizzy") { if (e.t <= 0) getUp(e); }
-  else if (e.mode === "getup" && e.t <= 0) { e.mode = "walk"; e.t = angry ? 0.35 : 0.7; }
+  else if (e.mode === "getup" && e.t <= 0) { e.mode = "walk"; e.t = angry ? 0.8 : 1; }
   return true;
 }
 function getUp(e) {
-  e.mode = "getup"; e.t = 0.6; e.inv = 0.6;
-  if (e.hp <= 3) { monsters.push({ ...KINDS.crawler, kind: "crawler", x: 9260, to: 8630, y: 440, dir: -1, speed: 135, age: 0, lift: 0 }); puff(9260, 430, 8, INK); } // calls one of her babies
+  e.mode = "getup"; e.t = 1.1; e.inv = 1.1;
+  if (e.hp === 2) { monsters.push({ ...KINDS.crawler, kind: "crawler", x: 9260, to: 8630, y: 440, dir: -1, speed: 110, age: 0, lift: 0 }); puff(9260, 430, 8, INK); } // calls one of her babies
 }
 
 // The Big Boss. Full health: teleport gun + sword. Half health: angry, ray gun + punching glove
@@ -3560,7 +3560,7 @@ function monster(m) { // the bug from the stairs drawing: round back, toothy fro
   g.restore();
 }
 function mama(e) {
-  const m = { kind: "mama", w: 150, h: 92, x: e.x, y: e.y, dir: e.dir, age: e.mode === "charge" ? time * 1.6 : e.mode === "walk" && !e.awake ? 0 : time * 0.6, lift: 0, angry: e.hp <= 2 };
+  const m = { kind: "mama", w: 150, h: 92, x: e.x, y: e.y, dir: e.dir, age: e.mode === "charge" ? time * 1.6 : e.mode === "walk" && !e.awake ? 0 : time * 0.6, lift: 0, angry: e.hp <= 1 };
   g.save(); if (e.inv > 0 && Math.floor(time * 24) % 2) g.globalAlpha = 0.45;
   if (e.mode === "windup") g.translate(Math.sin(time * 60) * 4, 0);
   if (e.mode === "dizzy" || e.mode === "ko") { // flipped over, legs in the air
