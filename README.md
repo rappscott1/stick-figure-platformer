@@ -1,6 +1,6 @@
 # Battle Royale
 
-A hand-drawn stick-figure platformer with 13 levels, bosses, secret tunnels and a coin shop.
+A hand-drawn stick-figure platformer with 13 levels in four themes (castle, water, snow and moon), bosses, secret tunnels and a coin shop.
 
 ## Play
 
@@ -14,6 +14,7 @@ A hand-drawn stick-figure platformer with 13 levels, bosses, secret tunnels and 
 | E | Shoot bow |
 | Q | Throw bomb |
 | F | Shield |
+| L | Pick a level (from the title screen) |
 | B | Shop (from the title screen) |
 
 You start without weapons and buy them in the shop. On phones and tablets, touch buttons appear on screen.
@@ -25,5 +26,6 @@ Everything is in `index.html`:
 
 - `TUNE`: how the game feels (gravity, speed, coin rewards)
 - `SHOP`: upgrades, prices and when they unlock
-- `LEVELS`: the level layouts
+- `LEVELS`: the level layouts, in playing order
+- `THEMES`: the rows on the "Pick a level" screen
 - `UNLOCK_ALL`: set to `true` to open every level for testing
