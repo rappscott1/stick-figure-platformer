@@ -1315,7 +1315,7 @@ const LEVELS = [{
 LEVELS.forEach((q, i) => { q.name = "Lv" + (i + 1); }); // the number comes from where it sits in the list
 // Dragon flights (part 9) sit at the END of the list, so the other levels keep their numbers. "after" = the level they come after.
 // waves: [second, who, ...where they stand (0 to 900)]. ":" = what he drops, and then he glows gold.
-//   p = peasant, a = archer, k = knight, h = hay cart, f = wagon with a flag, c = crow
+//   p = peasant, a = archer, k = knight, h = hay cart, f = wagon with a flag, c = crow, t = tower, g = catapult, n = net cart
 //   fast, wide and hot make the fire better for everybody, for good. The rest is only for whoever beats him
 const WALKS = LEVELS.length; // how many ordinary levels there are
 const flight = q => ({ theme: "castle", after: "dragon", exit: 0, width: 900, minX: 0, start: { x: 0, y: 0 }, ground: [], platforms: [], checkpoints: [], hearts: [], enemies: [], gates: [], spikes: [], pitSpikes: [], signs: [], coins: [], ...q });
@@ -1339,12 +1339,32 @@ LEVELS.push(flight({
       [108.5, "a", 200, 350, "500:heart", 650], [111, "k", 300, 450, 600]
     ]
   }
+}), flight({
+  id: "flight2", name: "F2", title: "The Siege Road", song: 20,
+  flight: {
+    n: 2, stops: [0, 52, 102, 150], boss: 150, name: "BIG BERTHA", bertha: 520, land: "siege", start: { fast: 2, wide: 2, hot: 1 }, // your dragon remembers the fire from flight 1
+    say: { big: "BIG BERTHA!", small: "Burn her while they load the next rock", t: 2.8 },
+    tip: ["Red circle = a rock lands there. Slide away!", "Red circle = a rock lands there. Fly away!"],
+    walls: [[26, 300], [42, 600], [62, 450, "door"], [81, 210], [97, 650, "door"], [118, 280], [130, 450, "door"]], // [second, where the gap is, shut by a door?]
+    waves: [
+      [4, "a", 300, 600], [6.5, "g", 450], [9, "p", 200, 330, 570, 700], [11, "a", 250, "650:heart"],
+      [13.5, "t", 220], [14.5, "a", 560, 700], [17, "g", "680:shield"], [17.5, "p", 560, 780], [20, "t", 640], [20.5, "k", 300, 420], [23, "c", 200, 320, 440, 560],
+      [29, "a", 600, 740], [30, "g", 200], [32, "f", "450:hot"], [32, "k", 340, 560], [35, "n", "300:roar"], [36, "a", 560, 700], [38, "n", 650], [38.5, "p", 200, 320, 440],
+      [44.5, "t", 200, 700], [46, "a", "450:heart"], [48, "c", 700, 580, 460, 340, 220],
+      [55, "g", 250, 650], [56.5, "a", 450], [58, "k", "450:meteor"], [58.5, "p", 300, 600], [64.5, "t", 450], [65.5, "a", 250, 650], [68, "n", 200, "700:baby"], [69.5, "h", 450], [69.5, "k", 360, 540],
+      [73, "f", "250:fast"], [73, "t", 420], [74.5, "g", 680], [77, "c", 180, 300, 420, 540, "660:speed"], [83.5, "g", 450], [84, "a", 600, 740], [85.5, "k", 250, 380],
+      [88, "t", 300, 600], [89.5, "a", "450:heart"], [91.5, "n", 200, 700], [92.5, "h", 330, 570], [92.5, "p", 250, 410, 650],
+      [105, "t", 450], [106, "a", 250, "350:ice", 550, 650], [108.5, "g", 200, 700], [110.5, "k", 330, 450, 570], [113, "f", "620:hot"], [113, "n", 400], [114, "a", 200, 300],
+      [120.5, "t", 640], [121.5, "g", 200], [122, "c", 720, 600, 480, 360], [124, "a", "450:heart", 580], [126, "h", 250, 450, 650], [126, "k", 350, 550],
+      [133, "t", 200, 700], [134, "g", 450], [136, "n", 330, "570:spin"], [138, "a", 200, 330, "460:shield", 590, 720], [141, "k", 250, 450, 650], [142.5, "g", 300, 600], [145, "p", 200, 320, 440, 560, 680]
+    ]
+  }
 }));
 // the order you play them in: every flight comes right after its level
 const ORDER = LEVELS.slice(0, WALKS).flatMap((q, i) => [i, ...LEVELS.map((f, k) => k).filter(k => k >= WALKS && LEVELS[k].after === q.id)]);
 const nextOf = i => ORDER[ORDER.indexOf(i) + 1]; // undefined after the last one
 const levelWord = i => LEVELS[i].flight ? `Dragon Flight ${LEVELS[i].flight.n}` : `Level ${i + 1}`;
-const playWord = i => LEVELS[i].flight ? "Play Dragon Flight" : `Play level ${i + 1}`;
+const playWord = i => LEVELS[i].flight ? `Play Dragon Flight ${LEVELS[i].flight.n}` : `Play level ${i + 1}`;
 const rank = i => LEVELS[i].flight ? LEVELS.findIndex(q => q.id === LEVELS[i].after) + 1 : i; // how many levels come before it (flights don't count)
 const THEMES = [
   { id: "castle", name: "Castle", color: "#eee6d6" }, { id: "water", name: "Water", color: "#cfe2ea" },
@@ -1837,6 +1857,21 @@ const SONGS = [{ // level 1
   chordsA: [[0, 4, 7], [5, 9, 12], [-3, 0, 4], [-5, -1, 2]],
   chordsB: [[0, 4, 7], [5, 9, 12], [-3, 0, 4], [-5, -1, 2]],
   song: ["build", "dropB", "dropA", "chill", "build", "dropA", "dropB"]
+}, { // 20: The Siege Road, a heavy march
+  bpm: 144, root: 110, volume: 0.5,
+  tuneA: [
+    "12 . 12 12 15 . 12 . 19 . . . 17 . 15 .",
+    "12 . 12 12 15 . 17 . 14 . . . 10 . 14 .",
+    "8 . 8 8 12 . 15 . 20 . . . 19 . 15 .",
+    "7 . 7 7 11 . 14 . 19 . 17 . 14 . 11 ."],
+  tuneB: [
+    "24 . . 22 24 . 19 . 15 . 19 . 24 . 27 .",
+    "26 . . 24 26 . 22 . 17 . 22 . 26 . 22 .",
+    "24 . . 22 20 . 15 . 12 . 15 . 20 . 24 .",
+    "23 . . 19 23 . 26 . 23 . 19 . 14 . 11 ."],
+  chordsA: [[0, 3, 7], [-2, 2, 5], [-4, 0, 3], [-5, -1, 2]],
+  chordsB: [[0, 3, 7], [-2, 2, 5], [-4, 0, 3], [-5, -1, 2]],
+  song: ["build", "dropA", "dropB", "chill", "build", "dropB", "dropA"]
 }];
 let MUSIC, TUNES, STEP;
 function pickSong(i) {
@@ -3355,8 +3390,9 @@ function makePlayer(hp) {
 // you can only play levels you've reached: beat one to unlock the next
 const isOpen = i => UNLOCK_ALL || cheat("levels") || i === 0 || !!(bank.done[LEVELS[i].id] || bank.open[LEVELS[i].id] || bank.done[LEVELS[ORDER[ORDER.indexOf(i) - 1]].id]);
 const allDone = () => LEVELS.every(q => q.flight || bank.done[q.id]);
+const gotPast = i => { const k = ORDER.slice(ORDER.indexOf(i)).find(k => !LEVELS[k].flight); return k !== undefined && !!(bank.open[LEVELS[k].id] || bank.done[LEVELS[k].id]); }; // did you reach the ordinary level after this flight?
 const furthest = () => { // the first one you haven't beaten. If you got past a flight before it was there, you don't have to go back for it
-  const i = UNLOCK_ALL ? undefined : ORDER.find(i => !bank.done[LEVELS[i].id] && !(LEVELS[i].flight && nextOf(i) !== undefined && (bank.open[LEVELS[nextOf(i)].id] || bank.done[LEVELS[nextOf(i)].id]))); return i === undefined ? WALKS - 1 : i; };
+  const i = UNLOCK_ALL ? undefined : ORDER.find(i => !bank.done[LEVELS[i].id] && !(LEVELS[i].flight && gotPast(i))); return i === undefined ? WALKS - 1 : i; };
 const nextLevel = () => nextOf(level) !== undefined ? nextOf(level) : allDone() || UNLOCK_ALL ? 0 : furthest(); // after a win
 let lockMsg = { text: "", t: 0 };
 function pickLevel(i) {
@@ -6011,7 +6047,7 @@ function drawLevels() { // pick a level: one row for each theme, up to 10 in a r
     const row = ORDER.filter(i => LEVELS[i].theme === t.id), step = (VW - x0 - 30) / Math.max(10, row.length), bw = Math.min(82, step - 8);
     row.forEach((i, k) => {
       const x = x0 + k * step, open = isOpen(i), fly = !!LEVELS[i].flight;
-      if (fly && open) { button(x, y + 12, bw, 62, "", () => pickLevel(i), { fill: i === now && !bank.done[LEVELS[i].id] ? "#f6c945" : "#dcebc9" }); for (const d of [-1, 1]) wing(x + bw / 2 + d * 3, y + 48, d, bw / 116, 0.3); write("fly", x + bw / 2, y + 69, 16, { bold: true }); }
+      if (fly && open) { button(x, y + 12, bw, 62, "", () => pickLevel(i), { fill: i === now && !bank.done[LEVELS[i].id] ? "#f6c945" : "#dcebc9" }); for (const d of [-1, 1]) wing(x + bw / 2 + d * 3, y + 48, d, bw / 116, 0.3); write(`fly ${LEVELS[i].flight.n}`, x + bw / 2, y + 69, 16, { bold: true, max: bw - 6 }); }
       else button(x, y + 12, bw, 62, open ? String(i + 1) : "", () => pickLevel(i), { size: 32, fill: !open ? "#ddd5c5" : i === now && !bank.done[LEVELS[i].id] ? "#f6c945" : "#fffaf0", col: open ? INK : SOFT });
       if (!open) padlock(x + bw / 2, y + 43, i);
       else if (bank.done[LEVELS[i].id]) pencil([[x + bw - 21, y + 23], [x + bw - 15, y + 30], [x + bw - 5, y + 14]], { col: GREEN, w: 4, seed: i + 420, amp: 0.5 }); // beaten
@@ -6140,7 +6176,7 @@ function drawPanels() { // the touch buttons, and everything that lies on top of
   if (state === "win" && winT > (L.rocket || L.tower ? 2 : 0.6)) {
     const s = Math.floor(playTime);
     const n = nextLevel(), more = n > 0, over = net && level === GROUP_LEVELS - 1, fly = more && !!LEVELS[n].flight;
-    if (L.flight) { panel("What a flight!", [], RED); flightStars(248); write(`Your dragon needs a nap. Next: ${levelWord(n)}, ${LEVELS[n].title}`, VW / 2, 330, 20, { max: 500 }); write(net && !net.host ? "Waiting for the host" : `${touch ? "Tap" : "Click"} to visit the shop`, VW / 2, 362, 20); }
+    if (L.flight) { panel("What a flight!", [], RED); flightStars(248); write(`${fly ? "Your dragon wants more!" : "Your dragon needs a nap."} Next: ${levelWord(n)}, ${LEVELS[n].title}`, VW / 2, 330, 20, { max: 500 }); write(net && !net.host ? "Waiting for the host" : `${touch ? "Tap" : "Click"} to ${fly ? "fly on" : "visit the shop"}`, VW / 2, 362, 20); }
     else if (net) panel(over ? "You did it, TOGETHER!" : "You made it!", [`Time  ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}      Coins  +${earned}      Tries left  ${net.tries}`, over ? "That's all the group levels for now. More are coming!" : `Next: ${levelWord(n)}, ${LEVELS[n].title}`, net.host ? over ? "Click to play again" : fly ? "Click to fly!" : "Click to visit the shop" : "Waiting for the host"], RED);
     else panel(more ? "You made it!" : `You beat all ${WALKS} levels!`, [`Time  ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}      Lives lost  ${tries}      Coins  +${earned}`, more ? `Next: ${levelWord(n)}, ${LEVELS[n].title}` : "To the moon and back! Thanks for playing!", fly ? "Click to fly!" : "Click to visit the shop"], RED);
   }
@@ -6154,7 +6190,7 @@ function drawPanels() { // the touch buttons, and everything that lies on top of
       A group game has its own coins and upgrades (GROUP_SAVE). It never touches the saved game for playing alone.
    ============================================================ */
 const GROUP_LEVELS = 10;       // how many levels are ready for groups, counting from level 1
-const GROUP_VER = 8;           // raise this when the messages change, so old pages don't join new ones
+const GROUP_VER = 9;           // raise this when the messages change, so old pages don't join new ones
 const ROOM = "stickfig-battle-room-";
 const GROUP = { max: 5, tries: 3, back: 3, ghost: 5, comeBack: 12, away: 760, homeWait: 20, shopWait: 5, rate: 0.05 };
 const CREW = [{ name: "BLUE", col: "#2f62b5", pale: "#d5e1f5" }, { name: "GREEN", col: "#33803d", pale: "#d3ebd2" }, { name: "ORANGE", col: "#cf6a12", pale: "#fbe2c8" }, { name: "PURPLE", col: "#8138ab", pale: "#e8d6f3" }, { name: "PINK", col: "#d13f8a", pale: "#fad5e6" }];
@@ -6764,7 +6800,7 @@ function drawGroup() {
   rosterRow(302, true); button(20, 18, 110, 42, "Leave", () => leaveGroup(), { size: 20, fill: "#fffaf0" }); const n = online();
   if (net.host) { button(VW / 2 - 160, 378, 320, 70, n > 1 ? `Start with ${n} players!` : "Start by myself", () => hostStart(0, true), { size: 28, fill: n > 1 ? "#dd6a5f" : "#fffaf0" }); write("Friends can join any time, even in the middle of a level", VW / 2, 472, 19, { bold: true, col: GREEN, max: VW - 60 }); if (n > 1) write("Don't know somebody? Tap them twice to take them out", VW / 2, 494, 16, { col: SOFT, max: VW - 60 }); }
   else write(hostAway() ? "Waiting for the host..." : "The host starts the game", VW / 2, 420, 28, { bold: true });
-  write(`Level 1${GROUP_LEVELS > 1 ? ` to ${GROUP_LEVELS}, and a dragon flight` : ""}  •  more monsters, and a tougher boss`, VW / 2, 516, 17, { col: SOFT });
+  write(`Level 1${GROUP_LEVELS > 1 ? ` to ${GROUP_LEVELS}, and the dragon flights` : ""}  •  more monsters, and a tougher boss`, VW / 2, 516, 17, { col: SOFT });
 }
 function drawGroupMenu() { // the pause button in a group. The game goes on!
   g.fillStyle = "rgba(243,237,225,.8)"; g.fillRect(0, 0, VW, VH); write("The game goes on!", VW / 2, 74, 38, { bold: true, col: RED }); write(`Code  ${net.code}`, VW / 2, 112, 24, { bold: true });
@@ -6808,40 +6844,44 @@ const POWERS = ["roar", "meteor", "ice", "spin"];
 // every = seconds between shots, at = when in that time he lets go, r = how big he is, sway = how far he walks
 const FOLK = {
   p: { hp: 1, r: 17, every: 2.3, at: 1.8, sway: 38, shot: "stone" }, a: { hp: 2, r: 17, every: 2.1, at: 1.6, sway: 10, shot: "arrow" },
-  k: { hp: 4, r: 20, every: 2.7, at: 2.2, sway: 16, shot: "spear" }, h: { hp: 3, r: 30, sway: 26 }, f: { hp: 8, r: 34, sway: 50 }, c: { hp: 1, r: 16, sway: 70, fly: true }
+  k: { hp: 4, r: 20, every: 2.7, at: 2.2, sway: 16, shot: "spear" }, h: { hp: 3, r: 30, sway: 26 }, f: { hp: 8, r: 34, sway: 50 }, c: { hp: 1, r: 16, sway: 70, fly: true },
+  t: { hp: 30, r: 38, every: 3.6, at: 2.3, sway: 0, shot: "bolt" }, g: { hp: 18, r: 34, every: 3.4, at: 2.4, sway: 0, shot: "rock" }, n: { hp: 6, r: 28, every: 3, at: 2.2, sway: 30, shot: "net" }, d: { hp: 36, r: 62, sway: 0 }
 };
-const THROWN = { stone: { v: 160, r: 7, hit: 1 }, arrow: { v: 262, r: 6, hit: 2 }, spear: { v: 300, r: 8, hit: 3 }, barrel: { v: 185, r: 21, hit: 5 } };
+const THROWN = { stone: { v: 160, r: 7, hit: 1 }, arrow: { v: 262, r: 6, hit: 2 }, spear: { v: 300, r: 8, hit: 3 }, barrel: { v: 185, r: 21, hit: 5 }, bolt: { v: 600, r: 9, hit: 5 }, rock: { v: 0, r: 62, hit: 5 }, net: { v: 215, r: 20, hit: 1 } };
+const BIG = ["h", "f", "t", "g", "n", "d"]; // these don't run away, they go BOOM
 const flyX = f => Math.max(40, Math.min(SKY.w - 40, f.x + Math.sin(F.t * (f.k === "c" ? 2.2 : 0.8) + f.off * 3) * FOLK[f.k].sway));
 const flyY = f => (F.t - f.s) * (f.k === "c" ? 185 : SKY.pace) - 40;
 const flyPhase = f => FOLK[f.k].every ? ((F.t + f.off) % FOLK[f.k].every) / FOLK[f.k].every : 0;
 const shieldRaised = f => f.k === "k" && flyPhase(f) < 0.62 && !f.ice && !f.stun; // the knight has to lower his shield to throw
 const onScreen = f => f.hp > 0 && F.t > f.s && flyY(f) < VH + 40;
-const bossOn = () => F.t >= L.flight.boss;
+const bossOn = () => F.t >= L.flight.boss, bossDead = () => F.boss[F.boss.length - 1] <= 0;
+const bossX = () => isBertha() ? berthaX() : wagonX(), bossY = () => isBertha() ? berthaY() : wagonY();
 const wagonX = () => SKY.w / 2 + Math.sin((F.t - L.flight.boss) * 0.55) * (F.boss.slice(0, 4).some(h => h > 0) ? 230 : 90);
 const wagonY = () => Math.min(122, -130 + (F.t - L.flight.boss) * 84) + (F.won ? F.won * 10 : 0);
 const WHEELS = [[-112, -36], [112, -36], [-112, 44], [112, 44]];
-const wheelsLeft = () => F.boss.slice(0, 4).filter(h => h > 0).length;
-const bossFull = () => L.flight.wheel * 4 + L.flight.body;
+const wheelsLeft = () => isBertha() ? 0 : F.boss.slice(0, 4).filter(h => h > 0).length;
+const bossFull = () => isBertha() ? L.flight.bertha : L.flight.wheel * 4 + L.flight.body;
 
 function flightCast() { // turns the list of the level into people. In a group there are more of them
   const out = [], add = (s, k, x, drop) => out.push({ s, k, x, drop, hp: FOLK[k].hp, off: (rnd(out.length + 900) + 0.5) * 3, ice: 0, stun: 0 });
   for (const [s, k, ...who] of L.flight.waves) for (const w of who) { const [x, drop] = String(w).split(":"); add(s, k, +x, drop); }
+  for (const [s, x, door] of L.flight.walls || []) if (door) add(s, "d", x);
   const end = L.flight.boss, gifts = ["heart", "roar", "shield", "meteor", "baby", "ice", "heart", "spin"]; // helpers of the boss: they keep coming
   for (let i = 0; i < 40; i++) { const s = end + 9 + i * 6.5, k = i % 3 === 1 ? "p" : "a", side = i % 2 ? 1 : -1; add(s, k, 450 + side * 350, i % 2 ? gifts[(i >> 1) % 8] : undefined); add(s + 0.8, k, 450 + side * 290); }
   if (net && net.n > 1) out.slice().forEach((f, i) => { // nearly as many again for each extra player
-    const n = Math.floor((net.n - 1) * 0.8 + rnd(i + 40) + 0.5); if (f.k === "f") return;
+    const n = Math.floor((net.n - 1) * ("tg".includes(f.k) ? 0.4 : 0.8) + rnd(i + 40) + 0.5); if (f.k === "f" || f.k === "d") return;
     for (let j = 0; j < n; j++) add(f.s + 0.8 + rnd(i * 5 + j) * 1.4, f.k, 70 + ((f.x + 137 * (j + 1) + rnd(i + j * 9) * 60) % 760), f.drop && !LASTING[f.drop] && j % 2 === 0 ? f.drop : undefined);
   });
   return out;
 }
 function startFlight() {
-  F = { t: 0, scroll: 0, go: 0, at: 0, up: { fast: 0, wide: 0, hot: 0 }, given: {}, tries: SKY.tries, foes: flightCast(), boss: [], shots: [], flames: [], loot: [], burns: [], booms: [], rings: [], quiet: 0, won: 0, told: false, sent: 0, falls: 0, mine: 0, id: 0, clank: 0 };
+  F = { t: 0, scroll: 0, go: 0, at: 0, up: { fast: 0, wide: 0, hot: 0, ...L.flight.start }, given: {}, tries: SKY.tries, foes: flightCast(), boss: [], shots: [], flames: [], loot: [], burns: [], booms: [], rings: [], quiet: 0, won: 0, told: false, sent: 0, falls: 0, mine: 0, id: 0, clank: 0 };
   F.me = { hold: null }; flightAgain(0);
 }
 function flightAgain(at) { // (back) at a checkpoint. The fire you won stays yours
-  F.at = at; F.t = L.flight.stops[at]; F.boss = [...WHEELS.map(() => L.flight.wheel), L.flight.body]; F.shots = []; F.flames = []; F.loot = []; F.booms = []; F.burns = []; F.quiet = 0; F.won = 0;
+  F.at = at; F.t = L.flight.stops[at]; F.boss = isBertha() ? [L.flight.bertha] : [...WHEELS.map(() => L.flight.wheel), L.flight.body]; F.shots = []; F.flames = []; F.loot = []; F.booms = []; F.burns = []; F.quiet = 0; F.won = 0;
   F.foes.forEach((f, i) => { f.hp = f.s < F.t ? 0 : FOLK[f.k].hp; f.ice = f.stun = 0; if (F.given[i]) f.drop = "heart"; });
-  const slot = net ? net.me : 0; Object.assign(F.me, { x: 450 + [0, -120, 120, -240, 240][slot], y: 430, vx: 0, vy: 0, hp: SKY.hp, safe: 2.5, dead: 0, ghost: false, wait: 0, shield: 0, baby: 0, fast: 0, spin: 0, cool: 0.6 });
+  const slot = net ? net.me : 0; Object.assign(F.me, { x: 450 + [0, -120, 120, -240, 240][slot], y: 430, vx: 0, vy: 0, hp: SKY.hp, safe: 2.5, dead: 0, ghost: false, wait: 0, shield: 0, baby: 0, fast: 0, spin: 0, slow: 0, cool: 0.6 }); F.turn = -1;
   F.tx = F.me.x; F.ty = F.me.y;
 }
 // everybody who's flying: slot, and where. Friends come from their own devices
@@ -6853,18 +6893,18 @@ function updateFlight(dt) {
   steerDragon(dt);
   for (const f of F.foes) { f.ice = Math.max(0, f.ice - dt); f.stun = Math.max(0, f.stun - dt); f.ouch = Math.max(0, (f.ouch || 0) - dt); }
   if (!guest()) flightHost(dt, was);
-  updateFlames(dt); updateThrown(dt); updateTreats(dt);
+  updateFlames(dt); updateThrown(dt); hitWalls(); updateTreats(dt);
   for (const b of F.burns) { b.t -= dt; b.x += b.dir * 150 * dt; b.y += SKY.pace * dt; } F.burns = F.burns.filter(b => b.t > 0);
   for (const b of F.rings) b.t += dt; F.rings = F.rings.filter(b => b.t < 0.6);
   for (const b of F.booms) if ((b.t -= dt) <= 0) { F.rings.push({ x: b.x, y: b.y, t: 0, r: 120, col: "#ec8a4c" }); puff(b.x, b.y, 22, RED); shake = 0.25; beep(150, 35, 0.5, "sawtooth", 0.1); if (b.mine) blastAt(b.x, b.y, 118, 8); } F.booms = F.booms.filter(b => b.t > 0);
   if (!F.told && F.foes.some(f => f.drop && onScreen(f) && flyY(f) > 60)) { F.told = true; notice = { big: "Burn the GOLDEN ones!", small: "They always drop something good", t: 2.6 }; }
   for (let i = 0; i < L.flight.stops.length; i++) if (was < L.flight.stops[i] && F.t >= L.flight.stops[i] && i > F.at) { F.at = i; sfx.flag(); notice = i === L.flight.stops.length - 1 ? { ...L.flight.say } : { big: "Checkpoint!", small: "", t: 1.6 }; }
-  const winning = F.boss[4] <= 0; if (winning) { if (!F.won) { F.shots = []; for (let i = 0; i < 6; i++) F.rings.push({ x: wagonX() + rnd(i) * 200, y: wagonY() + rnd(i + 9) * 120, t: -i * 0.18, r: 90, col: "#ec8a4c" }); shake = 0.5; beep(140, 30, 0.9, "sawtooth", 0.12); notice = { big: "You did it!", small: "", t: 2.4 }; } F.won += dt; }
+  const winning = bossDead(); if (winning) { if (!F.won) { F.shots = []; for (let i = 0; i < 6; i++) F.rings.push({ x: bossX() + rnd(i) * 200, y: bossY() + rnd(i + 9) * 120, t: -i * 0.18, r: 90, col: "#ec8a4c" }); shake = 0.5; beep(140, 30, 0.9, "sawtooth", 0.12); notice = { big: "You did it!", small: "", t: 2.4 }; } F.won += dt; }
   if (F.won > 2.8 && state === "play" && !guest()) { if (net) { tell({ t: "win" }); groupWin(); } else { state = "win"; winT = 0; endRound(true); saveBank(); sfx.win(); } }
 }
 function steerDragon(dt) {
-  const me = F.me, v = me.fast > 0 ? SKY.fast : SKY.speed, x0 = me.x, y0 = me.y; attackPressed = false;
-  for (const k of ["safe", "baby", "fast", "spin"]) me[k] = Math.max(0, me[k] - dt);
+  const me = F.me, v = (me.fast > 0 ? SKY.fast : SKY.speed) * (me.slow > 0 ? 0.4 : 1), x0 = me.x, y0 = me.y; attackPressed = false;
+  for (const k of ["safe", "baby", "fast", "spin", "slow"]) me[k] = Math.max(0, me[k] - dt);
   if (me.dead > 0) { jumpPressed = 0; me.y += 60 * dt; if ((me.dead -= dt) <= 0) flightFell(); return; }
   const h = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), u = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0), n = Math.hypot(h, u) || 1;
   if (h || u) { F.tx = me.x + h / n * v * dt; F.ty = me.y + u / n * v * dt; }
@@ -6903,6 +6943,7 @@ function updateFlames(dt) {
     for (let k = 0; k < F.foes.length; k++) { const f = F.foes[k]; if (f.s > F.t) continue; if (f.hp > 0 && onScreen(f) && Math.hypot(flyX(f) - s.x, flyY(f) - s.y) < FOLK[f.k].r + r) { i = k; break; } }
     if (i >= 0) { const f = F.foes[i]; s.gone = true; if (shieldRaised(f) && Math.abs(s.vx) < 60 && s.hot < 3) { puff(s.x, s.y, 3, BLUE); if (s.mine) clank(); } else { f.ouch = 0.1; if (s.mine) burn(i, FIRE.hit[s.hot]); } continue; }
     if (!bossOn() || F.won) continue;
+    if (isBertha()) { if (Math.abs(s.x - berthaX()) < 84 && Math.abs(s.y - berthaY()) < 74) { s.gone = true; if (berthaOpen()) { if (s.mine) burnBoss(0, FIRE.hit[s.hot]); } else { puff(s.x, s.y, 2, SOFT); if (s.mine) clank(); } } continue; }
     const X = wagonX(), Y = wagonY(), w = WHEELS.findIndex(([a, b], k) => F.boss[k] > 0 && Math.hypot(X + a - s.x, Y + b - s.y) < 27 + r);
     if (w >= 0) { s.gone = true; if (s.mine) burnBoss(w, FIRE.hit[s.hot]); }
     else if (Math.abs(s.x - X) < 84 && Math.abs(s.y - Y) < 68) { s.gone = true; if (wheelsLeft()) { puff(s.x, s.y, 2, SOFT); if (s.mine) clank(); } else if (s.mine) burnBoss(4, FIRE.hit[s.hot]); }
@@ -6914,7 +6955,8 @@ function burn(i, d) { if (guest()) toHost({ t: "fhit", round: net.round, i, d })
 function burnBoss(k, d) { F.sore = 0.1; if (guest()) toHost({ t: "fboss", round: net.round, i: k, d }); else bossBurned(k, d); }
 function blastAt(x, y, r, d) { // everything in the circle, shields or not
   F.foes.forEach((f, i) => { if (onScreen(f) && Math.hypot(flyX(f) - x, flyY(f) - y) < r + 10) burn(i, d); });
-  if (bossOn()) { const X = wagonX(), Y = wagonY(); if (wheelsLeft()) WHEELS.forEach(([a, b], k) => { if (F.boss[k] > 0 && Math.hypot(X + a - x, Y + b - y) < r + 20) burnBoss(k, d); }); else if (Math.hypot(X - x, Y - y) < r + 70) burnBoss(4, d); }
+  if (bossOn() && isBertha()) { if (berthaOpen() && Math.hypot(berthaX() - x, berthaY() - y) < r + 75) burnBoss(0, 9); }
+  else if (bossOn()) { const X = wagonX(), Y = wagonY(); if (wheelsLeft()) WHEELS.forEach(([a, b], k) => { if (F.boss[k] > 0 && Math.hypot(X + a - x, Y + b - y) < r + 20) burnBoss(k, d); }); else if (Math.hypot(X - x, Y - y) < r + 70) burnBoss(4, d); }
 }
 function burned(i, d, by) { // host (or playing alone): somebody got burned
   const f = F.foes[i]; if (!f || f.hp <= 0 || F.t < f.s) return; f.hp -= d; if (f.hp > 0) return; f.hp = 0;
@@ -6926,8 +6968,8 @@ function bossBurned(k, d) {
 }
 function sentHome(m) { // on every device: he drops everything and runs
   const f = F.foes[m.i]; if (!f) return; f.hp = 0; const me = net ? net.me : 0; if (m.by === me) F.mine++;
-  if (f.k === "h" || f.k === "f") { F.rings.push({ x: m.x, y: m.y, t: 0, r: f.k === "h" ? 105 : 60, col: "#ec8a4c" }); beep(160, 45, 0.3, "sawtooth", 0.06); puff(m.x, m.y, 14, RED); } else beep(f.k === "c" ? 900 : 420, 120, 0.12, "square", 0.03);
-  if (f.k === "c") puff(m.x, m.y, 8, INK); else for (let i = 0; i < (f.k === "h" || f.k === "f" ? 2 : 1); i++) F.burns.push({ x: m.x, y: m.y, k: f.k, t: 2.2, dir: (m.i + i) % 2 ? 1 : -1 });
+  if (BIG.includes(f.k)) { F.rings.push({ x: m.x, y: m.y, t: 0, r: f.k === "h" ? 105 : 60, col: "#ec8a4c" }); beep(160, 45, 0.3, "sawtooth", 0.06); puff(m.x, m.y, 14, RED); } else beep(f.k === "c" ? 900 : 420, 120, 0.12, "square", 0.03);
+  if (f.k === "c") puff(m.x, m.y, 8, INK); else for (let i = 0; i < (BIG.includes(f.k) ? 2 : 1); i++) F.burns.push({ x: m.x, y: m.y, k: f.k, t: 2.2, dir: (m.i + i) % 2 ? 1 : -1 });
   if (!f.drop) return;
   if (LASTING[f.drop]) { // for everybody, whoever did it
     F.given[m.i] = 1; F.up[f.drop] = Math.min(3, F.up[f.drop] + 1); notice = { big: LASTING[f.drop][0], small: net ? "For the whole team, to keep!" : LASTING[f.drop][1] + ", to keep!", t: 2 }; sfx.power();
@@ -6936,15 +6978,18 @@ function sentHome(m) { // on every device: he drops everything and runs
 }
 
 // ---- what they throw
-function thrown(kind, x, y, a, slow = 1) { if (F.shots.length > 70) return; const T = THROWN[kind], s = { kind, x: Math.round(x), y: Math.round(y), vx: Math.round(Math.cos(a) * T.v * slow), vy: Math.round(Math.sin(a) * T.v * slow) }; F.shots.push(s); if (net) (F.news = F.news || []).push(s); }
+function thrown(kind, x, y, a, slow = 1) { if (F.shots.length > 70) return; const T = THROWN[kind], s = { kind, x: Math.round(x), y: Math.round(y), vx: Math.round(Math.cos(a) * T.v * slow), vy: Math.round(Math.sin(a) * T.v * slow) }; toss(s); }
+function toss(s) { if (F.shots.length > 70) return; F.shots.push(s); if (net) (F.news = F.news || []).push(s); }
 function flightHost(dt, was) {
   const all = upThere(), pick = i => all[i % all.length].b;
   if (all.length && !F.won) F.foes.forEach((f, i) => {
     const K = FOLK[f.k]; if (!K.shot || f.s > F.t || !onScreen(f) || f.ice || f.stun) return; const y = flyY(f), x = flyX(f); if (y < 12 || y > 400) return;
     const every = K.every / (net ? 1 + 0.1 * (net.n - 1) : 1); if (Math.floor((F.t + f.off - K.at) / every) === Math.floor((was + f.off - K.at) / every)) return; // a bigger team gets shot at more often
-    const q = pick(i + Math.floor(F.t)); if (q.y < y + 30) return; thrown(K.shot, x, y + 10, Math.atan2(q.y - y, q.x - x) + rnd(i + F.t) * 0.14);
+    const q = pick(i + Math.floor(F.t)); if (K.shot === "rock") return rockAt(q.x + (q.vx || 0) * 0.3, q.y + (q.vy || 0) * 0.3, x, y); if (q.y < y + 30) return;
+    if (K.shot === "bolt") { const a = Math.atan2(q.y - y, q.x - x); return toss({ kind: "bolt", x: Math.round(x), y: Math.round(y), vx: Math.round(Math.cos(a) * THROWN.bolt.v), vy: Math.round(Math.sin(a) * THROWN.bolt.v), wait: 0.95, f: i }); }
+    thrown(K.shot, x, y + 10, Math.atan2(q.y - y, q.x - x) + rnd(i + F.t) * 0.14);
   });
-  if (bossOn() && !F.won && all.length && !F.quiet) wagonShoots(was, pick);
+  if (bossOn() && !F.won && all.length && !F.quiet) isBertha() ? berthaShoots(pick) : wagonShoots(was, pick);
   if (net && F.news) { tell({ t: "fshots", round: net.round, go: F.go, s: F.news }); F.news = null; }
   if (net && !F.won && !all.length && flyers().every(q => q.b.ghost && (q.b === F.me || q.go === F.go))) { // everybody is down
     if (--net.tries <= 0) return hostStart(level, false); F.go++; flightAgain(F.at); triesLeft();
@@ -6965,12 +7010,44 @@ function wagonShoots(was, pick) { // arrows, barrels, volley, and again
 function updateThrown(dt) {
   const me = F.me;
   for (const s of F.shots) {
+    if (s.wait > 0) { // not here yet: a rock in the air, or a tower taking aim
+      s.wait -= dt; if (s.kind === "bolt") { s.y += SKY.pace * dt; const f = F.foes[s.f]; if (!f || f.hp <= 0 || f.ice || f.stun) s.gone = true; else if (s.wait <= 0) beep(700, 200, 0.12, "square", 0.05); continue; }
+      if (s.wait > 0) continue; s.gone = true; F.rings.push({ x: s.x, y: s.y, t: 0, r: s.r * 1.1, col: SOFT }); puff(s.x, s.y, s.r > 100 ? 20 : 9, INK); beep(120, 40, 0.25, "sawtooth", s.r > 100 ? 0.1 : 0.05); if (s.r > 100) { shake = 0.3; if (!guest()) for (let i = 0; i < 8; i++) thrown("stone", s.x, s.y, i * 0.785 + 0.39, 1.25); }
+      if (!me.dead && !me.ghost && Math.hypot(s.x - me.x, s.y - me.y) < s.r + 6) flyHurt(s.r > 100 ? 7 : 5); continue;
+    }
     s.x += s.vx * dt; s.y += s.vy * dt; if (s.x < -30 || s.x > SKY.w + 30 || s.y > VH + 30 || s.y < -60) { s.gone = true; continue; }
     const d = Math.hypot(s.x - me.x, s.y - me.y); if (me.spin > 0 && d < 85) { s.gone = true; puff(s.x, s.y, 4, SOFT); continue; }
-    if (!me.dead && !me.ghost && d < THROWN[s.kind].r + 13) { s.gone = true; flyHurt(THROWN[s.kind].hit); }
+    if (!me.dead && !me.ghost && d < THROWN[s.kind].r + 13) { s.gone = true; if (s.kind === "net" && !me.safe && !me.spin && !(me.shield > 0)) { me.slow = 2.2; notice = { big: "", small: "Stuck in a net! You're slow", t: 1.4 }; } flyHurt(THROWN[s.kind].hit); }
   }
   F.shots = F.shots.filter(s => !s.gone);
   F.foes.forEach((f, i) => { if (f.k !== "c" || !onScreen(f)) return; const d = Math.hypot(flyX(f) - me.x, flyY(f) - me.y); if (d < 85 && me.spin > 0) burn(i, 9); else if (d < 28) { flyHurt(2); } });
+}
+
+// ---- walls: too tall to fly over, so find the gap. Some gaps have a door you have to burn
+const GAP = 230, wallY = w => (F.t - w[0]) * SKY.pace - 40;
+function hitWalls() {
+  const me = F.me; for (const w of L.flight.walls || []) {
+    if (Math.abs(wallY(w) - me.y) > 34) continue; const door = w[2] && F.foes.some(f => f.k === "d" && f.s === w[0] && f.hp > 0);
+    if (door || Math.abs(me.x - w[1]) > GAP / 2 - 12) flyHurt(5);
+  }
+}
+
+// ---- Big Bertha, the giant catapult. 8 seconds and again: first she throws, then they load the next rock, and only then she can burn
+const isBertha = () => !!L.flight.bertha, berthaT = () => F.t - L.flight.boss - 3.4;
+const berthaU = () => { const b = berthaT(); return b < 0 ? [-1, 0] : [Math.floor(b / 8), b % 8]; };
+const berthaOpen = () => isBertha() && berthaT() > 0 && berthaU()[1] > 4.3 && berthaU()[1] < 7.9;
+const berthaMad = () => F.boss[0] < L.flight.bertha / 2;
+const berthaX = () => SKY.w / 2 + Math.sin(Math.max(0, berthaT()) * 0.32) * 190, berthaY = () => Math.min(142, -130 + (F.t - L.flight.boss) * 84);
+function rockAt(x, y, x0, y0, r = 62, wait = 1.25) { toss({ kind: "rock", x: Math.round(Math.max(30, Math.min(SKY.w - 30, x))), y: Math.round(Math.max(130, Math.min(510, y))), x0: Math.round(x0), y0: Math.round(y0), vx: 0, vy: 0, r, wait, all: wait }); }
+function berthaShoots(pick) {
+  const [n, u] = berthaU(), k = Math.floor(u / 0.7), turn = n * 20 + k, X = berthaX(), Y = berthaY(), more = net ? Math.min(3, net.n - 1) : 0, mad = berthaMad(); if (n < 0 || turn === F.turn) return; F.turn = turn;
+  const at = q => [q.x + (q.vx || 0) * 0.35, q.y + (q.vy || 0) * 0.35];
+  if (k < 6) {
+    if (n % 3 === 0) { rockAt(...at(pick(k)), X, Y); if (more || mad) rockAt(...at(pick(k + 1)).map((v, i) => v + (rnd(turn + i) * 260)), X, Y); if (more > 1) rockAt(...at(pick(k + 2)), X, Y); if (k % 2) rockAt(450 + rnd(turn + 5) * 780, 320 + rnd(turn + 6) * 340, X, Y); } // a rock for you, and you, and you
+    else if (n % 3 === 1) { if (k === 0 || k === 3 || k === 5 && (mad || more > 1)) rockAt(...at(pick(n + k)), X, Y, 125, 1.7); } // a huge one that breaks into pieces
+    else if (k % 2 === 0 && (k < 4 || mad || more > 1)) { const hole = Math.floor((rnd(turn) + 0.5) * 5), y = pick(k).y; for (let i = 0; i < 6; i++) if (i !== hole && i !== hole + 1) rockAt(80 + i * 148, y + (i % 2 ? 14 : -14), X, Y, 72, 1.6); } // a whole row, with a hole in it
+    beep(220, 90, 0.2, "sawtooth", 0.05);
+  } else if ((mad || more > 1) && (k === 7 || k === 9)) { const q = pick(k), a = Math.atan2(q.y - Y - 40, q.x - X), c = 5 + more; for (let i = 0; i < c; i++) thrown("arrow", X, Y + 60, a + (i - (c - 1) / 2) * 0.25, 0.85); } // her crew gets angry
 }
 
 // ---- things to grab, and the powers
@@ -7029,10 +7106,10 @@ function flightHears(m) { // guest: news from the host that can't wait
 // ---- drawing the flights
 function drawFlight() {
   const ox = (VW - SKY.w) / 2, sx = shake > 0 ? Math.sin(time * 90) * shake * 22 : 0;
-  g.save(); g.translate(ox + sx, 0); farmland(ox);
+  g.save(); g.translate(ox + sx, 0); if (L.flight.land === "siege") siegeland(ox); else farmland(ox); for (const w of L.flight.walls || []) stoneWall(w);
   for (const f of F.foes) if (f.k !== "c" && onScreen(f)) folk(f);
   for (const b of F.burns) runner(b);
-  if (bossOn() && F.won < 1.3) warWagon();
+  if (bossOn() && F.won < 1.3) { if (isBertha()) bigBertha(); else warWagon(); }
   for (const b of F.booms) { redX(b.x, b.y); const k = b.t / 0.55; ring(b.x + k * 60, b.y - k * 420, 24, { fill: "#8a6a55", col: RED, w: 4, seed: 990 }); }
   for (const s of F.shots) thrownThing(s);
   for (const f of F.foes) if (f.k === "c" && onScreen(f)) crow(f);
@@ -7040,6 +7117,7 @@ function drawFlight() {
     const k = Math.min(1, s.far / 90) * (1 - Math.max(0, s.far - SKY.reach + 70) / 90), r = (6 + s.hot * 2.2) * (0.6 + k * 0.7), a = s.vx / 540; g.globalAlpha = s.mine ? 1 : 0.55;
     g.fillStyle = RED; g.beginPath(); g.ellipse(s.x, s.y + 3, r, r * 1.7, a, 0, 7); g.fill(); g.fillStyle = s.hot > 1 ? "#fff2a8" : "#f7b23c"; g.beginPath(); g.ellipse(s.x, s.y, r * 0.6, r * 1.05, a, 0, 7); g.fill();
   } g.globalAlpha = 1;
+  if (F.me.slow > 0 && !F.me.dead) netShape(F.me.x, F.me.y, 46);
   for (const q of F.loot) treatIcon(q.x, q.y, q.type, 1 + Math.sin(time * 7) * 0.08);
   for (const q of flyers()) if (q.b !== F.me) dragonAbove(q.b, q.slot);
   dragonAbove(F.me, net ? net.me : -1);
@@ -7088,7 +7166,8 @@ const HATS = {
 const SHIRTS = { p: "#cf9f78", a: "#a9c08a", k: "#c4c9d2" };
 function folk(f) {
   const x = flyX(f), y = flyY(f), ph = flyPhase(f), at = FOLK[f.k].at / FOLK[f.k].every, aim = ph > at - 0.28 && ph < at, step = f.ice || f.stun ? 0 : F.t * 7 + f.off * 9; if (f.drop) golden(x, y, FOLK[f.k].r + 6);
-  if (f.k === "h") { // a cart full of hay
+  if (siegeFolk(f, x, y, ph, aim)) { /* drawn */ }
+  else if (f.k === "h") { // a cart full of hay
     for (const a of [-1, 1]) for (const c of [-14, 15]) pencil([[x + a * 29, y + c - 8], [x + a * 29, y + c + 8]], { w: 7, seed: 2350 + c }); pencil([[x - 25, y - 28], [x + 25, y - 28], [x + 26, y + 28], [x - 26, y + 28]], { close: true, fill: "#c9a77c", w: 3, seed: 2351 }); pencil([[x - 21, y - 22], [x - 5, y - 31], [x + 14, y - 26], [x + 23, y - 8], [x + 20, y + 20], [x + 2, y + 27], [x - 20, y + 20], [x - 24, y]], { close: true, fill: "#f0d264", col: GOLD, w: 2.8, seed: 2352, amp: 5 }); for (let i = 0; i < 5; i++) pencil([[x - 15 + i * 7, y - 14 + i % 2 * 16], [x - 8 + i * 6, y - 4 + i % 2 * 16]], { col: GOLD, w: 2, seed: 2353 + i });
   } else if (f.k === "f") { // the supply wagon with the flag
     for (const a of [-1, 1]) for (const c of [-20, 20]) pencil([[x + a * 34, y + c - 10], [x + a * 34, y + c + 10]], { w: 8, seed: 2360 + c }); pencil([[x - 30, y - 36], [x + 30, y - 36], [x + 31, y + 36], [x - 31, y + 36]], { close: true, fill: "#f6e7c0", w: 3.4, seed: 2361 }); for (const c of [-18, 0, 18]) pencil([[x - 30, y + c], [x, y + c - 5], [x + 30, y + c]], { w: 2.4, seed: 2362 + c, col: SOFT }); pencil([[x, y + 4], [x, y - 52]], { w: 4, seed: 2365 }); const w = Math.sin(time * 7) * 4; pencil([[x, y - 52], [x + 36, y - 47 + w], [x, y - 32]], { close: true, fill: "#f6c945", col: RED, w: 3, seed: 2366 }); for (let i = 0; i < Math.ceil(f.hp / 2); i++) { g.fillStyle = RED; g.fillRect(x - 19 + i * 10, y + 42, 7, 5); }
@@ -7110,10 +7189,11 @@ function crow(f) {
   pencil([[x - 31, y - w], [x - 14, y - 6], [x, y - 3], [x + 14, y - 6], [x + 31, y - w], [x + 15, y + 6], [x, y + 9], [x - 15, y + 6]], { close: true, fill: f.ice ? "#a9c1e6" : "#4a4540", w: 2.4, seed: 2400 }); pencil([[x - 4, y + 10], [x, y + 20], [x + 4, y + 10]], { close: true, fill: "#f0b429", w: 2, seed: 2401 }); for (const a of [-4, 4]) ring(x + a, y + 5, 2.6, { fill: "#fffdf6", col: RED, w: 1.6, seed: 2402 });
 }
 function thrownThing(s) {
+  if (siegeShot(s)) return;
   g.save(); g.translate(s.x, s.y);
   if (s.kind === "stone") ring(0, 0, 8, { fill: "#8f887e", col: INK, w: 3, seed: 2410 });
   else if (s.kind === "barrel") { g.rotate(time * 4 + s.x); ring(0, 0, 21, { fill: "#b5735a", col: INK, w: 3.6, seed: 2411 }); pencil([[-17, 0], [17, 0]], { w: 3.4, seed: 2412 }); pencil([[0, -17], [0, 17]], { w: 3.4, seed: 2413 }); }
-  else { g.rotate(Math.atan2(s.vy, s.vx)); const n = s.kind === "spear" ? 26 : 17; pencil([[-n, 0], [n - 5, 0]], { w: s.kind === "spear" ? 5 : 3.6, col: "#6d4a2c", seed: 2414, amp: 0.5 }); pencil([[n - 7, -7], [n + 5, 0], [n - 7, 7]], { close: true, fill: RED, col: RED, w: 2, seed: 2415, amp: 0.4 }); if (n < 20) for (const a of [-6, 6]) pencil([[-n + 6, 0], [-n - 2, a]], { w: 2.6, seed: 2416, amp: 0.3 }); }
+  else { g.rotate(Math.atan2(s.vy, s.vx)); const n = s.kind === "bolt" ? 34 : s.kind === "spear" ? 26 : 17; pencil([[-n, 0], [n - 5, 0]], { w: s.kind === "bolt" ? 7 : s.kind === "spear" ? 5 : 3.6, col: "#6d4a2c", seed: 2414, amp: 0.5 }); pencil([[n - 7, -7], [n + 5, 0], [n - 7, 7]], { close: true, fill: RED, col: RED, w: 2, seed: 2415, amp: 0.4 }); if (n < 20) for (const a of [-6, 6]) pencil([[-n + 6, 0], [-n - 2, a]], { w: 2.6, seed: 2416, amp: 0.3 }); }
   g.restore();
 }
 function dragonAbove(b, slot) { // you, from above, on his back. slot = which color, or -1 when you play alone
@@ -7148,6 +7228,72 @@ function warWagon() {
   if (aim) { if (next === 1) for (const x of [-60, -20, 20, 60]) ring(x, 68, 12, { fill: "#b5735a", w: 3, seed: 2540 }); write("!", 0, -44, 40, { bold: true, col: RED }); }
   g.globalAlpha = 1; g.restore();
 }
+function siegeland(ox) { // a trampled road with tents, stumps, camp fires and flags
+  g.fillStyle = "#e2d8bd"; g.fillRect(-ox - 20, 0, VW + 40, VH); const H = 190, first = Math.floor((F.scroll - VH) / H) - 1, last = Math.floor(F.scroll / H) + 1, R = (r, n) => rnd(r * 19 + n) + 0.5;
+  for (let r = first; r <= last; r++) {
+    const y = F.scroll - r * H - H; for (let i = 0; i < 5; i++) { const x = R(r, i) * 880, z = y + R(r, i + 9) * H; pencil([[x - 16, z], [x - 4, z - 5], [x + 14, z + 2]], { col: "#c6b78f", w: 2.6, seed: i + 2700 }); }
+    pencil([[352, y], [346, y + H]], { col: "#ab9670", w: 3, seed: r + 2710, amp: 5 }); g.fillStyle = "#d3c29c"; g.fillRect(352, y - 1, 196, H + 2); pencil([[548, y], [552, y + H]], { col: "#ab9670", w: 3, seed: r + 2730, amp: 5 });
+    for (const x of [398, 440, 470, 506]) pencil([[x, y + 14], [x + 3, y + H - 24]], { col: "#bda97e", w: 3.4, seed: r + x, amp: 4 });
+    const left = R(r, 20) > 0.5, x = left ? 70 + R(r, 21) * 190 : 640 + R(r, 21) * 190, x2 = left ? 650 + R(r, 22) * 180 : 80 + R(r, 22) * 180;
+    if (r % 2) tent(x, y + 90, r); else campfire(x, y + 100, r); const z = y + 50 + R(r, 23) * 90; // a tree stump
+    ring(x2, z, 15, { fill: "#cda982", col: "#7d5f3f", w: 3, seed: 2750 }); ring(x2, z, 7, { col: "#a3805a", w: 2, seed: 2751 });
+    for (let i = 0; i < 2; i++) for (const s of [-1, 1]) { const x = s < 0 ? -24 - R(r, i + 40) * (ox + 10) : SKY.w + 24 + R(r, i + 50) * (ox + 10); ring(x, y + i * 95 + 30, 30, { fill: (r + i) % 2 ? "#b9a88a" : "#c4b596", col: "#8a7a5e", w: 3, seed: r % 20 + i + 2760, amp: 4 }); } // boulders next to the road
+  }
+}
+function tent(x, y, seed) { pencil([[x - 44, y - 34], [x + 44, y - 34], [x + 44, y + 34], [x - 44, y + 34]], { close: true, fill: seed % 4 === 1 ? "#d98c7d" : "#8fa9cf", w: 3, seed: seed % 30 + 2770 }); pencil([[x - 44, y - 34], [x, y - 3], [x - 44, y + 34]], { w: 2.4, seed: 2771 }); pencil([[x + 44, y - 34], [x, y - 3], [x + 44, y + 34]], { w: 2.4, seed: 2772 }); ring(x, y - 3, 5, { fill: GOLD, w: 2, seed: 2773 }); }
+function campfire(x, y, seed) { for (let i = 0; i < 7; i++) { const a = i * 0.9; ring(x + Math.cos(a) * 20, y + Math.sin(a) * 17, 5, { fill: "#a9a29a", w: 2, seed: i + 2780 }); } flames(x - 11, y + 10, 22, 26, seed % 9); }
+function stoneWall(w) {
+  const y = wallY(w); if (y < -60 || y > VH + 60) return; const a = w[1] - GAP / 2, b = w[1] + GAP / 2, ox = (VW - SKY.w) / 2;
+  for (const [from, to] of [[-ox - 30, a], [b, SKY.w + ox + 30]]) {
+    g.fillStyle = "rgba(59,56,54,.2)"; g.fillRect(from, y + 24, to - from, 24); pencil([[from, y - 24], [to, y - 24], [to, y + 24], [from, y + 24]], { close: true, fill: "#aba69c", w: 4, seed: 2800 });
+    for (let x = Math.ceil(from / 44) * 44; x < to - 20; x += 44) for (const s of [-1, 1]) pencil([[x, y + s * 24 - 7], [x + 22, y + s * 24 - 7], [x + 22, y + s * 24 + 7], [x, y + s * 24 + 7]], { close: true, fill: "#c4bfb4", w: 2.2, seed: x % 9 + 2801 });
+  }
+  for (const x of [a, b]) { ring(x, y, 33, { fill: "#bcb7ac", w: 4.4, seed: 2810 }); ring(x, y, 20, { fill: "#8f8a80", w: 3, seed: 2811 }); pencil([[x, y], [x, y - 40]], { w: 3.4, seed: 2812 }); pencil([[x, y - 40], [x + 24, y - 33 + Math.sin(time * 6) * 3], [x, y - 24]], { close: true, fill: RED, col: RED, w: 2, seed: 2813 }); }
+}
+function siegeFolk(f, x, y, ph, aim) { // tower, catapult, net cart and door. Returns true if it was one of these
+  const box = (a, b, w, h, fill, seed, wide = 3) => pencil([[a, b], [a + w, b], [a + w, b + h], [a, b + h]], { close: true, fill, w: wide, seed });
+  const life = (r, full) => { if (f.hp < full) { g.fillStyle = "#fffaf0"; g.fillRect(x - 24, y + r, 48, 7); g.fillStyle = RED; g.fillRect(x - 23, y + r + 1, 46 * f.hp / full, 5); } };
+  if (f.k === "t") {
+    g.fillStyle = "rgba(59,56,54,.2)"; g.beginPath(); g.ellipse(x + 14, y + 20, 40, 34, 0, 0, 7); g.fill(); ring(x, y, 37, { fill: "#b5b0a5", w: 4.4, seed: 2820 }); for (let i = 0; i < 8; i++) { const a = i * 0.785; g.save(); g.translate(x + Math.cos(a) * 34, y + Math.sin(a) * 34); g.rotate(a); box(-6, -8, 13, 16, "#cdc8bd", 2821, 2.4); g.restore(); }
+    ring(x, y, 24, { fill: "#a07d57", w: 3, seed: 2822 }); const s = F.shots.find(s => s.kind === "bolt" && s.wait > 0 && F.foes[s.f] === f), a = s ? Math.atan2(s.vy, s.vx) : Math.PI / 2; g.save(); g.translate(x, y); g.rotate(a); pencil([[-18, 0], [22, 0]], { w: 6, col: "#6d4a2c", seed: 2823 }); pencil([[4, -22], [15, 0], [4, 22]], { w: 5, seed: 2824 }); if (s) pencil([[14, -8], [32, 0], [14, 8]], { close: true, fill: RED, col: RED, w: 2, seed: 2825 }); g.restore(); life(44, FOLK.t.hp); return true;
+  }
+  if (f.k === "g") {
+    const back = ph < FOLK.g.at / FOLK.g.every ? ph / (FOLK.g.at / FOLK.g.every) : 0; for (const a of [-1, 1]) for (const c of [-22, 20]) box(x + a * 33 - 5, y + c - 10, 10, 20, "#6d5a45", 2830 + c); for (const a of [-23, 23]) pencil([[x + a, y - 34], [x + a, y + 34]], { w: 7, col: "#8a6a45", seed: 2832 }); for (const c of [-28, 2, 28]) pencil([[x - 25, y + c], [x + 25, y + c]], { w: 6, col: "#8a6a45", seed: 2833 });
+    const tip = y + 26 - back * 62; pencil([[x, y + 24], [x, tip]], { w: 7, col: "#6d4a2c", seed: 2834, amp: 0.6 }); ring(x, tip, 12, { fill: "#c9a77c", w: 3, seed: 2835 }); if (back > 0.35) ring(x, tip, 9, { fill: "#8f887e", w: 3, seed: 2836 }); guy(x - 46, y + 6, F.t * 6, { shirt: SHIRTS.p, hat: HATS.p, k: 0.85 }); if (aim) write("!", x, y - 46, 26, { bold: true, col: RED }); life(42, FOLK.g.hp); return true;
+  }
+  if (f.k === "n") {
+    for (const a of [-1, 1]) box(x + a * 27 - 5, y - 11, 10, 24, "#6d5a45", 2840 + a); box(x - 23, y - 20, 46, 42, "#c9a77c", 2842); netShape(x, y + 3, 15); guy(x, y - 24, 0, { shirt: "#b99ac6", up: aim, k: 0.95 }); if (aim) write("!", x, y - 54, 22, { bold: true, col: RED }); return true;
+  }
+  if (f.k === "d") {
+    const w = GAP / 2 - 26; box(x - w, y - 17, w * 2, 34, "#a9794f", 2850, 4.4); for (let i = 1; i < 8; i++) pencil([[x - w + i * w / 4, y - 16], [x - w + i * w / 4, y + 16]], { w: 2.4, col: "#6d4a2c", seed: i + 2851 }); pencil([[x - w, y], [x + w, y]], { w: 5, col: "#6d737c", seed: 2859 }); const u = f.hp / FOLK.d.hp; if (u < 0.75) flames(x - 60, y + 14, 40, 30, 3); if (u < 0.4) flames(x + 20, y + 14, 46, 36, 4); write("BURN IT!", x, y - 27, 20, { bold: true, col: RED }); life(24, FOLK.d.hp); return true;
+  }
+  return false;
+}
+function netShape(x, y, r) { ring(x, y, r, { col: "#6d4a2c", w: 3, seed: 2860 }); for (const a of [-0.5, 0, 0.5]) { const h = r * Math.sqrt(1 - a * a); pencil([[x + a * r, y - h], [x + a * r, y + h]], { w: 2, col: "#6d4a2c", seed: 2861 }); pencil([[x - h, y + a * r], [x + h, y + a * r]], { w: 2, col: "#6d4a2c", seed: 2862 }); } }
+function siegeShot(s) { // the red circles, rocks in the air, bolts and nets. Returns true if it was one of these
+  if (s.kind === "rock") {
+    const k = Math.max(0, Math.min(1, 1 - s.wait / s.all)), x = s.x0 + (s.x - s.x0) * k, y = s.y0 + (s.y - s.y0) * k - Math.sin(k * 3.14) * 150, big = s.r / 62; g.globalAlpha = 0.16 + k * 0.24; g.fillStyle = RED; g.beginPath(); g.arc(s.x, s.y, s.r * Math.max(0.25, k), 0, 7); g.fill(); g.globalAlpha = 1; ring(s.x, s.y, s.r, { col: RED, w: 4, seed: 2870, amp: 2 });
+    ring(x, y, (11 + Math.sin(k * 3.14) * 11) * big, { fill: "#8f887e", w: 3.6, seed: 2871, amp: 3 }); return true;
+  }
+  if (s.kind === "bolt" && s.wait > 0) { const a = Math.atan2(s.vy, s.vx), k = 1 - s.wait / 0.95; g.save(); g.translate(s.x, s.y); g.rotate(a); g.globalAlpha = 0.25 + k * 0.5; g.strokeStyle = RED; g.lineWidth = 2 + k * 4; g.setLineDash([16, 12]); g.beginPath(); g.moveTo(34, 0); g.lineTo(900, 0); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; g.restore(); return true; }
+  if (s.kind === "net") { netShape(s.x, s.y, 20); return true; }
+  return false;
+}
+function bigBertha() {
+  const X = berthaX(), Y = berthaY(), [n, u] = berthaU(), open = berthaOpen(), mad = berthaMad(), beam = (a, w, col = "#8a6a45", seed = 2900) => pencil(a, { w, col, seed, amp: 0.8 });
+  g.save(); g.translate(X, Y); if (mad && !F.won) g.rotate(Math.sin(time * 24) * 0.015); if (F.won) g.globalAlpha = Math.max(0, 1 - F.won * 0.7);
+  if (open) { g.save(); g.globalAlpha *= 0.4 + Math.sin(time * 8) * 0.15; ring(0, 0, 112, { fill: "#f7b23c", col: GOLD, w: 3, seed: 2901 }); g.restore(); }
+  for (const a of [-1, 1]) for (const c of [-46, 46]) pencil([[a * 94 - 11, c - 25], [a * 94 + 11, c - 25], [a * 94 + 11, c + 25], [a * 94 - 11, c + 25]], { close: true, fill: "#6d5a45", w: 4, seed: 2902 + c });
+  pencil([[-82, -72], [82, -73], [84, 72], [-83, 73]], { close: true, fill: open ? "#d9a878" : "#a7a29a", w: 5, seed: 2910 }); for (const x of [-66, 66]) beam([[x, -72], [x, 72]], 11); for (const y of [-52, 0, 52]) beam([[-80, y], [80, y]], 10, "#8a6a45", 2912);
+  if (!open) for (const x of [-46, -15, 15, 46]) for (const y of [-28, 28]) ring(x, y, 4, { fill: "#6d737c", w: 2, seed: 2914 }); // iron plates
+  const wait = n < 0 ? 0 : u, fling = wait < 4.3 ? Math.pow(Math.abs(Math.cos(wait / 0.7 * 3.14)), 6) : 0, tip = wait < 4.3 ? 52 - fling * 118 : 60; beam([[0, 40], [0, tip]], 15, "#6d4a2c", 2916); ring(0, tip, 25, { fill: "#c9a77c", w: 4.4, seed: 2917 }); if (n < 0 || !open && fling < 0.5 || open && u > 6.6) ring(0, tip, 18, { fill: "#8f887e", w: 4, seed: 2918, amp: 3 });
+  if (open) { for (const d of [-1, 1]) { guy(d * 50, 26, time * 15, { shirt: SHIRTS.p, hat: HATS.p, up: true }); beam([[d * 38, 20], [d * 14, 46]], 3, INK, 2920); } write("LOADING... BURN HER!", 0, 118, 22, { bold: true, col: RED }); } // two men push the next rock on
+  else for (const d of [-1, 1]) guy(d * 52, 24, 0, { shirt: SHIRTS.k, hat: HATS.k, up: fling > 0.4 });
+  if (mad && !F.won) { flames(-74, -34, 38, 34, 5); flames(38, -30, 40, 38, 6); }
+  if (F.sore > 0) { F.sore -= 1 / 60; g.globalAlpha = 0.3; g.fillStyle = "#f7b23c"; g.fillRect(-82, -72, 164, 144); g.globalAlpha = 1; }
+  if (F.quiet > 0) { g.globalAlpha = 0.35; g.fillStyle = "#a9d4ee"; g.fillRect(-90, -78, 180, 156); }
+  g.globalAlpha = 1; g.restore();
+}
 function treatIcon(x, y, k, s = 1) {
   g.save(); g.translate(x, y); g.scale(s, s); ring(0, 0, 22, { fill: LASTING[k] ? "#ffe07a" : "#fff3cf", col: LASTING[k] ? RED : GOLD, w: 3, seed: 2600, amp: 1.4 });
   if (LASTING[k]) { const n = k === "wide" ? [-9, 0, 9] : [0]; for (const a of n) flames(a - (k === "hot" ? 13 : 8), 13, k === "hot" ? 26 : 16, k === "hot" ? 32 : 24, 2 + a); if (k === "fast") for (const a of [-13, 13]) pencil([[a - 4, 4], [a, -5], [a + 4, 4]], { w: 3, seed: 2601 }); }
@@ -7168,10 +7314,10 @@ function flightHud() {
   if (!touch && me.hold && !me.ghost) { treatIcon(VW - 60, 468, me.hold.k, 1.6); write(`SPACE  x${me.hold.n}`, VW - 66, 524, 20, { bold: true, max: 120 }); }
   // how far it is to the boss
   const X = VW - 24, k = Math.min(1, F.t / L.flight.boss); if (!bossOn()) { pencil([[X, 150], [X, 380]], { w: 7, col: "#fffaf0", seed: 2670 }); pencil([[X, 150], [X, 380]], { w: 3, seed: 2670 }); for (const s of L.flight.stops.slice(1)) { const q = 380 - 230 * s / L.flight.boss; pencil([[X - 9, q], [X + 9, q]], { w: 3, col: RED, seed: 2671 }); } ring(X, 380 - 230 * k, 9, { fill: SCALE, col: SCALE2, w: 3, seed: 2672 }); }
-  else if (!F.won) { const x = Math.max(462, VW / 2 - 130), all = F.boss.reduce((a, b) => a + b, 0), w = 252 * Math.max(0, all) / bossFull(); pencil([[x, 32], [x + 260, 30], [x + 260, 52], [x, 54]], { close: true, fill: "#fffaf0", w: 2.8, seed: 95 }); pencil([[x + 4, 36], [x + 4 + w, 35], [x + 4 + w, 48], [x + 4, 49]], { close: true, fill: "#dd6a5f", col: RED, w: 2, seed: 96, amp: 0.8 }); write(L.flight.name + (wheelsLeft() ? `: ${wheelsLeft()} ${wheelsLeft() === 1 ? "WHEEL" : "WHEELS"} LEFT` : "  (IT BURNS!)"), x + 130, 25, 18, { bold: true, max: 300 }); }
+  else if (!F.won) { const x = Math.max(462, VW / 2 - 130), all = F.boss.reduce((a, b) => a + b, 0), w = 252 * Math.max(0, all) / bossFull(); pencil([[x, 32], [x + 260, 30], [x + 260, 52], [x, 54]], { close: true, fill: "#fffaf0", w: 2.8, seed: 95 }); pencil([[x + 4, 36], [x + 4 + w, 35], [x + 4 + w, 48], [x + 4, 49]], { close: true, fill: "#dd6a5f", col: RED, w: 2, seed: 96, amp: 0.8 }); write(isBertha() ? L.flight.name + (berthaOpen() ? ": BURN HER!" : berthaMad() ? "  (SHE'S ANGRY!)" : ": DODGE!") : L.flight.name + (wheelsLeft() ? `: ${wheelsLeft()} ${wheelsLeft() === 1 ? "WHEEL" : "WHEELS"} LEFT` : "  (IT BURNS!)"), x + 130, 25, 18, { bold: true, max: 300 }); }
   if (state !== "play") return;
   const early = playTime < 3.4;
-  if (early) { g.globalAlpha = Math.min(1, (3.4 - playTime) * 2); pencil([[VW / 2 - 260, 118], [VW / 2 + 260, 116], [VW / 2 + 258, 262], [VW / 2 - 258, 264]], { close: true, fill: "#fffaf0", w: 3, seed: 159 }); write(levelWord(level), VW / 2, 152, 28); write(L.title, VW / 2, 202, 46, { bold: true }); write(touch ? "Slide a finger anywhere to fly. The fire goes by itself!" : "Fly with the arrows or W A S D. The fire goes by itself!", VW / 2, 242, 18, { max: 490 }); g.globalAlpha = 1; }
+  if (early) { g.globalAlpha = Math.min(1, (3.4 - playTime) * 2); pencil([[VW / 2 - 260, 118], [VW / 2 + 260, 116], [VW / 2 + 258, 262], [VW / 2 - 258, 264]], { close: true, fill: "#fffaf0", w: 3, seed: 159 }); write(levelWord(level), VW / 2, 152, 28); write(L.title, VW / 2, 202, 46, { bold: true }); write(L.flight.tip ? L.flight.tip[touch ? 0 : 1] : touch ? "Slide a finger anywhere to fly. The fire goes by itself!" : "Fly with the arrows or W A S D. The fire goes by itself!", VW / 2, 242, 18, { max: 490 }); g.globalAlpha = 1; }
   else if (notice) { g.globalAlpha = Math.min(1, notice.t * 2) * 0.86; pencil([[VW / 2 - 190, 62], [VW / 2 + 190, 60], [VW / 2 + 188, notice.small ? 122 : 102], [VW / 2 - 188, notice.small ? 121 : 103]], { close: true, fill: "#fffaf0", w: 2.6, seed: 160 }); g.globalAlpha = Math.min(1, notice.t * 2); write(notice.big, VW / 2, 91, 28, { bold: true, col: RED, max: 360 }); write(notice.small, VW / 2, 114, 17, { max: 360 }); g.globalAlpha = 1; }
   if (net) { const say = (a, b) => { pencil([[VW / 2 - 235, 292], [VW / 2 + 235, 290], [VW / 2 + 233, 360], [VW / 2 - 233, 361]], { close: true, fill: "#fffaf0", w: 2.6, seed: 720 }); write(a, VW / 2, 323, 26, { bold: true, col: RED, max: 440 }); write(b, VW / 2, 348, 17, { max: 440 }); };
     if (hostAway()) say(net.lost ? "Getting back in..." : "Waiting for the host...", "The game goes on when the host is back"); else if (me.ghost) say(me.wait > 0 ? `You're a ghost! ${Math.ceil(me.wait)}` : "Touch a friend to come back!", "Nothing can hurt a ghost"); }
