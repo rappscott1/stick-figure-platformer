@@ -153,7 +153,7 @@ const swordWait = () => superSword() ? SUPER.wait : step(SWORD.wait, "sword", 0,
 const arrowHit = () => step(BOW.hit, "bow", 1, 3), quiverSize = () => step(BOW.quiver, "bow", 2, 3);
 function airJumps() { // the extra jumps you can do in the air
   const a = has("wings") ? [...step(WINGS, "wings")] : [];
-  if (canDouble) a.push(a.length ? 0.5 : 1); if (tryWings > 0) a.push(0.5); return a;
+  if (canDouble || tryWings > 0) a.push(0.5); return a; // borrowed wings
 }
 
 /* ============================================================
@@ -265,23 +265,25 @@ const LEVELS = [{
   ],
   spikes: [], pitSpikes: [],
   // power-ups: "boost" = fast + high jumps for 10 seconds (comes back later)
-  //            "double" = double jump until you beat the level
+  //            "double" = borrowed dragon wings until you beat the level
   //            "giant", "magnet", "freeze", "bubble" = see the times in TUNE
   //            "trySword" = a 10 second sword, until you own a real one
   //            "mystery" = a surprise: one of the timed ones, or a rubber duck
-  powers: [{ x: 3385, y: 95, type: "boost" }, { x: 5745, y: 195, type: "trySword" }, { x: 390, y: 355, type: "magnet" }, { x: 2300, y: 70, type: "bubble" }],
   checkpoints: [{ x: 2130, y: 120 }, { x: 4400, y: 200 }, { x: 6678, y: 440 }],
   hearts: [{ x: 2815, y: 5 }, { x: 5020, y: 105 }, { x: 6725, y: 330 }],
   gates: [{ x: 1070, y: 80, beat: [0] }, { x: 5600, y: 240, beat: [1, 2] }, { x: 6650, y: 440, beat: [3, 5] }, { x: 7580, y: 440, beat: [6] }],
   enemies: [
-    { x: 700, y: 280, min: 600, max: 725 },
+    { x: 700, y: 280, min: 600, max: 725, carry: "magnet" },
     { x: 4840, y: 200, min: 4700, max: 4850, edge: [4620, 4880] }, // edge: can be knocked off the block
-    { x: 5380, y: 210, min: 5240, max: 5390, edge: [5160, 5420] },
+    { x: 5380, y: 210, min: 5240, max: 5390, edge: [5160, 5420], carry: "trySword" },
     { x: 6440, y: 440, min: 6370, max: 6480 },
-    { x: 3450, y: 140, min: 3380, max: 3475 },
+    { x: 3450, y: 140, min: 3380, max: 3475, carry: "boost" },
     { x: 6300, y: 440, min: 6220, max: 6330 },
     // boss: arena = where he can see you
-    { x: 7400, y: 440, min: 6920, max: 7500, big: true, hp: 5, boss: "ninja", name: "SHURIKEN BOSS", arena: [6680, 7570] }
+    { x: 7400, y: 440, min: 6920, max: 7500, big: true, hp: 5, boss: "ninja", name: "SHURIKEN BOSS", arena: [6680, 7570] },
+    { x: 2230, y: 20, min: 2160, max: 2280, swooper: true, hp: 1, carry: "tryWings" }, { x: 3930, y: 0, min: 3800, max: 4140, swooper: true, hp: 1 },
+    // mini = a little one the boss calls when he's half beaten (see callLittle)
+    { x: 7100, y: 440, min: 6710, max: 7540, mini: "ninja", baby: true, helper: true, hp: 0.3 }
   ],
   signs: [
     { x: 2240, y: 120, text: ["WAIT", "then jump"] },
@@ -308,8 +310,8 @@ const LEVELS = [{
     { x: 665, bottom: 530, steps: [[895, 440]] }, { x: 985, bottom: 530, steps: [[1700, 440]] },
     // the cave and canyon
     { x: -200, steps: [[150, 530]] },
-    { x: 150, steps: [[2400, 860], [2640, 650]] },
-    { x: 3820, steps: [[4100, 540], [4320, 340], [4700, 150], [7200, 440]] }
+    { x: 150, steps: [[2400, 860], [2640, 695]] },
+    { x: 3820, steps: [[4100, 540], [4320, 375], [4700, 210], [7200, 440]] }
   ],
   cave: { x: 150, y: 530, w: 1550, h: 330 },
   // three hollow spots. Each game, one picked at random is the real door; the others are surprises
@@ -321,21 +323,22 @@ const LEVELS = [{
   pitFire: [[2640, 3820, 880]],
   platforms: [
     { x: 3970, y: 540, w: 70 }, // way out of the fire pit tunnel
-    { x: 2980, y: 430, w: 100 }, { x: 3325, y: 390, w: 100 }, { x: 3560, y: 200, w: 70, crumble: true }, { x: 3780, y: 60, w: 240 }, // high path for double jumpers
-    { x: 2870, y: 640, w: 95 }, { x: 3190, y: 600, w: 95 }, { x: 3500, y: 560, w: 95, crumble: true }
+    { x: 2980, y: 475, w: 100 }, { x: 3240, y: 390, w: 185 }, { x: 3560, y: 225, w: 70, crumble: true }, { x: 3780, y: 60, w: 240 }, // high path: only with wings
+    { x: 2800, y: 660, w: 95 }, { x: 3055, y: 620, w: 95 }, { x: 3310, y: 560, w: 95, dx: 0, dy: 70, time: 3 }, { x: 3565, y: 570, w: 95, crumble: true } // gaps you need the wings for
   ],
   spikes: [], pitSpikes: [],
-  powers: [{ x: 2346, y: 810, type: "double" }, { x: 2570, y: 605, type: "mystery" }],
   checkpoints: [{ x: 1080, y: 860 }, { x: 3890, y: 540 }],
-  hearts: [{ x: 3237, y: 500 }, { x: 4800, y: 330 }],
+  hearts: [{ x: 3102, y: 565 }, { x: 4800, y: 330 }],
   gates: [{ x: 2290, y: 860, beat: [1, 2] }, { x: 6060, y: 440, beat: [4] }],
   enemies: [
     { x: 1300, y: 860, min: 1170, max: 1370 },
-    { x: 2020, y: 860, min: 1950, max: 2080 },
-    { x: 2200, y: 860, min: 2110, max: 2250 },
-    { x: 4600, y: 150, min: 4420, max: 4650 },
+    { x: 2030, y: 860, min: 1990, max: 2080, carry: "mystery" },
+    { x: 2200, y: 860, min: 2110, max: 2250, carry: "double" }, // borrowed wings: you need them to climb out of here
+    { x: 4600, y: 210, min: 4420, max: 4650, carry: "shieldFix" },
     { x: 5450, y: 440, min: 5100, max: 5800, big: true, hp: 5, boss: "mole", name: "WHERE'D HE GO BOSS", arena: [4860, 6050] },
-    { x: 0, y: 440, min: 0, max: 0, trap: true }, { x: 0, y: 440, min: 0, max: 0, trap: true }
+    { x: 0, y: 440, min: 0, max: 0, trap: true }, { x: 0, y: 440, min: 0, max: 0, trap: true },
+    { x: 2580, y: 695, min: 2580, max: 2580, spitter: true, carry: "heart" }, { x: 3240, y: 430, min: 3150, max: 3560, swooper: true, hp: 1 },
+    { x: 5300, y: 440, min: 4900, max: 6020, mini: "mole", baby: true, helper: true, hp: 0.3 }, { x: 5600, y: 440, min: 4900, max: 6020, mini: "mole", baby: true, helper: true, hp: 0.3 }
   ],
   signs: [
     { x: 460, y: 440, text: ["HOLLOW?", "stomp it!"] },
@@ -1830,8 +1833,8 @@ function dropLoot(e) {
   if (castle && e.boss && enemies.every(q => !q.boss || q.mode === "ko")) type = Object.keys(ITEM_AT).find(k => ITEM_AT[k] === level + 1 && !has(k)) || type; // the boss's own weapon!
   if (!type) return;
   const x = Math.abs(e.x) < 9000 && e.x > -500 ? e.x : home.x, pit = L.pitSpikes.some(q => x > q[0] - 20 && x < q[1] + 20);
-  const under = [...solids, ...plats.filter(s => !s.gone && !s.hill)].filter(s => x > s.x && x < s.x + s.w && s.y >= e.y - 30 && s.y < 640 + (L.deep || 0)).map(s => s.y);
-  const at = pit || !under.length ? { x: home.x, y: home.floor || home.y } : { x, y: Math.min(...under) }; // never into a pit
+  const under = (x, y) => { const tops = [...solids, ...plats.filter(s => !s.gone && !s.hill && !s.crumble && !s.time)].filter(s => x > s.x && x < s.x + s.w && s.y >= y - 30 && s.y < 640 + (L.deep || 0)).map(s => s.y); return tops.length ? Math.min(...tops) : null; };
+  const here = pit ? null : under(x, e.y), at = here !== null ? { x, y: here } : { x: home.x, y: under(home.x, home.y) ?? home.y }; // never into a pit
   loot.push({ type, x: at.x, y: at.y - 70, land: at.y - 32, vy: -430, age: 0 });
 }
 function updateLoot(dt) {
@@ -2029,6 +2032,17 @@ function popBabies(e, n) { // they pop out of King Blob, away from you
   for (const q of enemies) if (n > 0 && q.baby && q.king === me && ["hidden", "ko"].includes(q.mode)) {
     const d = (Math.sign(e.x - p.x) || 1) * (n % 2 ? 1 : -1); n--; q.x = e.x; q.y = e.floor; q.hp = q.maxHp; q.inv = 0; q.dir = -d; babyHop(q, e.x + d * 150, 120, 0.75);
   }
+}
+// Half-beaten bosses call little helpers. One hit each, and they drop things in a fixed order, so luck can't spoil a fight.
+// spots = where they may pop up, most = how many at once. The next one comes 6 seconds later
+const LITTLE = { ninja: ["heart", "trySword"], mole: ["heart", "shieldFix"] };
+function callLittle(e, dt, spots, most = 1) {
+  const crew = enemies.filter(q => q.mini), out = crew.filter(q => !["hidden", "ko"].includes(q.mode));
+  if (out.length >= most || (e.callT = (e.callT === undefined ? 0.6 : e.callT) - dt) > 0) return;
+  const q = crew.find(q => ["hidden", "ko"].includes(q.mode)), ok = spots.filter(x => Math.abs(x - p.x) > 170); if (!q || !ok.length) return;
+  const x = ok[Math.floor(Math.random() * ok.length)], list = LITTLE[q.mini]; e.callT = 6; e.calls = (e.calls || 0) + 1;
+  Object.assign(q, { x, y: q.floor, hp: q.maxHp, inv: 0, lastSwing: -1, carry: list[(e.calls - 1) % list.length], dir: Math.sign(p.x - x) || 1 }); babyHop(q, x + q.dir * 40, 90, 0.7);
+  puff(x, q.floor - 25, 16, INK); sfx.gate(); if (e.calls === 1) notice = { big: "Get the little one!", small: "He drops something good", t: 2 };
 }
 // King Blob: nothing hurts him. After every 2 hops he does a ROYAL SLAM:
 // he flies up, his shadow follows you, then he crashes down. A bomb falls from the ceiling and baby blobs pop out
@@ -3218,7 +3232,7 @@ function stomp(q) {
   q.used = true; shake = 0.2; puff(q.x + q.w / 2, q.y, 16, INK);
   if (q.real) { q.open = true; sfx.gate(); notice = { big: "Found it!", small: "", t: 1.4 }; return; }
   // surprise! an enemy pops out like a jack-in-the-box
-  const e = enemies.find(e => e.mode === "hidden"); if (!e) return;
+  const e = enemies.find(e => e.trap && e.mode === "hidden"); if (!e) return;
   e.x = q.x + q.w / 2; e.min = e.x - 110; e.max = e.x + 110; e.mode = "ouch"; e.t = 0.6; e.vx = 0;
   p.vy = -560; p.ground = false; p.jumping = false; sfx.hurt(); notice = { big: "Not here!", small: "", t: 1.2 };
 }
@@ -3378,6 +3392,7 @@ function bossThink(e, dx, dt) {
   if (e.boss === "face") return faceThink(e, dx, dt, awake);
   if (e.boss === "king") return kingThink(e, dx, dt, awake);
   if (e.boss === "swordsman") return swordThink(e, dx, dt, awake);
+  if (["ninja", "mole"].includes(e.boss) && awake && e.hp <= 3) callLittle(e, dt, e.boss === "ninja" ? [6750, 6900, 7100, 7300, 7500] : L.bossDoors.filter(x => x !== e.x), e.boss === "mole" && angry ? 2 : 1);
   if (e.boss === "ninja") {
     if (e.mode === "leap") {
       const k = 1 - Math.max(0, e.t) / 0.7;
@@ -3400,14 +3415,16 @@ function bossThink(e, dx, dt) {
     }
     return false;
   }
-  // "mole": hides under three doors. Rattle = he's about to pop up there
+  // "mole": hides under three doors. Rattle = he's about to pop up there.
+  // He carries a door as a shield: in front of him (get behind him or stomp him) or over his head (hit him from the front).
+  // Hitting the door breaks it in the end
   e.vx = 0;
   if (e.mode === "hide" && e.t <= 0 && awake) {
     const spots = L.bossDoors.filter(x => x !== e.x); e.x = spots[Math.floor(Math.random() * spots.length)];
     e.mode = "rattle"; e.t = angry ? 0.6 : 0.85; beep(90, 130, 0.5, "square", 0.05);
-  } else if (e.mode === "rattle" && e.t <= 0) { e.mode = "up"; e.t = 1.7; e.threw = false; e.dir = Math.sign(dx) || 1; puff(e.x, e.y, 10, INK); beep(150, 420, 0.15, "square", 0.05); }
+  } else if (e.mode === "rattle" && e.t <= 0) { e.mode = "up"; e.t = 1.7; e.threw = false; e.dir = Math.sign(dx) || 1; e.pops = (e.pops || 0) + 1; e.over = angry ? Math.random() < 0.5 : e.pops % 2 === 0; if (e.door === undefined) e.door = MOLE_DOOR; puff(e.x, e.y, 10, INK); beep(150, 420, 0.15, "square", 0.05); }
   else if (e.mode === "up") {
-    if (!e.stunned) e.dir = Math.sign(dx) || 1;
+    if (!e.stunned && (!e.threw || e.over || e.door <= 0)) e.dir = Math.sign(dx) || 1; // after his throw he can't turn that heavy door around
     if (!e.threw && !e.stunned && e.t < 1.05) { e.threw = true; throwStar(e, e.floor - 26, angry ? 480 : 390); }
     if (e.t <= 0) { e.mode = "hide"; e.t = angry ? 0.4 : 0.7; }
   }
@@ -3443,7 +3460,7 @@ function grab(type, x, y) { // you got a power-up! Returns what it was
   else if (type === "shieldFix") { shieldNow = Math.max(shieldNow, stat("shield") || SHIELD[0]); notice = { big: "Shield!", small: "It guards the way you face", t: 2 }; }
   else if (type === "shield") { const full = stat("shield") || SHIELD[0]; shieldNow = Math.max(shieldNow, full + Math.max(10, full / 2)); notice = { big: "GOLD shield!", small: "Extra strong! It guards the way you face", t: 2 }; }
   else if (type === "goldHeart") { p.hp = Math.max(p.hp, tenth(maxHealth() * 1.5)); notice = { big: "GOLD heart!", small: "Extra health!", t: 2 }; }
-  else { canDouble = true; notice = { big: "Double jump!", small: "Press SPACE again in the air", t: 3 }; }
+  else { canDouble = true; notice = { big: "Dragon wings!", small: "Yours for this whole level. Press SPACE again in the air", t: 3 }; }
   sfx.power(); return type;
 }
 function collectThings(dt = 0) { // power-ups, hearts and coins
@@ -3724,10 +3741,20 @@ function updateEnemy(e, dt) {
   // bonk on the head
   if (p.vy > 60 && p.y < e.y - e.h * 0.55) {
     p.vy = keys.Space ? -700 : -520; p.jumping = false; knock(e, 0);
-  } else hurt(e.x, (e.mode === "hop" && !e.baby) || (e.shark && e.mode === "chomp") ? TUNE.bigHit : 1);
+  } else hurt(e.x, (e.mode === "hop" && !e.baby) || (e.shark && e.mode === "chomp") ? TUNE.bigHit : e.mini ? 0.5 : 1);
+}
+const MOLE_DOOR = 1.8; // how much damage the mole's door can take
+function doorStops(e, dir, hit) { // did the mole's door stop you?
+  if (e.door <= 0 || e.stunned || !(dir ? !e.over && dir * e.dir < 0 : e.over)) return false;
+  e.inv = 0.2; puff(e.x + (e.over ? 0 : e.dir * 34), e.y - (e.over ? 118 : 55), 8, "#8d7a5c"); beep(220, 110, 0.12, "square", 0.08);
+  if (dir) { e.door = Math.round((e.door - hit) * 100) / 100; p.vx = -dir * 240; p.stun = 0.12; }
+  if (e.door <= 0) { e.door = 0; e.stunned = 1.3; e.t = Math.max(e.t, 1.6); shake = 0.2; sfx.ko(); notice = { big: "CRACK!", small: "His door broke! Get him!", t: 1.8 }; puff(e.x + e.dir * 34, e.y - 55, 18, "#8d7a5c"); }
+  else { floats.push({ x: e.x, y: e.y - 150, t: 0.8, text: "Bonk!" }); if (!notice) notice = { big: "", small: e.over ? "The door is on his head! Hit him from the front" : "Get behind him, or jump on his head!", t: 2 }; }
+  return true;
 }
 const ONE_HIT = ["mama", "squid", "ufo", "mole", "ninja", "shadow"]; // these get away after every hit, so any good hit counts as one
 function knock(e, dir, hit = 1, arrow = false) { // hit = how many hearts it takes off
+  if (e.boss === "mole" && e.inv <= 0 && doorStops(e, dir, hit)) return;
   if (ONE_HIT.includes(e.boss)) hit = arrow ? 0.5 : 1;
   if (e.inv > 0) {
     if (e.tough) { // too soon! He shoves you off
@@ -3751,7 +3778,7 @@ function knock(e, dir, hit = 1, arrow = false) { // hit = how many hearts it tak
   e.hp = Math.round((e.hp - hit) * 100) / 100; puff(e.x, e.y - e.h * 0.7, 7, INK); shake = 0.08;
   if (e.hp <= 0 && e.baby && e.king) { const b = bridges.find(b => b.boss === e.king); if (++b.popped % 2 === 0) pickups.push({ x: e.x, y: 395, got: false, toss: true, vx: 0, vy: 0 }); } // every second baby drops a heart
   if (e.hp <= 0 && e.boss === "eraser") { const back = erased; erased = 0; p.hp = Math.max(p.hp, maxHealth()); shots = []; notice = { big: "RUBBED OUT!", small: back ? "All your health is back!" : "He's just a little stub now", t: 3 }; }
-  if (e.hp <= 0) { e.mode = "ko"; e.t = 0.35; if (e.boss === "goat") boulders = []; if (e.boss === "snow") { e.y = e.floor; sendHelpersAway("ko"); } sfx.ko(); payFor(e); return; }
+  if (e.hp <= 0) { e.mode = "ko"; e.t = 0.35; if (e.boss) for (const q of enemies) if (q.mini && !["hidden", "ko"].includes(q.mode)) { q.mode = "ko"; puff(q.x, q.y - 20, 12, INK); } if (e.boss === "goat") boulders = []; if (e.boss === "snow") { e.y = e.floor; sendHelpersAway("ko"); } sfx.ko(); payFor(e); return; }
   sfx.hit();
   if (e.boss === "snow") {
     e.inv = 0.5; e.combo = (e.combo || 0) + hit; if (e.combo >= SNOW_COMBO) { e.combo = 0; e.shieldOn = true; e.shieldT = e.hp <= 8 ? 2 : 1.7; beep(300, 500, 0.12, "triangle", 0.08); }
@@ -3773,7 +3800,7 @@ function knock(e, dir, hit = 1, arrow = false) { // hit = how many hearts it tak
     if (e.combo >= 3 && e.mode !== "rage") { e.mode = "vanish"; e.t = 0.6; puff(e.x, e.y - 90, 20, BLUE); beep(1400, 200, 0.3, "sine", 0.1); }
     return;
   }
-  if (e.boss === "mole") { e.mode = "hide"; e.t = 0.8; e.stunned = 0; return; }
+  if (e.boss === "mole") { e.mode = "hide"; e.t = 0.8; e.stunned = 0; if (e.door <= 0) e.door = undefined; /* he finds another one */ return; }
   if (e.boss === "swordsman") { e.inv = e.tough; if (dir) { p.vx = -dir * 260; p.stun = 0.12; } if (e.mode === "tired") e.t = Math.min(e.t, 0.35); return; }
   if (e.boss) { // jumps away to the far side
     e.mode = "leap"; e.t = e.boss === "shadow" ? 0.65 : 0.7; e.from = e.x; e.to = p.x < (e.min + e.max) / 2 ? e.max : e.min; e.stunned = 0; return;
@@ -3870,6 +3897,16 @@ function chomper(x, y, dir, o = {}) {
   }
   pencil([[1, -57], [19, -60 - open * 5]], { seed: 8 + b, w: 6 }); // jaws
   pencil([[-1, -53], [18, -51 + open * 7]], { seed: 9 + b, w: 6 });
+  g.restore();
+}
+function moleDoor(e, pop) { // the door he hides behind: in front of him or over his head. It cracks when you hit it
+  g.save(); g.translate(e.x, e.y + pop); g.scale(e.dir, 1); const b = boil() + 660;
+  if (e.stunned > 0) { g.translate(58, -6); g.rotate(1.35); } else if (e.over) { for (const x of [-14, 16]) pencil([[2, -62], [x, -112]], { w: 3.4, seed: x + b }); g.translate(-46, -112); g.rotate(-1.571); g.translate(0, 0); }
+  else { pencil([[2, -60], [30, -52]], { w: 3.4, seed: b }); g.translate(30, -4); }
+  const up = e.over && !(e.stunned > 0), w = up ? 16 : 20, h = up ? 92 : 98;
+  if (up) pencil([[0, 0], [w, 0], [w, h], [0, h]], { close: true, fill: "#d9c7a3", w: 3, seed: b });
+  else { pencil([[0, 0], [0, -h], [w, -h], [w, 0]], { close: true, fill: "#d9c7a3", w: 3, seed: b }); for (const y of [-30, -66]) pencil([[2, y], [w - 2, y]], { w: 1.8, col: "#8d7a5c", seed: y }); ring(w - 5, -48, 2.6, { fill: INK, seed: b + 3 }); }
+  if (e.door < MOLE_DOOR) { const d = up ? 1 : -1; pencil([[3, 20 * d], [12, 34 * d], [5, 48 * d], [15, 62 * d]], { col: INK, w: 2.4, seed: 6 }); }
   g.restore();
 }
 function rustySword(e) { // the Swordsman's sword arm
@@ -4437,7 +4474,7 @@ function powerIcon(x, y, type, s = 1) {
   else if (type === "magnet") { pencil([[-9, -11], [-9, 2], [-5, 9], [0, 11], [5, 9], [9, 2], [9, -11]], { col: RED, w: 6.5, seed: 81, amp: 0.4 }); for (const x of [-9, 9]) pencil([[x, -12], [x, -7]], { col: "#a9a29a", w: 6.5, seed: 82, amp: 0.2 }); }
   else if (type === "freeze") for (let i = 0; i < 3; i++) { const a = i * 1.047 + 0.52, cx = Math.cos(a) * 14, cy = Math.sin(a) * 14; pencil([[-cx, -cy], [cx, cy]], { col: BLUE, w: 3.4, seed: 83 + i, amp: 0.4 }); }
   else if (type === "bubble") { ring(0, 0, 12, { fill: "#d6eef8", col: BLUE, w: 2.6, seed: 86 }); pencil([[-6, -2], [-2, -7]], { col: "#fbfdff", w: 3, seed: 87, amp: 0.3 }); }
-  else if (type === "tryWings" || type === "wings") wingsIcon(0, 0, 0.6);
+  else if (["tryWings", "wings", "double"].includes(type)) wingsIcon(0, 0, 0.6);
   else if (type === "shieldFix") { shieldShape(0, 0, 0.72); }
   else if (type === "heart") heart(0, 1, 1.15);
   else if (type === "goldHeart") pencil([[0, 11], [-12, -1], [-11, -10], [-4, -11], [0, -5], [4, -11], [11, -10], [12, -1]], { close: true, fill: "#f6c945", col: GOLD, w: 2.6, seed: 5, amp: 0.8 });
@@ -5332,6 +5369,7 @@ function drawWorld() {
     if (e.saucer) { if (e.mode !== "ko") { saucerShape(e.x, e.y, 1, { look: e.dir * 3 }); if (e.mode === "ready") write("!", e.x, e.y - 50, 30, { bold: true, col: RED }); } continue; }
     if (e.spitter || e.swooper) { if (e.mode !== "ko") (e.spitter ? spitter : e.gull ? gull : e.owl ? owl : swooper)(e); continue; }
     if (e.ram || e.boss === "goat") { goatShape(e, e.ram ? 1 : 1.9, !e.ram); if (e.ram && e.hp < e.maxHp && e.hp > 0) for (let i = 0; i < e.maxHp; i++) heart(e.x + (i - 0.5) * 17, e.y - 84, 0.6, e.hp - i); continue; }
+    if (e.mini) { if (e.mode !== "ko") { chomper(e.x, e.y, e.dir, { ninja: true, step: e.mode === "hop" ? 1.5 : 0, open: e.mode === "windup" ? 1 : 0.3, s: 0.62 }); if (e.mode === "windup") write("!", e.x + 24, e.y - 34, 24, { bold: true, col: RED }); } continue; }
     if (e.baby) { if (e.mode !== "ko") babyBlob(e); continue; }
     if (e.snowman) { snowman(e); continue; }
     if (e.boss === "jail") { jailer(e); continue; }
@@ -5352,6 +5390,7 @@ function drawWorld() {
     if (pop) { g.save(); g.beginPath(); g.rect(e.x - 90, e.y - 300, 180, 300); g.clip(); }
     if (e.tough && e.inv > 0 && Math.floor(time * 16) % 2) g.globalAlpha = 0.35; // can't be hurt right now
     (e.alien ? alien : chomper)(e.x, e.y + pop, e.dir, { ninja: e.boss && e.boss !== "swordsman", step: e.step, open, s, lean: e.mode === "fall" ? e.vy / 500 : e.mode === "ready" ? -0.12 : e.mode === "chomp" ? 0.15 : 0 });
+    if (e.boss === "mole" && e.door > 0) moleDoor(e, pop);
     if (e.pirate) bandana(e, s, pop);
     if (e.boss === "swordsman") { rustySword(e); if (e.mode === "raise") write("!", e.x, e.y - 128, 38, { bold: true, col: RED }); else if (e.mode === "tired") write("phew...", e.x, e.y - 124, 20, { col: SOFT }); }
     g.globalAlpha = 1; if (pop) g.restore();
