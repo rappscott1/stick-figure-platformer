@@ -49,11 +49,6 @@ const TUNE = {
   freezeTime: 5,      // seconds enemies, shots and traps stand still
   bubbleTime: 6,      // seconds you can float by holding jump
   bubbleFall: 90,     // how fast you drift down in the bubble (normal falling goes up to 1000)
-  wingRest: 50,       // seconds the dragon wings rest after a flight (how long you fly is in the SHOP list)
-  powerRest: 45,      // seconds Dragon Power rests afterwards (how long it lasts is in the SHOP list)
-  fireReach: 170,     // how far your fire breath goes
-  fireEvery: 0.4,     // seconds between burns
-  wingUp: 300,        // how fast they lift you while you hold jump
   enemyCoins: 2,      // coins for beating an enemy
   bossCoins: 10,
   bigBossCoins: 30,
@@ -83,15 +78,12 @@ const SHOP = {
   bow:    { name: "Bow",    values: [0, 10, 6],            cost: [65, 70],      level: [5, 12],     text: ["Press E to shoot!", "Shoot faster"] },   // seconds between arrows
   bomb:   { name: "Bomb",   values: [0, 6, 3.5],           cost: [45, 120],     level: [6, 13],     text: ["Press Q to throw", "Stronger, faster"] },  // seconds between bombs
   shield: { name: "Shield", values: [0, 8, 6],             cost: [45, 120],     level: [5, 13],     text: ["Press F: 10 seconds!", "Lasts longer"] },       // seconds to recharge
-  wings:  { name: "Wings",  values: [0, 15],                cost: [100],         level: [7],         text: ["Dragon wings! Press R"] },   // seconds of flying
   jump:   { name: "Jump",   values: [130, 138, 146, 160],  cost: [25, 35, 100], level: [3, 6, 13],  text: ["Jump higher"] },   // height
   speed:  { name: "Speed",  values: [210, 250, 290, 330],  cost: [25, 40, 100], level: [0, 4, 13],  text: ["Run faster"] },
   // from 2 hearts up to 20. Each one also has to be unlocked by playing rounds (see heartLimit)
   hearts: { name: "Hearts", values: Array.from({ length: 19 }, (_, i) => 2 + i), cost: [25, 30, 35, ...Array.from({ length: 15 }, (_, i) => 50 + i * 10)], level: [0, 4, 8, ...Array(15).fill(13)], text: ["1 more heart"] },  // hits per life
   lives:  { name: "Lives",  values: [2, 3, 4],             cost: [40, 70],      level: [3, 11],      text: ["1 more life"] },    // tries per level
-  potion: { name: "Potion", values: [0, 3, 99],            cost: [50, 90],      level: [4, 10],      text: ["Press H: 3 hearts back", "Fills ALL your hearts"] },  // hearts it gives back. One drink per round
-  armor:  { name: "Armor",  values: [0, 1],                 cost: [150],         level: [9],         text: ["Big hits take 1 heart"] },  // dragon armor, from beating Dragon Tower (see hurt)
-  power:  { name: "Power",  values: [0, 8],                 cost: [200],         level: [10],        text: ["Breathe fire! Press T"] }   // seconds of Dragon Power
+  potion: { name: "Potion", values: [0, 3, 99],            cost: [50, 90],      level: [4, 10],      text: ["Press H: 3 hearts back", "Fills ALL your hearts"] }  // hearts it gives back. One drink per round
 };
 const SAVE = "battleRoyaleSave";
 // done = levels beaten, open = levels reached, got = coins already picked up. All three go by level id, so levels can move around
@@ -100,7 +92,8 @@ const newBank = () => ({ coins: 0, up: {}, got: {}, done: {}, open: {} });
 const OLD_ORDER = ["battle", "jump", "where", "hotel", "king", "stairs", "island", "twin", "snowman", "castle", "bridge", "moon", "splash"];
 function readBank(q) {
   if (!q || !q.up) return newBank();
-  const b = { ...newBank(), coins: +q.coins || 0, up: q.up, ads: q.ads, ...(q.admin && { admin: q.admin }), rounds: +q.rounds || 0, done: { ...q.done }, open: { ...q.open } };
+  const b = { ...newBank(), coins: +q.coins || 0, up: { ...q.up }, ads: q.ads, rounds: +q.rounds || 0, done: { ...q.done }, open: { ...q.open } };
+  for (const k of ["wings", "armor", "power"]) delete b.up[k]; // these aren't in the game any more
   for (const [k, v] of Object.entries(q.got || {})) b.got[/^Lv\d+$/.test(k) ? OLD_ORDER[k.slice(2) - 1] : k] = v;
   if (!q.done) {
     const best = +q.best || Math.max(0, ...Object.keys(q.got || {}).map(k => parseInt(k.slice(2)) - 1 || 0));
@@ -111,21 +104,13 @@ function readBank(q) {
 let bank = newBank();
 try { bank = readBank(JSON.parse(localStorage.getItem(SAVE))); } catch (e) { /* no saved game */ }
 function saveBank() { try { localStorage.setItem(SAVE, JSON.stringify(bank)); } catch (e) { /* can't save here */ } }
-// ADMIN: the secret code opens a menu of cheats. They never touch what you really bought or beat, so switching them off puts everything back.
-// Only a scrambled copy of the code is kept here. To pick a new one, run scramble("your 6 numbers") in the browser console and paste the answer below
-const ADMIN_CODE = 2866237938;
-function scramble(s) {
-  let h = 2166136261; for (let i = 0; i < 20000; i++) { for (const c of s) h = Math.imul(h ^ (c.charCodeAt(0) + i % 251), 16777619); h ^= h >>> 13; }
-  return h >>> 0;
-}
-const cheat = k => !!(bank.admin && bank.admin[k]); // levels, items or safe
-const owned = k => cheat("items") ? SHOP[k].cost.length : Math.min(bank.up[k] || 0, SHOP[k].cost.length); // what you've bought
+const owned = k => Math.min(bank.up[k] || 0, SHOP[k].cost.length); // what you've bought
 // On each level you only use upgrades you could have had the first time you got there (level 5 = 4 levels beaten).
 // Hearts are different: you get all of them on every level. Everything else you bought is still yours on the later ones.
-const allowed = (k, i) => UNLOCK_ALL || cheat("items") || k === "hearts" ? SHOP[k].cost.length : SHOP[k].level.filter(n => n <= i).length;
+const allowed = (k, i) => UNLOCK_ALL || k === "hearts" ? SHOP[k].cost.length : SHOP[k].level.filter(n => n <= i).length;
 const gear = (k, i = level) => Math.min(owned(k), allowed(k, i)); // what you can use on level i (counting from 0)
 const trimmed = i => Object.keys(SHOP).some(k => gear(k, i) < owned(k)); // is anything put away on level i?
-const notYet = (k, text) => owned(k) ? `Your ${k === "bomb" ? "bombs work" : k === "wings" ? "wings work" : k + " works"} from level ${SHOP[k].level[0] + 1} on` : text;
+const notYet = (k, text) => owned(k) ? `Your ${k === "bomb" ? "bombs work" : k + " works"} from level ${SHOP[k].level[0] + 1} on` : text;
 let megaSword = false; // the power-up sword in the boss level
 const FX = { // the timed power-ups: how long each lasts, and what it says
   giant: { time: TUNE.giantTime, big: "GIANT!", small: "Squash the little ones" },
@@ -646,7 +631,7 @@ const LEVELS = [{
   powers: [{ x: 1185, y: -405, type: "mystery" }],
   gates: [
     { x: 2235, y: -1560, beat: [6], trap: true, back: true, say: { big: "THE DRAGON!", small: "Hit him when he's out of puff", t: 2.8 } }, { x: 1140, y: -1560, beat: [6] },
-    { x: 915, y: -1560, beat: [6], hint: "Go in at the bottom and climb up!" } // stops wings from skipping the boss
+    { x: 915, y: -1560, beat: [6], hint: "Go in at the bottom and climb up!" }
   ],
   enemies: [
     { x: 420, y: 440, min: 340, max: 510 }, { x: 660, y: 440, min: 580, max: 730 },
@@ -731,43 +716,52 @@ const LEVELS = [{
   start: { x: 90, y: 440 }, exit: -999, width: 960,
   ground: [], platforms: [], spikes: [], pitSpikes: [], checkpoints: [], hearts: [], gates: [], enemies: [], signs: [], coins: []
 }, {
-  dig: 110,
+  dig: 110, moved: [2700, 2200], // everything past x 2700 used to be 2200 further left (keeps old coins remembered)
   tunnels: [{ x: 60, y: 424, w: 240, h: 116 }, { x: 60, y: 400, w: 70, h: 26, part: true }],
   id: "twin", theme: "water", title: "The Angry Twin", song: 7,
   coins: [ // [x, floor, how many]
-    [760, 400, 1], [1090, 330, 1], [1267, 290, 1], [1600, 400, 1], [2150, 330, 1], [2350, 400, 1], [2980, 280, 1], [3400, 400, 1], [3717, 260, 1], [4000, 330, 1], [6200, 400, 2],
+    [760, 400, 1], [1090, 330, 1], [1267, 290, 1], [1600, 400, 1], [2150, 330, 1], [2350, 400, 1], [5180, 280, 1], [5600, 400, 1], [5917, 260, 1], [6200, 330, 1], [8400, 400, 2],
+    [3160, 240, 1], [3350, 215, 2], [3520, 250, 1], [4275, 220, 1], [4410, 185, 1], [4730, 215, 1], [4830, 270, 1], // on the low rocks
     // secret stashes
     [90, 540, 6], [1845, 100, 6], [2560, 288, 5]
   ],
-  exit: 6330, exitY: 400,
+  exit: 8530, exitY: 400,
   start: { x: 90, y: 400 },
-  width: 6700,
+  width: 8900,
   top: -260,
   // the boat sails from x to stop, waits there until the face is beaten, then goes to end
-  boat: { x: 380, w: 260, deck: 400, speed: 110, stop: 4700, end: 5890 },
-  sea: [300, 6160, 470],
+  boat: { x: 380, w: 260, deck: 400, speed: 125, stop: 6900, end: 8090 },
+  // low rocks: the boat fits under, you don't! Jump off, run over the top and jump back on before it sails away (speed = how fast it goes there)
+  lows: [{ x: 2900, end: 3640, speed: 190 }, { x: 4100, end: 4960, speed: 210 }],
+  storms: [[5330, 5840], [5960, 6400]], // rough water: the deck tips and you slide
+  sea: [300, 8360, 470],
   ground: [
     { x: -200, steps: [[300, 400]] },
     { x: 1250, steps: [[1284, 330]] }, { x: 1950, steps: [[1984, 325]] }, // posts sticking out of the water
-    { x: 2900, steps: [[2934, 330]] }, { x: 3070, steps: [[3104, 315]] }, { x: 3700, steps: [[3734, 300]] }, { x: 4250, steps: [[4284, 320]] },
-    { x: 6160, steps: [[7000, 400]] }
+    { x: 2900, bottom: 352, steps: [[3060, 300]] }, { x: 3290, bottom: 352, steps: [[3430, 225]] },
+    { x: 4100, bottom: 352, steps: [[4200, 295]] }, { x: 4520, bottom: 352, steps: [[4640, 165]] },
+    { x: 5270, steps: [[5304, 315]] }, { x: 5560, steps: [[5594, 335]] }, { x: 5900, steps: [[5934, 300]] }, { x: 6450, steps: [[6484, 320]] },
+    { x: 8360, steps: [[9200, 400]] }
   ],
+  // lean = a slant (how much it drops for each step right, minus = uphill). slip = wet and slippery: you slide down
   platforms: [
     { x: 74, y: 468, w: 44 }, { x: 60, y: 400, w: 70 }, // way out of the secret tunnel
-    { x: 1500, y: 290, w: 80 }, { x: 1660, y: 190, w: 70, crumble: true }, { x: 1830, y: 100, w: 240 } // sky path
+    { x: 1500, y: 290, w: 80 }, { x: 1660, y: 190, w: 70, crumble: true }, { x: 1830, y: 100, w: 240 }, // sky path
+    { x: 3080, y: 258, w: 170, lean: -0.42 }, { x: 3445, y: 270, w: 170, lean: 0.5, slip: 330 },
+    { x: 4235, y: 235, w: 105, crumble: true }, { x: 4345, y: 200, w: 140, lean: -0.5 }, { x: 4655, y: 255, w: 230, lean: 0.62, slip: 330 }
   ],
   // when the middle of the boat reaches "at": a fish leaps across, or a coconut drops on you
   surprises: [
     { at: 700, kind: "fish", ahead: 110 }, { at: 1000, kind: "fish", ahead: 30 }, { at: 1500, kind: "nut" }, { at: 1750, kind: "fish", ahead: 110 }, { at: 1840, kind: "fish", ahead: 30 },
-    { at: 2150, kind: "nut" }, { at: 2260, kind: "nut" }, { at: 2450, kind: "fish", ahead: 70 }, { at: 2700, kind: "nut" }, { at: 3200, kind: "fish", ahead: 110 }, { at: 3260, kind: "nut" },
-    { at: 3420, kind: "nut" }, { at: 3520, kind: "fish", ahead: 30 }, { at: 3850, kind: "nut" }, { at: 3930, kind: "nut" }, { at: 4010, kind: "nut" }, { at: 4420, kind: "fish", ahead: 90 }
+    { at: 2150, kind: "nut" }, { at: 2260, kind: "nut" }, { at: 2380, kind: "fish", ahead: 70 }, { at: 3850, kind: "fish", ahead: 90 }, { at: 5030, kind: "fish", ahead: 40 },
+    { at: 5400, kind: "fish", ahead: 110 }, { at: 5640, kind: "nut" }, { at: 5720, kind: "fish", ahead: 30 }, { at: 6050, kind: "nut" }, { at: 6130, kind: "nut" }, { at: 6210, kind: "nut" }, { at: 6620, kind: "fish", ahead: 90 }
   ],
-  spikes: [], pitSpikes: [],
+  spikes: [{ x: 4540, y: 165, w: 32 }], pitSpikes: [],
   powers: [{ x: 160, y: 330, type: "sword" }],
-  checkpoints: [{ x: 2600, y: 400 }, { x: 4600, y: 400 }],
-  hearts: [{ x: 2230, y: 340 }, { x: 4480, y: 340 }],
+  checkpoints: [{ x: 2600, y: 400 }, { x: 3830, y: 400 }, { x: 5340, y: 400 }, { x: 6800, y: 400 }],
+  hearts: [{ x: 2230, y: 340 }, { x: 3800, y: 340 }, { x: 6680, y: 340 }],
   gates: [],
-  enemies: [{ x: 5260, y: 470, min: 5260, max: 5260, big: true, hp: 8, boss: "face", name: "THE ANGRY TWIN", arena: [4560, 5110] }],
+  enemies: [{ x: 7460, y: 470, min: 7460, max: 7460, big: true, hp: 8, boss: "face", name: "THE ANGRY TWIN", arena: [6760, 7310] }, { x: 3385, y: 225, min: 3315, max: 3405 }],
   signs: [
     { x: 262, y: 400, text: ["ALL ABOARD!", "hop on the boat"] }
   ]
@@ -787,7 +781,7 @@ const LEVELS = [{
   top: -420,
   cave: { x: 2100, y: 480, w: 1200, h: 330 },
   ground: [
-    { x: -200, steps: [[400, 170], [1000, 740], [1230, 640], [1560, 740], [1760, 680], [2060, 740], [2480, 800], [2560, 690], [2960, 800], [3050, 700], [3400, 800], [3700, 760], [4300, 780], [5480, 780], [5560, 700], [5680, 600], [7000, 170]] },
+    { x: -200, steps: [[400, 170], [1000, 740], [1230, 640], [1560, 740], [1760, 680], [2060, 740], [2480, 800], [2560, 690], [2960, 800], [3050, 700], [3400, 800], [3700, 760], [3790, 780], [3830, 520], [4300, 780], [5480, 780], [5560, 700], [5680, 600], [7000, 170]] },
     { x: 1600, bottom: 500, steps: [[1730, -300]] }, // a rock you have to swim under
     { x: 2100, bottom: 500, steps: [[3300, -300]] }, { x: 2720, bottom: 640, steps: [[2790, 495]] }, // the roof of the dark cave
     { x: 4420, bottom: 340, steps: [[5440, -300]] } // the roof of Inky's lair
@@ -795,31 +789,40 @@ const LEVELS = [{
   platforms: [{ x: 3480, y: 150, w: 80 }, { x: 3590, y: 35, w: 65, crumble: true }, { x: 3680, y: -80, w: 230 }], // jump out of the water to climb these
   // jellyfish drift up and down (or sideways) by dx,dy and back every "time" seconds
   jellies: [
-    { x: 740, y: 330, dx: 0, dy: 280, time: 5 }, { x: 1110, y: 300, dx: 0, dy: 250, time: 4.4 },
-    { x: 2280, y: 560, dx: 0, dy: 150, time: 3.6 }, { x: 2640, y: 560, dx: 0, dy: 160, time: 3.8 }, { x: 2900, y: 570, dx: 0, dy: 160, time: 3.4 },
-    { x: 3480, y: 400, dx: 0, dy: 300, time: 4.8 }, { x: 4080, y: 300, dx: 0, dy: 330, time: 5.2 }
+    // zap = a yellow one: hitting it shocks you right through your sword, so swim around
+    { x: 740, y: 330, dx: 0, dy: 280, time: 4.4 }, { x: 930, y: 600, dx: 0, dy: -300, time: 4.4, zap: true }, { x: 1110, y: 300, dx: 0, dy: 250, time: 4 },
+    { x: 1905, y: 320, dx: 0, dy: 330, time: 3.8, zap: true },
+    { x: 2280, y: 560, dx: 0, dy: 150, time: 3.4 }, { x: 2640, y: 560, dx: 0, dy: 170, time: 3.6, zap: true }, { x: 2900, y: 570, dx: 0, dy: 160, time: 3.4 },
+    { x: 3480, y: 400, dx: 0, dy: 300, time: 4.4 }, { x: 3810, y: 230, dx: 0, dy: 240, time: 3.2, zap: true }, { x: 4080, y: 290, dx: 0, dy: 220, time: 4.4 }
   ],
+  // eels shoot out of holes in the floor (or the roof: down) and bite. len = how far they reach. The head peeks out first
+  eels: [{ x: 1985, y: 740, len: 200, every: 3.2, late: 0 }, { x: 2400, y: 500, len: 190, every: 3, late: 1, down: true }, { x: 2860, y: 800, len: 190, every: 3.2, late: 0.4 }, { x: 3120, y: 500, len: 190, every: 3, late: 2, down: true }, { x: 4130, y: 780, len: 230, every: 3.2, late: 1.2 }],
+  // spiky sea urchins: never touch
+  urchins: [[690, 726], [1275, 726], [1545, 726], [2520, 676], [3005, 686], [3440, 786], [3560, 746], [3960, 766]],
   // puffer fish: small and safe, then BIG and spiky. "late" shifts the timing
   puffers: [{ x: 1665, y: 590, every: 3.2, late: 0 }, { x: 3190, y: 610, every: 3.2, late: 1 }, { x: 3880, y: 560, every: 3, late: 0.5 }],
   // currents push you along: vx sideways, vy up (minus) or down
-  currents: [{ x: 1800, y: 400, w: 260, h: 330, vx: -90, vy: 0 }, { x: 3620, y: 220, w: 130, h: 540, vx: 0, vy: -900 }],
+  currents: [{ x: 1800, y: 400, w: 260, h: 330, vx: -120, vy: 0 }, { x: 2700, y: 640, w: 130, h: 160, vx: -100, vy: 0 }, { x: 3620, y: 220, w: 130, h: 540, vx: 0, vy: -900 }],
   spikes: [], pitSpikes: [],
   powers: [{ x: 2010, y: 690, type: "mystery" }, { x: 3420, y: 600, type: "magnet" }],
   checkpoints: [{ x: 1520, y: 740 }, { x: 2130, y: 800 }, { x: 3350, y: 800 }, { x: 4360, y: 780 }],
-  hearts: [{ x: 1700, y: 620 }, { x: 3000, y: 740 }, { x: 4240, y: 720 }],
+  hearts: [{ x: 1700, y: 620 }, { x: 2590, y: 740 }, { x: 4240, y: 720 }],
   gates: [
     { x: 1450, y: 740, beat: [0] }, { x: 4270, y: 760, beat: [1, 2] },
     { x: 4450, y: 780, beat: [3], trap: true, say: { big: "Old Inky!", small: "Dodge a tentacle, then hit it", t: 2.6 } }, { x: 5420, y: 780, beat: [3] }
   ],
   enemies: [
-    { x: 1330, y: 580, min: 1180, max: 1400, shark: true },
-    { x: 3640, y: 640, min: 3500, max: 3760, shark: true }, { x: 4020, y: 500, min: 3860, max: 4170, shark: true },
+    // hunters chase you, then dash. They only get hurt while they're dizzy from missing you. top and low = how high and deep they swim
+    { x: 1330, y: 560, min: 1180, max: 1390, top: 330, low: 620, hp: 2, shark: true, hunter: true },
+    { x: 3640, y: 600, min: 3480, max: 3735, top: 330, low: 720, hp: 2, shark: true, hunter: true }, { x: 4060, y: 500, min: 3890, max: 4200, top: 330, low: 740, hp: 2, shark: true, hunter: true },
     { x: 4900, y: 780, min: 4530, max: 5340, big: true, hp: 5, boss: "squid", name: "OLD INKY", arena: [4465, 5405] }
   ],
   signs: [
     { x: 200, y: 170, text: ["SPLASH!", "swim home"] },
     { x: 335, y: 170, text: ["SPACE", "to swim up"] },
     { x: 560, y: 740, text: ["HOLD S", "to dive"] },
+    { x: 830, y: 740, text: ["YELLOW = ZAP!", "don't hit it"] },
+    { x: 1110, y: 640, text: ["SHARKS!", "hit when dizzy"] },
     { x: 1390, y: 740, text: ["PUFFERS!", "wait till small"] }
   ]
 }, {
@@ -878,6 +881,61 @@ const LEVELS = [{
     { x: 4440, y: -300, text: ["RAPIDS!", "jump the rocks"] }, { x: 6090, y: -300, text: ["BIG DROP", "it's safe!"] }
   ]
 }, {
+  // Captain Chomp's Ship: dodge the cannons, climb the ropes, zip to the captain, then blast him with his own cannons
+  // row = a rowboat. cannons: his, firing a ball every few seconds (late shifts the timing). guns: yours to fire, by jumping on them
+  rivers: [[640, 1480, 462], [3900, 5060, 462]],
+  cannons: [{ x: 1515, y: 440, dir: -1, every: 3.4, late: 0 }, { x: 2160, y: 440, dir: -1, every: 3, late: 1 }, { x: 2790, y: 440, dir: -1, every: 2.8, late: 0.4 }],
+  guns: [{ x: 5985, y: 440, dir: 1 }, { x: 6735, y: 440, dir: -1 }],
+  zips: [{ x1: 3245, y1: -432, x2: 5160, y2: 340, floor: 440 }],
+  barrels: [1800, 2420],
+  masts: [[2230, 196, -330, 150], [3185, 440, -560, 0], [5550, 320, -260, 170], [6360, 440, -200, 0]], // x, bottom, top, half the width of the sail
+  tunnels: [{ x: 5400, y: 346, w: 240, h: 94 }], // the hidden cabin
+  id: "ship", theme: "water", title: "Captain Chomp's Ship", song: 17,
+  coins: [ // [x, floor, how many]
+    [300, 440, 2], [790, 400, 1], [1050, 400, 1], [1270, 400, 1], [1600, 440, 1], [1820, 380, 1], [2030, 440, 2], [2540, 440, 1], [2980, 440, 2], [3110, 350, 1], [3400, 85, 1], [3190, -175, 1],
+    [3700, -167, 1], [4000, -46, 1], [4300, 75, 1], [4600, 196, 1], [4900, 317, 1], [5230, 440, 2], [5560, 320, 1], [6950, 440, 2],
+    // secret stashes
+    [2715, -240, 6], [5420, 440, 6]
+  ],
+  exit: 7090, exitY: 440,
+  start: { x: 90, y: 440 },
+  width: 7340,
+  top: -900,
+  ground: [
+    { x: -200, steps: [[640, 440]] },
+    { x: 1480, steps: [[1800, 440], [1840, 398], [2420, 440], [2460, 398], [3900, 440]] }, { x: 1660, bottom: 296, steps: [[2800, 196]] },
+    { x: 5060, steps: [[5400, 440], [5700, 320], [8000, 440]] }
+  ],
+  platforms: [
+    { x: 730, y: 450, w: 120, dx: 50, dy: 0, time: 4, row: true }, { x: 990, y: 446, w: 130, dx: 0, dy: 8, time: 2.4, row: true }, { x: 1215, y: 450, w: 130, dx: 40, dy: 0, time: 4.3, row: true },
+    // up the ropes
+    { x: 3060, y: 350, w: 120 }, { x: 3230, y: 262, w: 105, dx: 80, dy: 0, time: 3.6 }, { x: 3165, y: 172, w: 95 }, { x: 3310, y: 85, w: 140 },
+    { x: 3090, y: 0, w: 110, dx: 80, dy: 0, time: 3.6 }, { x: 3310, y: -85, w: 95, crumble: true }, { x: 3120, y: -175, w: 125 }, { x: 3300, y: -262, w: 105, dx: 60, dy: 0, time: 3.4 }, { x: 3110, y: -350, w: 165 },
+    { x: 2985, y: -208, w: 80, crumble: true }, { x: 2700, y: -240, w: 230 }, // out to the treasure
+    { x: 5310, y: 385, w: 60 }
+  ],
+  balls: [{ x: 3260, y: -208, len: 205, swing: 0.52, time: 3.1 }, { x: 2962, y: -450, len: 190, swing: 0.8, time: 2.8 }],
+  spikes: [], pitSpikes: [],
+  powers: [{ x: 2230, y: 395, type: "mystery" }],
+  checkpoints: [{ x: 1575, y: 440 }, { x: 2930, y: 440 }, { x: 3140, y: -350 }, { x: 5195, y: 440 }, { x: 5760, y: 440 }],
+  hearts: [{ x: 2900, y: 395 }, { x: 3435, y: 40 }, { x: 5810, y: 395 }],
+  gates: [
+    { x: 2860, y: 440, beat: [1, 2, 3] },
+    { x: 5880, y: 440, beat: [8], trap: true, say: { big: "CAPTAIN CHOMP!", small: "Jump on a cannon to blast him", t: 3.2 } }, { x: 6860, y: 440, beat: [8] }
+  ],
+  enemies: [
+    { x: 440, y: 440, min: 380, max: 530, pirate: true },
+    { x: 1970, y: 440, min: 1890, max: 2090, pirate: true }, { x: 2310, y: 440, min: 2250, max: 2385, pirate: true }, { x: 2620, y: 440, min: 2520, max: 2720, pirate: true, big: true, hp: 3 },
+    { x: 3240, y: -110, min: 3150, max: 3340, swooper: true, gull: true, hp: 1 }, { x: 2840, y: -400, min: 2740, max: 2920, swooper: true, gull: true, hp: 1 },
+    { x: 5260, y: 440, min: 5230, max: 5300, pirate: true }, { x: 5640, y: 320, min: 5640, max: 5640, spitter: true },
+    { x: 6560, y: 440, min: 6030, max: 6690, big: true, hp: 14, boss: "captain", name: "CAPTAIN CHOMP", arena: [5885, 6855] },
+    { x: 6400, y: 440, min: 6060, max: 6660, pirate: true, hp: 1, helper: true } // he calls for help when he's angry
+  ],
+  signs: [
+    { x: 200, y: 440, text: ["CAPTAIN CHOMP'S", "keep off my ship!"] }, { x: 1700, y: 440, text: ["CANNONS!", "hide by a barrel"] },
+    { x: 3010, y: 440, text: ["GOING UP!", "to the crow's nest"] }
+  ]
+}, {
   dig: 160, snow: true,
   tunnels: [{ x: 720, y: 462, w: 260, h: 94 }, { x: 750, y: 440, w: 70, h: 24, part: true }, { x: 1960, y: 345, w: 200, h: 95 }],
   id: "snowman", theme: "snow", title: "Snowman Madness", song: 8,
@@ -913,7 +971,7 @@ const LEVELS = [{
   powers: [{ x: 310, y: -772, type: "sword" }, { x: 410, y: 395, type: "mystery" }, { x: 3990, y: 395, type: "mystery" }],
   checkpoints: [{ x: 2060, y: 40 }, { x: 150, y: -700 }],
   hearts: [{ x: 3260, y: -15 }, { x: 4770, y: 395 }, { x: 430, y: -750 }],
-  gates: [{ x: 1340, y: 440, h: 1060, beat: [0, 1, 2, 7, 8, 9] }, { x: 4720, y: 440, beat: [3, 4, 10, 11] }, { x: 1690, y: -700, beat: [6] }, { x: 2370, y: -700, beat: [6] }], // the last one stops wings from skipping the boss
+  gates: [{ x: 1340, y: 440, h: 1060, beat: [0, 1, 2, 7, 8, 9] }, { x: 4720, y: 440, beat: [3, 4, 10, 11] }, { x: 1690, y: -700, beat: [6] }, { x: 2370, y: -700, beat: [6] }],
   // snowmen throw snowballs. They lose a ball each time a third of their hearts are gone
   enemies: [
     { x: 520, y: 440, min: 520, max: 520, snowman: 1, hp: 5 }, { x: 880, y: 440, min: 880, max: 880, snowman: 1, hp: 5 }, { x: 1275, y: 440, min: 1275, max: 1275, snowman: 1, hp: 5 },
@@ -1070,11 +1128,6 @@ const JUMP = ["Space", "KeyW", "ArrowUp"];
 addEventListener("keydown", e => {
   if (JUMP.includes(e.code) || e.code.startsWith("Arrow")) e.preventDefault();
   if (e.repeat) return;
-  if (state === "code" || state === "admin") { // typing the secret code
-    touch = false; const n = /^(Digit|Numpad)(\d)$/.exec(e.code);
-    if (e.code === "Escape") state = "title"; else if (state === "code" && n) typeCode(n[2]); else if (state === "code" && e.code === "Backspace") { e.preventDefault(); typed = typed.slice(0, -1); }
-    return;
-  }
   touch = false; keys[e.code] = true; // a real keyboard: hide the touch buttons
   if (state === "play") {
     if (JUMP.includes(e.code)) jumpPressed = TUNE.jumpBuffer;
@@ -1082,11 +1135,10 @@ addEventListener("keydown", e => {
   } else if (e.code === "Space" || e.code === "Enter" || (state === "pause" && (e.code === "KeyP" || e.code === "Escape"))) advance();
   if (state === "ad") { if (e.code === "Escape" || e.code === "KeyX") closeAd(false); return; }
   if (ADS_ON && state === "shop" && e.code === "KeyA") return watchAd();
-  if (state === "shop") { const k = Object.keys(SHOP)[(+e.code.slice(5) || 10) - 1]; // 0 = the tenth card
-    if (e.code.startsWith("Digit") && k) buy(k); else if (e.code === "Minus") buy("armor"); else if (e.code === "Equal") buy("power"); }
+  if (state === "shop") { const k = Object.keys(SHOP)[(+e.code.slice(5) || 10) - 1];
+    if (e.code.startsWith("Digit") && k) buy(k); }
   const menu = state === "title" || state === "levels";
   if (menu && e.code === "Digit0" && LEVELS[9]) return pickLevel(9); // 0 = level 10
-  if (state === "title" && e.code === "KeyC") return openCode();
   if (state === "title" && e.code === "KeyL") state = "levels"; else if (state === "levels" && (e.code === "Escape" || e.code === "KeyL")) state = "title";
   if (menu && e.code === "KeyB") openShop(furthest(), `Play level ${furthest() + 1}`);
   else if (menu && /^Digit[1-9]$/.test(e.code) && LEVELS[e.code[5] - 1]) pickLevel(e.code[5] - 1);
@@ -1106,7 +1158,7 @@ addEventListener("mousedown", e => {
 });
 function tapMenu(x, y, slop) { // slop = how far off a button you can be (fingers are wide)
   const on = m => buttons.find(b => x > b.x - m && x < b.x + b.w + m && y > b.y - m && y < b.y + b.h + m), hit = on(0) || on(slop);
-  if (hit) hit.go(); else if (!["shop", "ad", "levels", "code", "admin"].includes(state)) advance();
+  if (hit) hit.go(); else if (!["shop", "ad", "levels"].includes(state)) advance();
 }
 
 /* ---- touch controls: big buttons drawn over the game ---- */
@@ -1116,8 +1168,8 @@ function pads() { // the buttons on screen right now: x, y, size, key
   if (L.guard) return [{ k: "KeyA", x: 62, y: 470, r: 44 }, { k: "KeyD", x: 168, y: 470, r: 44 }, { k: "Space", x: VW - 62, y: 470, r: 46 }, { k: "KeyP", x: 40, y: 92, r: 22 }];
   const a = [{ k: "KeyA", x: 62, y: 470, r: 44 }, { k: "KeyD", x: 168, y: 470, r: 44 }, { k: "Space", x: VW - 66, y: 462, r: 52 }, { k: "KeyP", x: VW - 112, y: 40, r: 22 }];
   if (stat("sword") || L.zips) a.push({ k: "sword", x: VW - 178, y: 482, r: 42 });
-  if (L.canDrop || L.tubes || L.water || p.fly > 0) a.push({ k: "KeyS", x: 262, y: 482, r: 36 });
-  let x = VW - 58, y = 356; for (const [k, item] of [["KeyE", "bow"], ["KeyQ", "bomb"], ["KeyF", "shield"], ["KeyR", "wings"], ["KeyH", "potion"], ["KeyT", "power"]]) if (stat(item)) { if (item === "potion" || item === "power" && !stat("potion")) { x = VW - 58; y = 270; } /* second row */ a.push({ k, x, y, r: 36, item }); x -= 84; y += 12; }
+  if (L.canDrop || L.tubes || L.water) a.push({ k: "KeyS", x: 262, y: 482, r: 36 });
+  let x = VW - 58, y = 356; for (const [k, item] of [["KeyE", "bow"], ["KeyQ", "bomb"], ["KeyF", "shield"], ["KeyH", "potion"]]) if (stat(item)) { if (item === "potion") { x = VW - 58; y = 270; } /* second row */ a.push({ k, x, y, r: 36, item }); x -= 84; y += 12; }
   return a;
 }
 const spot = t => { const q = cv.getBoundingClientRect(); return [(t.clientX - q.left) / q.width * VW, (t.clientY - q.top) / q.height * VH]; };
@@ -1125,14 +1177,14 @@ function padAt(x, y) { // closest button, if any is close enough
   let best = null, d = 26; for (const b of pads()) { const q = Math.hypot(x - b.x, y - b.y) - b.r; if (q < d) { d = q; best = b.k; } } return best;
 }
 function holdKeys() { // turn held buttons into held keys
-  const held = [...fingers.values()]; for (const k of ["KeyA", "KeyD", "KeyS", "Space", "KeyE", "KeyQ", "KeyF", "KeyR", "KeyH", "KeyT"]) keys[k] = held.includes(k);
+  const held = [...fingers.values()]; for (const k of ["KeyA", "KeyD", "KeyS", "Space", "KeyE", "KeyQ", "KeyF", "KeyH"]) keys[k] = held.includes(k);
   aim.down = state === "play" && held.includes("aim");
 }
 function touchStart(e) {
   e.preventDefault(); touch = true;
   for (const t of e.changedTouches) {
     const [x, y] = spot(t);
-    if (state !== "play") { if (menuWait <= 0) { menuWait = state === "code" ? 0.05 : 0.25; tapMenu(x, y, 12); } fingers.set(t.identifier, "menu"); continue; }
+    if (state !== "play") { if (menuWait <= 0) { menuWait = 0.25; tapMenu(x, y, 12); } fingers.set(t.identifier, "menu"); continue; }
     const k = padAt(x, y);
     if (k === "KeyP") { state = "pause"; fingers.clear(); holdKeys(); return; }
     if (k === "Space") jumpPressed = TUNE.jumpBuffer;
@@ -1159,22 +1211,21 @@ for (const [n, f] of [["touchstart", touchStart], ["touchmove", touchMove], ["to
 for (const n of ["gesturestart", "dblclick", "contextmenu"]) addEventListener(n, e => { if (touch) e.preventDefault(); }, { passive: false });
 function drawPads() {
   for (const b of pads()) {
-    const down = [...fingers.values()].includes(b.k), wait = b.item === "bow" ? p.bowWait || 0 : b.item === "bomb" ? p.bombWait || 0 : b.item === "wings" ? wingsRest() : b.item === "potion" ? (drank ? 0.01 : 0) : b.item === "power" ? powerRest() : b.item ? (p.guard > 0 ? 0 : p.guardWait || 0) : 0, { x, y } = b;
+    const down = [...fingers.values()].includes(b.k), wait = b.item === "bow" ? p.bowWait || 0 : b.item === "bomb" ? p.bombWait || 0 : b.item === "potion" ? (drank ? 0.01 : 0) : b.item ? (p.guard > 0 ? 0 : p.guardWait || 0) : 0, { x, y } = b;
     g.globalAlpha = down ? 0.95 : 0.72;
-    ring(x, y, b.r, { fill: down ? "#f6c945" : b.item === "shield" && p.guard > 0 ? "#a9c1e6" : (b.item === "wings" && p.fly > 0 || b.item === "power" && p.power > 0) ? "#b4d4a3" : wait > 0 ? "#e0d8c8" : "#fffaf0", col: wait > 0 ? SOFT : INK, w: 3, seed: 260 + b.r });
+    ring(x, y, b.r, { fill: down ? "#f6c945" : b.item === "shield" && p.guard > 0 ? "#a9c1e6" : wait > 0 ? "#e0d8c8" : "#fffaf0", col: wait > 0 ? SOFT : INK, w: 3, seed: 260 + b.r });
     if (wait > 0) g.globalAlpha = 0.35;
     const arrow = a => { g.save(); g.translate(x, y); g.rotate(a); pencil([[-17, 0], [17, 0]], { w: 5, seed: 261, amp: 0.8 }); pencil([[5, -13], [18, 0], [5, 13]], { w: 5, seed: 262, amp: 0.8 }); g.restore(); };
     if (b.k === "KeyA") arrow(Math.PI); else if (b.k === "KeyD") arrow(0); else if (b.k === "KeyS") arrow(Math.PI / 2);
     else if (b.k === "Space") { if (L.guard) write("YELL!", x, y + 8, 23, { bold: true, max: 78 }); else write("JUMP", x, y + 9, 26, { bold: true }); }
     else if (b.k === "KeyP") { pencil([[x - 6, y - 9], [x - 6, y + 9]], { w: 5, seed: 263, amp: 0.4 }); pencil([[x + 6, y - 9], [x + 6, y + 9]], { w: 5, seed: 264, amp: 0.4 }); }
     else if (b.k === "sword") { if (stat("sword")) sword(x - 13, y + 13, -0.8, 1.05, 265); else write("GRAB", x, y + 8, 22, { bold: true }); }
-    else if (b.item === "bow") { bowShape(x - 5, y, 0.85, 0.3); arrowShape(x + 1, y, 0.85); } else if (b.item === "bomb") bombShape(x - 2, y + 4, 1.1); else if (b.item === "wings") wingsIcon(x, y, 0.95); else if (b.item === "potion") potionShape(x, y, 1.05, drank); else if (b.item === "power") flames(x - 14, y + 18, 28, 38, 7); else shieldShape(x, y, 1.05);
+    else if (b.item === "bow") { bowShape(x - 5, y, 0.85, 0.3); arrowShape(x + 1, y, 0.85); } else if (b.item === "bomb") bombShape(x - 2, y + 4, 1.1); else if (b.item === "potion") potionShape(x, y, 1.05, drank); else shieldShape(x, y, 1.05);
     g.globalAlpha = 1; if (wait > 0.05) write(String(Math.ceil(wait)), x, y + 11, 30, { bold: true });
   }
 }
 // the same hints, in touch words
-const TOUCH_WORDS = [["Click to swing it", "Tap the sword button"], ["Press E to shoot", "Tap the bow button"], ["Press Q to throw", "Tap the bomb button"], ["Press F to block", "Tap the shield button"], ["Press R to fly", "Tap the wings button"], ["Press R", "Tap to fly"], ["Press H to heal", "Tap the potion button"], ["Press H", "Tap it"], ["Press F", "Tap it"], ["Press T to", "Tap the flame button to"], ["Press T", "Tap it"],
-  ["Hold SPACE to go up, S to go down", "Hold JUMP to go up, DOWN to go down"],
+const TOUCH_WORDS = [["Click to swing it", "Tap the sword button"], ["Press E to shoot", "Tap the bow button"], ["Press Q to throw", "Tap the bomb button"], ["Press F to block", "Tap the shield button"], ["Press H to heal", "Tap the potion button"], ["Press H", "Tap it"], ["Press F", "Tap it"],
   ["A  and  D", "the arrows"], ["SPACE: YELL!", "Ready to yell!"], ["Press SPACE", "Tap JUMP"], ["SPACE", "JUMP"], ["press S", "tap DOWN"], ["PRESS S", "TAP DOWN"], ["HOLD S", "HOLD DOWN"], ["CLICK", "SWORD"], ["Keep clicking", "Keep tapping"], ["Click again", "Tap again"], ["Click to", "Tap to"], ["Shop  (B)", "Shop"], ["Skip  X", "Skip"]];
 const inTouchWords = t => { for (const [a, b] of TOUCH_WORDS) if (t.includes(a)) return t.replace(a, b); return t; };
 function letGo() { aim.down = false; fingers.clear(); for (const k in keys) keys[k] = false; if (state === "play") state = "pause"; }
@@ -1478,6 +1529,22 @@ const SONGS = [{ // level 1
   chordsA: [[0, 4, 7], [0, 4, 7], [5, 9, 12], [-5, -1, 2]],
   chordsB: [[0, 4, 7], [-3, 0, 4], [5, 9, 12], [-5, -1, 2]],
   song: ["build", "dropA", "dropB", "chill", "build", "dropB", "dropA"]
+}, {
+  // 17: Captain Chomp's Ship, a pirate jig
+  bpm: 156, root: 146.83, volume: 0.5,
+  tuneA: [
+    "12 . 12 14 15 . 12 . 19 . 17 . 15 . 14 .",
+    "10 . 10 12 14 . 10 . 17 . 15 . 14 . 10 .",
+    "8 . 12 . 15 . 20 . 19 . 17 . 15 . 12 .",
+    "11 . 14 . 19 . 17 . 14 . 12 . 11 . 7 ."],
+  tuneB: [
+    "24 . 19 . 15 . 19 . 24 . 26 . 27 . 24 .",
+    "22 . 17 . 14 . 17 . 22 . 24 . 26 . 22 .",
+    "20 . 15 . 12 . 15 . 20 . 24 . 22 . 20 .",
+    "19 . 23 . 26 . 23 . 19 . 17 . 14 . 11 ."],
+  chordsA: [[0, 3, 7], [-2, 2, 5], [-4, 0, 3], [-5, -1, 2]],
+  chordsB: [[0, 3, 7], [-2, 2, 5], [-4, 0, 3], [-5, -1, 2]],
+  song: ["build", "dropA", "dropB", "chill", "build", "dropB", "dropA"]
 }];
 let MUSIC, TUNES, STEP;
 function pickSong(i) {
@@ -1574,7 +1641,7 @@ function buy(k) {
   if (cost === undefined) { shop.msg = `${SHOP[k].name}: you already have the most you can get!`; return sfx.nope(); }
   if (bank.coins < cost) { shop.msg = `You need ${cost - bank.coins} more coin${cost - bank.coins === 1 ? "" : "s"} for that`; return sfx.nope(); }
   bank.coins -= cost; bank.up[k] = n + 1; saveBank(); sfx.buy(); if (shop.fresh) shop.fresh = shop.fresh.filter(q => q !== k);
-  shop.msg = k === "sword" && !n ? "You got a sword! Click to swing it" : k === "bow" && !n ? "You got a bow! Press E to shoot" : k === "bomb" && !n ? "You got bombs! Press Q to throw one" : k === "shield" && !n ? "You got a shield! Press F to block" : k === "wings" ? "You got dragon wings! Press R to fly" : k === "potion" && !n ? "You got a potion! Press H to heal, once per round" : k === "power" ? "You got Dragon Power! Press T to breathe fire" : k === "armor" ? "You got dragon armor! Big hits only take 1 heart" : `${SHOP[k].name} upgraded!`;
+  shop.msg = k === "sword" && !n ? "You got a sword! Click to swing it" : k === "bow" && !n ? "You got a bow! Press E to shoot" : k === "bomb" && !n ? "You got bombs! Press Q to throw one" : k === "shield" && !n ? "You got a shield! Press F to block" : k === "potion" && !n ? "You got a potion! Press H to heal, once per round" : `${SHOP[k].name} upgraded!`;
   if (gear(k, shop.next) <= n) shop.msg += ` (for level ${SHOP[k].level[n] + 1} and up)`;
 }
 // ---- pretend ads: watch the whole thing, get coins
@@ -1643,24 +1710,40 @@ function startFresh() { // wipes coins and upgrades, but asks first
 function earn(n, x, y) { bank.coins += n; earned += n; floats.push({ x, y, t: 1, text: "+" + n }); saveBank(); sfx.coin(); }
 function payFor(e) { // each enemy pays once per try at the level
   const i = enemies.indexOf(e); if (paid[i]) return;
-  paid[i] = true; earn(["king", "mama", "face", "snow", "shadow", "ufo", "squid", "jail", "dragon", "eraser", "crab"].includes(e.boss) ? TUNE.bigBossCoins : e.boss || e.big ? TUNE.bossCoins : TUNE.enemyCoins, e.x, e.y - e.h);
+  paid[i] = true; earn(["king", "mama", "face", "snow", "shadow", "ufo", "squid", "jail", "dragon", "eraser", "crab", "captain"].includes(e.boss) ? TUNE.bigBossCoins : e.boss || e.big ? TUNE.bossCoins : TUNE.enemyCoins, e.x, e.y - e.h);
 }
 let boat = null, sea = [];
 const sailing = () => boat && boat.go;
 function resetBoat() { // back to the dock, or to the last flag
   const b = L.boat; sea = []; if (!b) { boat = null; return; }
   const far = spawn.x !== L.start.x;
-  boat = { ...b, x: far ? spawn.x - 110 : b.x, v: 0, go: far, next: 0 };
+  boat = { ...b, x: far ? spawn.x - 110 : b.x, v: 0, go: far, next: 0, lean: 0, fold: 0, told: 0 };
   while (boat.next < L.surprises.length && L.surprises[boat.next].at < boat.x + b.w / 2) boat.next++;
   moveDeck();
 }
-function moveDeck() { for (const s of plats) if (s.boat) s.x = boat.x + s.off; }
+function moveDeck() {
+  for (const s of plats) if (s.boat) { s.x = boat.x + s.off; if (!s.off) { s.lean = boat.lean; s.slip = 900; } else { s.x += boat.lean * 112; s.gone = boat.fold > 0.3; } }
+}
+const lowRock = () => boat && L.lows.find(z => boat.x + boat.w > z.x - 20 && boat.x < z.end); // is the boat under the low rocks?
+function missedBoat() { // it sailed off without you: lose a heart and try that part again
+  notice = { big: "Missed the boat!", small: "Be quicker this time", t: 2 }; puff(p.x, p.y - 30, 8, RED); sfx.hurt(); shake = 0.2;
+  if (p.safe <= 0) p.hp--;
+  if (p.hp <= 0) { p.dead = 0.8; return; }
+  makePlayer(p.hp); p.safe = TUNE.safeTime;
+}
 function updateBoat(dt) {
-  const b = boat, face = enemies.find(e => e.boss === "face"), goal = face && face.mode !== "ko" ? b.stop : b.end, was = b.x;
+  const b = boat, face = enemies.find(e => e.boss === "face"), goal = face && face.mode !== "ko" ? b.stop : b.end;
   if (!b.go && p.on && p.on.boat) { b.go = true; notice = { big: "All aboard!", small: "Jump the posts, dodge the rest", t: 2.4 }; sfx.flag(); }
-  const want = b.go && b.x < goal ? b.speed * (goal === b.end ? 1.8 : 1) : 0;
+  const front = b.x + b.w, z = L.lows.find(z => front > z.x - 330 && b.x < z.end), i = L.lows.indexOf(z), under = z && front > z.x - 60;
+  if (z && b.told <= i) { b.told = i + 1; notice = { big: "LOW ROCKS!", small: i ? "Faster this time!" : "Jump off, run, and catch the boat!", t: 2.4 }; sfx.flag(); }
+  b.fold += ((z && front > z.x - 200 && b.x < z.end - 60 ? 1 : 0) - b.fold) * Math.min(1, dt * 5); // the mast ducks down
+  const mid0 = b.x + b.w / 2; b.storm = Math.max(0, ...L.storms.map(([a, c]) => Math.min(1, (mid0 - a) / 120, (c - mid0) / 120)));
+  if (b.storm > 0 && !b.warned) { b.warned = true; notice = { big: "Rough water!", small: "Don't slide off!", t: 2.2 }; }
+  b.lean = b.storm * 0.16 * Math.sin(playTime * 2.2);
+  if (b.go && !p.sea && p.ground && p.dead <= 0 && goal === b.stop && b.x > p.x + 620) missedBoat();
+  const want = b.go && b.x < goal ? (goal === b.end ? b.speed * 1.8 : under ? z.speed : b.speed) : 0;
   b.v += Math.max(-160 * dt, Math.min(160 * dt, want - b.v)); if (b.x >= goal) b.v = 0;
-  b.x = Math.min(goal, b.x + b.v * dt); moveDeck();
+  const was = b.x; b.x = Math.min(goal, b.x + b.v * dt); moveDeck();
   if (p.sea && p.dead <= 0) { // the boat carries you, even in the air
     p.x += b.x - was;
     for (const s of solids) if (overlap(box(p), s)) p.x = s.x - p.w / 2;
@@ -1712,32 +1795,6 @@ function throwBomb() {
   if (p.bombWait > 0) return;
   p.bombWait = stat("bomb"); bombs.push({ x: p.x + p.dir * 14, y: p.y - 50, vx: p.dir * 330 + p.vx * 0.4, vy: -430, t: 1.25 }); sfx.jump();
 }
-// DRAGON POWER: breathe fire, run faster and jump higher for a while, then it rests. Fire follows the same rules as arrows against bosses
-const powerRest = () => p.power > 0 ? 0 : p.powerWait || 0, quick = () => boost > 0 || p.power > 0;
-function dragonPower() {
-  if (!stat("power")) { if (!notice) notice = { big: "", small: notYet("power", "No Dragon Power yet! Buy it in the shop"), t: 1.6 }; return; }
-  if (p.power > 0 || p.powerWait > 0 || p.caged) return;
-  if (p.wet) { if (!notice) notice = { big: "", small: "Fire doesn't work underwater", t: 1.6 }; return; }
-  p.power = stat("power"); p.powerWait = p.power + TUNE.powerRest; p.burn = 0; shake = 0.2; sfx.power(); beep(90, 320, 0.7, "sawtooth", 0.09); puff(p.x, p.y - 35, 20, RED);
-  notice = { big: "DRAGON POWER!", small: "Fire, speed and big jumps!", t: 1.8 };
-}
-function fireReach() { // the fire stops at walls and shut gates
-  for (let d = 20; d < TUNE.fireReach; d += 10) { const q = { x: p.x + p.dir * d - 3, y: p.y - 52, w: 6, h: 24 }; if (solids.some(s => !(s.door && s.door.open) && overlap(q, s)) || gates.some(G => !G.open && overlap(q, gateBox(G)))) return d; }
-  return TUNE.fireReach;
-}
-function breatheFire(dt) {
-  const R = fireReach(), hit = { x: p.dir > 0 ? p.x : p.x - R, y: p.y - 78, w: R, h: 74 };
-  for (const s of shots) if (s.snow && !s.back && overlap(hit, { x: s.x - 11, y: s.y - 11, w: 22, h: 22 })) { s.gone = true; puff(s.x, s.y, 6, GOLD); }
-  shots = shots.filter(s => !s.gone);
-  if ((p.burn -= dt) > 0) return;
-  p.burn = TUNE.fireEvery; beep(200 + Math.random() * 60, 70, 0.25, "sawtooth", 0.035);
-  for (const c of crocs) { const q = crocAt(c); if (q && overlap(hit, q.box)) bopCroc(c); }
-  for (const e of enemies) {
-    if (["ko", "fall", "hidden", "hide", "rattle", "leap", "vanish", "doomed"].includes(e.mode) || e.boss === "face" || e.inv > 0 || !overlap(hit, box(e))) continue;
-    const { vx, stun } = p, was = notice; knock(e, p.dir, e.boss || e.snowman ? TUNE.bowHit : 1);
-    p.vx = vx; p.stun = stun; if (!was && notice && !notice.big) notice = null; // no "Clang!" messages over and over
-  }
-}
 // the healing potion: one drink per round. A new life doesn't fill it up again, but starting the level over does
 let drank = false;
 function drinkPotion() {
@@ -1746,15 +1803,6 @@ function drinkPotion() {
   if (p.hp >= full) { if (!notice) notice = { big: "", small: "Your hearts are full. Save it!", t: 1.4 }; return; }
   const got = Math.min(heal, full - p.hp); p.hp += got; drank = true; sfx.power(); puff(p.x, p.y - 40, 18, RED);
   floats.push({ x: p.x, y: p.y - 100, t: 1.4, text: `+${got} heart${got === 1 ? "" : "s"}` }); notice = { big: "Glug glug!", small: "One potion per round", t: 1.6 };
-}
-// dragon wings: fly for a while, then they rest. wingWait counts down the flight and the rest together
-const wingsRest = () => p.fly > 0 ? 0 : p.wingWait || 0;
-function openWings() {
-  if (!stat("wings")) { if (!notice) notice = { big: "", small: notYet("wings", "No wings yet! Buy them in the shop"), t: 1.6 }; return; }
-  if (p.wingWait > 0 || p.fly > 0 || p.caged) return;
-  if (p.wet) { if (!notice) notice = { big: "", small: "Wings don't work underwater", t: 1.6 }; return; }
-  p.fly = stat("wings"); p.wingWait = p.fly + TUNE.wingRest; p.vy = -420; p.ground = false; p.on = null; p.coyote = 0; p.jumping = false;
-  notice = { big: "Dragon wings!", small: "Hold SPACE to go up, S to go down", t: 2.2 }; sfx.power(); puff(p.x, p.y - 30, 12, GREEN);
 }
 function raiseShield() {
   if (!stat("shield")) { if (!notice) notice = { big: "", small: notYet("shield", "No shield yet! Buy one in the shop"), t: 1.6 }; return; }
@@ -2112,6 +2160,74 @@ function updateRiver(dt) { // the big wave on the beach
     if (poke.t <= 0 && p.dead <= 0 && Math.abs(p.x - poke.x) < 42 && p.y > floodY() - 95) hurt(poke.x);
     if (poke.t < -0.35 || flood <= 0) poke = null;
   }
+}
+// ---- Captain Chomp's Ship: cannonballs, and the captain in his steel coat. Only a cannonball knocks him dizzy
+let guns = [], roundShot = [], kegs = []; // your cannons, the cannonballs in the air, and the bombs he drops
+const GUN_REST = 4, HOOK = { low: 24, high: 100 }; // seconds to reload, and how high each hook flies
+const cannonK = c => (trapTime + (c.late || 0)) % c.every;
+const nearCannon = c => { const d = (p.x - c.x) * c.dir; return d > -40 && d < 1000 && Math.abs(p.y - c.y) < 260; };
+const hookX = e => e.x + e.dir * (50 + 430 * Math.sin((1 - Math.max(0, e.t) / 1.15) * 3.1416));
+function fireCannon(c, mine) {
+  roundShot.push({ x: c.x + c.dir * 50, y: c.y - 24, vx: c.dir * (mine ? 640 : 330), far: 0, mine }); puff(c.x + c.dir * 56, c.y - 26, 14, SOFT); beep(120, 40, 0.35, "sawtooth", 0.1); if (mine) shake = 0.25;
+}
+function updateShip(dt) {
+  const boss = enemies.find(e => e.boss === "captain");
+  for (const c of L.cannons) { const k = cannonK(c); if (dt && c.was !== undefined && k < c.was && nearCannon(c)) fireCannon(c); c.was = k; }
+  for (const c of guns) {
+    c.wait = Math.max(0, c.wait - dt); const on = p.dead <= 0 && p.ground && p.on && p.on.gun === c.i;
+    if (on && !c.on) { if (!c.wait && boss.mode !== "ko") { c.wait = GUN_REST; fireCannon(c, true); } else if (c.wait && !notice) notice = { big: "", small: "It's still loading!", t: 1 }; } c.on = on;
+  }
+  for (const s of roundShot) {
+    s.x += s.vx * dt; s.far += Math.abs(s.vx * dt); const hit = { x: s.x - 14, y: s.y - 14, w: 28, h: 28 };
+    if (s.far > 900 || solids.some(q => overlap(hit, q)) || gates.some(q => !q.open && overlap(hit, gateBox(q)))) { s.gone = true; puff(s.x, s.y, 8, INK); continue; }
+    if (!s.mine) { if (p.dead <= 0 && overlap(hit, box(p))) { s.gone = true; puff(s.x, s.y, 8, INK); hurt(s.x - s.vx, TUNE.bigHit); } continue; }
+    if (boss.raged && boss.mode === "walk" && s.far > 130 && (boss.x - s.x) * s.vx > 0 && Math.abs(boss.x - s.x) < 230) { boss.mode = "duck"; boss.t = 0.55; beep(700, 300, 0.15, "triangle", 0.08); if (!notice) notice = { big: "He ducked!", small: "Fire right after he attacks", t: 1.8 }; }
+    const e = enemies.find(e => !["ko", "hidden", "fall", "duck", "swing", "dizzy", "burst"].includes(e.mode) && overlap(hit, box(e))); if (!e) continue;
+    if (e !== boss) { knock(e, Math.sign(s.vx), 5); continue; }
+    s.gone = true; e.mode = "dizzy"; e.t = 2.6; e.taken = 0; e.inv = 0; e.h = 84; shake = 0.35; puff(e.x, e.y - 80, 20, GOLD); sfx.hit(); beep(90, 40, 0.4, "square", 0.1); e.x = Math.max(e.min, Math.min(e.max, e.x + Math.sign(s.vx) * 24));
+  }
+  roundShot = roundShot.filter(s => !s.gone);
+  for (const k of kegs) {
+    k.t -= dt; k.vy += 1100 * dt; k.y = Math.min(427, k.y + k.vy * dt);
+    if (k.t <= 0) { blasts.push({ x: k.x, y: 415, t: 0.35 }); shake = 0.3; beep(130, 35, 0.4, "sawtooth", 0.12); if (p.dead <= 0 && Math.abs(p.x - k.x) < 82 && p.y > 330) hurt(k.x, TUNE.bigHit); }
+  }
+  kegs = kegs.filter(k => k.t > 0);
+}
+function captainThink(e, dx, dt, awake) {
+  e.vx = 0; e.h = ["dash", "dizzy"].includes(e.mode) ? 84 : 130; // he charges bent over, so you can jump him
+  if (e.mode === "dizzy") { if (e.t <= 0 || e.taken >= 3) captainUp(e); return true; }
+  if (!awake) { e.mode = "walk"; e.cool = 1.2; e.y = e.floor; return true; }
+  if (e.mode === "burst" || e.mode === "duck" || e.mode === "tired") { if (e.t <= 0) { e.mode = "walk"; if (e.cool < 0.5) e.cool = 0.5; } return true; }
+  if (e.mode === "walk") {
+    e.dir = Math.sign(dx) || 1; if (Math.abs(dx) > 170) e.vx = e.dir * (e.raged ? 150 : 115);
+    if (e.cool > 0) return true;
+    const plan = e.raged ? ["rope", "low", "dash", "high", "dash"] : ["dash", "low", "dash", "high"]; e.move = plan[e.round++ % plan.length];
+    if (e.move === "rope") { e.mode = "whistle"; e.t = 0.9; beep(700, 1500, 0.4, "sine", 0.12); }
+    else if (e.move === "dash") { e.mode = "crouch"; e.t = e.raged ? 0.6 : 0.75; beep(90, 170, 0.5, "sawtooth", 0.08); }
+    else { e.mode = "wind"; e.t = e.raged ? 0.65 : 0.8; beep(e.move === "low" ? 250 : 700, e.move === "low" ? 350 : 900, 0.25, "square", 0.05); }
+  } else if (e.mode === "crouch") { e.dir = Math.sign(dx) || e.dir; if (e.t <= 0) { e.mode = "dash"; e.t = 1.6; sfx.swing(); } }
+  else if (e.mode === "dash") {
+    e.vx = e.dir * (e.raged ? 540 : 470);
+    if (e.t <= 0 || (e.dir > 0 ? e.x >= e.max - 1 : e.x <= e.min + 1)) { e.vx = 0; e.mode = "tired"; e.t = e.raged ? 0.9 : 1.1; e.cool = 0.4; }
+  } else if (e.mode === "wind") { e.dir = Math.sign(dx) || e.dir; if (e.t <= 0) { e.mode = "throw"; e.t = 1.15; sfx.swing(); } }
+  else if (e.mode === "throw") {
+    const y = e.floor - HOOK[e.move]; if (p.dead <= 0 && overlap({ x: hookX(e) - 19, y: y - 13, w: 38, h: 26 }, box(p))) hurt(hookX(e));
+    if (e.t <= 0) { e.mode = "tired"; e.t = 0.5; e.cool = 0.4; }
+  } else if (e.mode === "whistle") { if (e.t <= 0) { e.mode = "swing"; e.t = 2.4; e.from = e.x; e.to = e.x < (e.min + e.max) / 2 ? e.max : e.min; e.drops = 0; e.dir = Math.sign(e.to - e.from); sfx.jump(); } }
+  else if (e.mode === "swing") { // across on a rope, dropping bombs
+    const u = 1 - Math.max(0, e.t) / 2.4; e.x = e.from + (e.to - e.from) * u; e.y = e.floor - Math.min(1, u * 6, (1 - u) * 6) * (250 - Math.sin(u * 3.1416) * 50);
+    if (e.drops < 3 && u > 0.18 + e.drops * 0.27) { e.drops++; kegs.push({ x: Math.max(e.x - 130, Math.min(e.x + 130, p.x)), y: e.y - 30, vy: 0, t: 1.15 }); beep(900, 400, 0.2, "triangle", 0.08); }
+    if (e.t <= 0) {
+      e.y = e.floor; e.mode = "tired"; e.t = 0.9; e.cool = 0.4; shake = 0.15;
+      const q = enemies.find(q => q.pirate && q.helper); if (["hidden", "ko"].includes(q.mode)) { Object.assign(q, { mode: "walk", hp: 1, t: 0.8, x: p.x < 6360 ? 6640 : 6080 }); puff(q.x, 400, 14, BLUE); }
+    }
+  }
+  return true;
+}
+function captainUp(e) { // shakes it off and shoves you away
+  e.mode = "burst"; e.t = 0.6; e.inv = 0.6; e.h = 130; e.cool = 0.5; shake = 0.25; beep(90, 260, 0.35, "sawtooth", 0.1); puff(e.x, e.y - 60, 16, GOLD);
+  if (Math.abs(p.x - e.x) < 150 && Math.abs(p.y - e.y) < 180 && p.dead <= 0) { p.vx = (Math.sign(p.x - e.x) || 1) * 420; p.vy = -260; p.ground = false; p.stun = 0.25; }
+  if (e.hp <= 8 && !e.raged) { e.raged = true; e.round = 0; notice = { big: "The Captain is ANGRY!", small: "Watch out for his bombs", t: 1.8 }; pickups.push({ x: 6360, y: 395, got: false, toss: true, vx: 0, vy: 0 }); }
 }
 // ---- Dragon Tower: fire through the windows, then the dragon himself on the roof
 let fireballs = [], flyover = null, ride = 0; // flyover = seconds into his first fly-past, ride = he comes to pick you up at the end
@@ -2489,10 +2605,36 @@ function updateSea2(dt) {
   for (const q of jellies) {
     q.sleep = Math.max(0, q.sleep - dt); if (q.sleep > 0) continue;
     const a = jellyAt(q), b = { x: a.x - 21, y: a.y - 20, w: 42, h: 46 };
-    if ((R && p.swing < TUNE.swingTime && overlap(b, { x: p.dir > 0 ? p.x - 5 : p.x - R + 5, y: p.y - 82, w: R, h: 80 })) || (fx.giant > 0 && overlap(b, giantBox()))) { q.sleep = 5; sfx.hit(); puff(a.x, a.y, 12, "#c56fa8"); }
+    if (q.zap) { // the shock runs up your sword
+      const zapped = R && p.swing < TUNE.swingTime && overlap(b, { x: p.dir > 0 ? p.x - 5 : p.x - R + 5, y: p.y - 82, w: R, h: 80 });
+      if (fx.giant > 0 && overlap(b, giantBox())) { q.sleep = 5; sfx.hit(); puff(a.x, a.y, 12, GOLD); }
+      else if ((zapped || overlap(b, box(p))) && p.safe <= 0) { hurt(a.x); beep(1200, 300, 0.2, "sawtooth", 0.05); if (zapped) { floats.push({ x: a.x, y: a.y - 40, t: 1, text: "ZAP!" }); if (!notice) notice = { big: "", small: "Don't hit the yellow ones! They zap your sword", t: 1.8 }; } }
+      continue;
+    }
+    if ((R && p.swing < TUNE.swingTime && overlap(b, { x: p.dir > 0 ? p.x - 5 : p.x - R + 5, y: p.y - 82, w: R, h: 80 })) || (fx.giant > 0 && overlap(b, giantBox()))) { q.sleep = 3.2; sfx.hit(); puff(a.x, a.y, 12, "#c56fa8"); }
     else if (overlap(b, box(p))) { hurt(a.x); beep(1200, 300, 0.2, "sawtooth", 0.05); }
   }
   for (const q of L.puffers) if (Math.hypot(p.x - q.x, (p.y - 33 - q.y) * 0.75) < puffSize(q) + 10 && puffSize(q) > 30) hurt(q.x);
+  for (const [x, y] of L.urchins || []) if (overlap({ x: x - 15, y: y - 13, w: 30, h: 28 }, box(p))) hurt(x);
+  for (const q of L.eels || []) {
+    const h = eelOut(q); if (q.was < 0.2 && h > 0.2 && Math.abs(p.x - q.x) < 520) beep(160, 420, 0.14, "sawtooth", 0.05); q.was = h;
+    if (h > 0.2 && overlap({ x: q.x - 15, y: q.down ? q.y : q.y - q.len * h, w: 30, h: q.len * h }, box(p))) hurt(q.x, TUNE.bigHit);
+  }
+}
+// 0 = hiding, 0.12 = the head peeks out as a warning, 1 = all the way out
+function eelOut(q) { const k = (trapTime + q.late) % q.every, u = q.every - k; return u > 1.9 ? 0 : u > 1 ? 0.12 : u > 0.25 ? Math.min(1, 0.12 + (1 - u) * 8) : u * 4; }
+// hunting sharks: swim after you, "!", then dash in a straight line. If they miss they're dizzy for a moment: hit them then
+function hunterThink(e, dx, dt) {
+  const dy = p.y - 33 - (e.y - 20), awake = p.wet && p.dead <= 0 && p.x > e.min - 230 && p.x < e.max + 230, mad = e.hp < e.maxHp; e.cool -= dt; e.vx = 0;
+  const deep = y => Math.max(e.top, Math.min(e.low, y));
+  if (e.mode === "walk") {
+    if (awake) { if (Math.abs(dx) > 30) e.dir = Math.sign(dx); e.vx = Math.abs(dx) > 120 ? e.dir * 95 : 0; e.y = deep(e.y + Math.sign(dy) * Math.min(Math.abs(dy), 95 * dt)); }
+    else { e.vx = e.dir * 70; if (e.x <= e.min) e.dir = 1; if (e.x >= e.max) e.dir = -1; }
+    if (awake && e.cool <= 0 && Math.hypot(dx, dy) < 300) { const d = Math.max(1, Math.hypot(dx, dy)); e.ax = dx / d; e.ay = dy / d; if (Math.abs(e.ax) > 0.1) e.dir = Math.sign(e.ax); e.mode = "ready"; e.t = mad ? 0.42 : 0.55; beep(300, 180, 0.15, "square", 0.05); }
+  } else if (e.mode === "ready") { if (e.t <= 0) { e.mode = "chomp"; e.t = 0.6; sfx.swing(); } }
+  else if (e.mode === "chomp") { e.vx = e.ax * 470; e.y = deep(e.y + e.ay * 470 * dt); if (e.t <= 0) { e.mode = "rest"; e.t = mad ? 1.1 : 1.35; } }
+  else if (e.t <= 0) { e.mode = "walk"; e.cool = mad ? 0.35 : 0.6; }
+  return true;
 }
 // Old Inky: a red X shows where a tentacle will shoot up. It flops over, tired: that's when you hit it
 function squidThink(e, dx, dt, awake) {
@@ -2579,6 +2721,7 @@ function load(i) {
   plats = L.platforms.map(s => ({ ...s, x0: s.x, y0: s.y, py: s.y, t: 0, fall: 0 }));
   if (L.boat) plats.push({ x: L.boat.x, y: L.boat.deck, w: L.boat.w, off: 0 }, { x: L.boat.x, y: 288, w: 66, off: 130 });
   if (L.boat) plats.slice(-2).forEach(s => Object.assign(s, { boat: true, x0: s.x, y0: s.y, py: s.y, t: 0, fall: 0 }));
+  (L.guns || []).forEach((q, i) => plats.push({ x: q.x - 38, y: q.y - 46, w: 76, gun: i, x0: q.x - 38, y0: q.y - 46, py: q.y - 46, t: 0, fall: 0 }));
   L.checkpoints.forEach(c => c.on = false);
   powerups = (L.powers || []).map(q => ({ ...q, away: 0 })); boost = 0; canDouble = false;
   pickups = L.hearts.map(h => ({ ...h, got: false }));
@@ -2588,9 +2731,10 @@ function load(i) {
 }
 function resetEnemies() {
   enemies = L.enemies.map(e => ({
-    ...e, w: e.crab ? 46 : e.boss === "crab" ? 170 : e.baby ? 40 : e.spitter ? 48 : e.swooper ? 46 : e.boss === "eraser" ? 150 : e.boss === "dragon" ? 140 : e.boss === "jail" ? 64 : e.boss === "squid" ? 50 : e.shark ? 86 : e.boss === "ufo" ? 160 : e.saucer ? 66 : e.boss === "blob" ? 84 : e.boss === "shadow" ? 30 : e.boss === "snow" ? 130 : e.boss === "face" ? 290 : e.boss === "mama" ? 92 : e.boss === "king" ? 100 : e.big ? 44 : 30, h: e.crab ? 30 : e.boss === "crab" ? 94 : e.baby ? 34 : e.spitter ? 50 : e.swooper ? 32 : e.boss === "eraser" ? 170 : e.boss === "dragon" ? 120 : e.boss === "jail" ? 108 : e.boss === "squid" ? 4 : e.shark ? 40 : e.boss === "ufo" ? 84 : e.saucer ? 40 : e.boss === "blob" ? 50 : e.boss === "shadow" ? 74 : e.boss === "snow" ? 235 : e.boss === "face" ? 370 : e.boss === "mama" ? 68 : e.boss === "king" ? 175 : e.big ? 100 : 68, inv: 0, hp: e.hp || (e.snowman ? 3 : e.big ? 4 : 2), maxHp: e.hp || (e.snowman ? 3 : e.big ? 4 : 2),
+    ...e, w: e.boss === "captain" ? 90 : e.crab ? 46 : e.boss === "crab" ? 170 : e.baby ? 40 : e.spitter ? 48 : e.swooper ? 46 : e.boss === "eraser" ? 150 : e.boss === "dragon" ? 140 : e.boss === "jail" ? 64 : e.boss === "squid" ? 50 : e.shark ? 86 : e.boss === "ufo" ? 160 : e.saucer ? 66 : e.boss === "blob" ? 84 : e.boss === "shadow" ? 30 : e.boss === "snow" ? 130 : e.boss === "face" ? 290 : e.boss === "mama" ? 92 : e.boss === "king" ? 100 : e.big ? 44 : 30, h: e.boss === "captain" ? 130 : e.crab ? 30 : e.boss === "crab" ? 94 : e.baby ? 34 : e.spitter ? 50 : e.swooper ? 32 : e.boss === "eraser" ? 170 : e.boss === "dragon" ? 120 : e.boss === "jail" ? 108 : e.boss === "squid" ? 4 : e.shark ? 40 : e.boss === "ufo" ? 84 : e.saucer ? 40 : e.boss === "blob" ? 50 : e.boss === "shadow" ? 74 : e.boss === "snow" ? 235 : e.boss === "face" ? 370 : e.boss === "mama" ? 68 : e.boss === "king" ? 175 : e.big ? 100 : 68, inv: 0, hp: e.hp || (e.snowman ? 3 : e.big ? 4 : 2), maxHp: e.hp || (e.snowman ? 3 : e.big ? 4 : 2),
     dir: -1, mode: e.trap || e.after || e.helper ? "hidden" : ["mole", "squid"].includes(e.boss) ? "hide" : "walk", t: ["mole", "squid"].includes(e.boss) ? 1 : 0, floor: e.y, cool: 1, plan: [], round: 0, vx: 0, step: 0, lastSwing: -1
   }));
+  guns = (L.guns || []).map((q, i) => ({ ...q, i, wait: 0, on: false })); roundShot = []; kegs = []; for (const c of L.cannons || []) c.was = undefined;
   flood = 0; poke = null; bombs = []; blasts = []; fireballs = []; flyover = L.tower ? 0 : null; ride = 0;
   bridges = (L.bridges || []).map(b => ({ ...b, t: 0, loose: [], lit: null, popped: 0, plat: plats.find(q => q.x0 === b.x && q.bridge) })); bridges.forEach(b => { b.plat.gone = false; b.plat.fall = 0; });
   arrows = []; falling = []; jellies = (L.jellies || []).map(q => ({ ...q, sleep: 0 })); inked = 0; crocs = (L.crocs || []).map(c => ({ ...c, sleep: 0 })); ices = []; resetBoat();
@@ -2603,12 +2747,14 @@ function resetEnemies() {
 function makePlayer(hp) {
   p = { x: spawn.x, y: spawn.y, vx: 0, vy: 0, w: 24, h: 66, dir: 1, hp, ground: true, coyote: 0,
         safe: 0, stun: 0, swing: 9, swingId: 0, step: 0, dead: 0, shield: 0, zip: null, usedDouble: false, on: null, floorY: spawn.y };
-  if (sailing()) { p.x = boat.x + 110; p.y = p.floorY = boat.deck; p.sea = true; }
+  if (sailing()) {
+    const z = enemies && lowRock(); if (z) { boat.x = z.x - boat.w - 190; boat.v = 0; moveDeck(); } // back to just before the rocks
+    p.x = boat.x + 110; p.y = p.floorY = boat.deck; p.sea = true; }
   boost = 0; trySword = 0; for (const k in fx) fx[k] = 0; powerups.forEach(q => q.away = 0); // back at a flag: speed boosts are ready again
   if (blaze !== null) blaze = spawn.y + 520;
 }
 // you can only play levels you've reached: beat one to unlock the next
-const isOpen = i => UNLOCK_ALL || cheat("levels") || i === 0 || !!(bank.done[LEVELS[i].id] || bank.open[LEVELS[i].id] || bank.done[LEVELS[i - 1].id]);
+const isOpen = i => UNLOCK_ALL || i === 0 || !!(bank.done[LEVELS[i].id] || bank.open[LEVELS[i].id] || bank.done[LEVELS[i - 1].id]);
 const allDone = () => LEVELS.every(q => bank.done[q.id]);
 const furthest = () => { const i = UNLOCK_ALL ? -1 : LEVELS.findIndex(q => !bank.done[q.id]); return i < 0 ? LEVELS.length - 1 : i; }; // the first one you haven't beaten
 const nextLevel = () => level + 1 < LEVELS.length ? level + 1 : allDone() || UNLOCK_ALL ? 0 : furthest(); // after a win
@@ -2655,7 +2801,6 @@ function eraseHeart() {
 }
 function hurt(fromX, hearts = 1, erase = false) { // the big attacks take more than one heart (see TUNE)
   if (p.safe > 0 || p.dead > 0) return;
-  if (cheat("safe")) { p.safe = 0.35; return; }
   if (p.guard > 0) { // the F shield blocks everything while it's up
     p.safe = 0.35; beep(1300, 900, 0.1, "square", 0.05); puff(p.x + Math.sign(fromX - p.x) * 30, p.y - 40, 8, BLUE); return;
   }
@@ -2665,7 +2810,6 @@ function hurt(fromX, hearts = 1, erase = false) { // the big attacks take more t
     if (!p.shield) notice = { big: "", small: "Your shield broke!", t: 1.4 };
     return;
   }
-  if (hearts > 1 && stat("armor")) { hearts = 1; floats.push({ x: p.x, y: p.y - 95, t: 1, text: "Armor! Just -1" }); puff(p.x, p.y - 40, 8, GREEN); beep(900, 500, 0.12, "triangle", 0.08); } // dragon armor softens the big attacks
   if (hearts > 1) floats.push({ x: p.x, y: p.y - 95, t: 1, text: `-${hearts} hearts!` });
   p.hp = Math.max(0, p.hp - hearts); p.safe = TUNE.safeTime; p.stun = 0.2; shake = 0.2; sfx.hurt();
   p.vx = (p.x < fromX ? -1 : 1) * 300; p.vy = -380; p.ground = false;
@@ -2714,12 +2858,11 @@ function update(dt) {
     if (q.open) q.lift = Math.min(1, q.lift + dt * 2.2);
   }
   let look = p.x - VW * 0.42 + p.dir * 50;
-  if (L.tower || L.eraser || L.rivers) { const e = enemies.find(q => ["dragon", "eraser", "crab"].includes(q.boss)); if (e.awake && e.mode !== "ko") look = Math.max(p.x - VW + 110, Math.min(p.x - 110, (p.x + e.x) / 2 - VW / 2)); } // keep you and the boss in view
+  if (L.tower || L.eraser || L.rivers) { const e = enemies.find(q => ["dragon", "eraser", "crab", "captain"].includes(q.boss)); if (e.awake && e.mode !== "ko") { const m = L.cannons ? 260 : 110; look = Math.max(p.x - VW + m, Math.min(p.x - m, (p.x + e.x) / 2 - VW / 2)); } } // keep you and the boss in view
   const want = Math.max(p.x < 15 && L.minX ? L.minX : 0, Math.min(L.width - VW, look));
   cam += (want - cam) * Math.min(1, dt * 5);
   if (L.space && p.y < p.floorY - 210) p.floorY = p.y + 210; // moon jumps go so high that the view has to follow
   if (L.water && isWet()) p.floorY = p.y + 40; // the view swims with you
-  else if (p.fly > 0 && p.y < p.floorY - 135) p.floorY = p.y + 135; // and it follows you when you fly
   else if (p.ground || p.y > p.floorY) p.floorY = p.y; // so the view doesn't bob on every jump
   const wantY = Math.max(L.top || 0, Math.min(L.deep || L.dig || 0, p.floorY - (L.space ? 390 : 310)));
   const c = L.cave, inCave = c && p.x > c.x && p.x < c.x + c.w && p.y > c.y + 40;
@@ -2729,7 +2872,8 @@ function update(dt) {
   if (L.dungeon) updateDungeon(slow);
   if (L.tower) updateTower(slow);
   if (L.water) updateSea2(slow);
-  if (L.rivers) updateRiver(slow);
+  if (L.beach) updateRiver(slow);
+  if (L.cannons) updateShip(slow);
   if (ices.length) updateIces(slow);
   if (arrows.length) updateArrows(dt);
   if (bombs.length) updateBombs(dt);
@@ -2749,6 +2893,8 @@ function update(dt) {
   camY += (wantY - camY) * Math.min(1, dt * 4);
 }
 
+// how high a platform is under x (slants are higher on one side)
+const topAt = (s, x) => s.y + (s.lean ? s.lean * (Math.max(s.x, Math.min(s.x + s.w, x)) - s.x - s.w / 2) : 0);
 function updatePlat(s, dt) {
   const oldX = s.x; s.py = s.y;
   const riding = p.on === s && p.ground && p.dead <= 0;
@@ -2921,6 +3067,7 @@ function bossThink(e, dx, dt) {
   e.cool -= dt; e.stunned = Math.max(0, (e.stunned || 0) - dt); e.awake = awake;
   e.inv = Math.max(0, e.inv - dt);
   if (e.boss === "crab") return crabThink(e, dx, dt, awake);
+  if (e.boss === "captain") return captainThink(e, dx, dt, awake);
   if (e.boss === "eraser") return eraserThink(e, dx, dt, awake);
   if (e.boss === "dragon") return dragonThink(e, dx, dt, awake);
   if (e.boss === "jail") return jailThink(e, dx, dt, awake);
@@ -3023,7 +3170,7 @@ function updatePlayer(dt) {
   p.swing += dt; jumpPressed = Math.max(0, jumpPressed - dt);
 
   const wet = isWet(); if (wet !== !!p.wet) { p.wet = wet; if (L.water) { puff(p.x, L.water, 12, BLUE); beep(wet ? 500 : 250, wet ? 150 : 600, 0.16, "sine", 0.1); } }
-  const flow = wet && L.currents.find(q => p.x > q.x && p.x < q.x + q.w && p.y - 30 > q.y && p.y - 30 < q.y + q.h), push = flow && alive ? flow.vx : 0;
+  const flow = wet && L.currents.find(q => p.x > q.x && p.x < q.x + q.w && p.y - 30 > q.y && p.y - 30 < q.y + q.h), push = flow && alive ? flow.vx : p.ground && p.on && p.on.slip ? p.on.slip * p.on.lean : 0, stood = p.ground && p.on;
   // run
   let move = 0;
   if (alive && p.stun <= 0) move = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
@@ -3033,13 +3180,13 @@ function updatePlayer(dt) {
     move = 0; p.vx = 0; if ((p.cagedT -= dt) <= 0 || p.caged <= 0 || !alive) { p.caged = 0; p.safe = Math.max(p.safe, 0.8); }
   }
   if (p.stun <= 0) {
-    const goal = move * stat("speed") * (quick() ? TUNE.boostSpeed : 1) * (wet ? 0.9 : 1), d = goal - p.vx, m = TUNE.accel * dt;
+    const goal = move * stat("speed") * (boost > 0 ? TUNE.boostSpeed : 1) * (wet ? 0.9 : 1), d = goal - p.vx, m = TUNE.accel * dt;
     p.vx += Math.abs(d) < m ? d : Math.sign(d) * m;
   }
   // jump
   for (const z of L.zips || []) { // zip line
     z.wait = Math.max(0, (z.wait || 0) - dt);
-    if (alive && !p.zip && !(p.fly > 0) && !z.wait && Math.abs(p.x - z.x1) < 40 && Math.abs(p.y - 82 - z.y1) < 48) { p.zip = z; p.grip = 1; p.dir = Math.sign(z.x2 - z.x1); sfx.swing(); jumpPressed = 0; }
+    if (alive && !p.zip && !z.wait && Math.abs(p.x - z.x1) < 40 && Math.abs(p.y - 82 - z.y1) < 48) { p.zip = z; p.grip = 1; p.dir = Math.sign(z.x2 - z.x1); sfx.swing(); jumpPressed = 0; }
   }
   if (p.zip && alive) {
     const z = p.zip, d = Math.sign(z.x2 - z.x1); p.x += d * (z.speed || 400) * dt; p.vx = d * 200; p.vy = 0; p.ground = false; p.on = null; p.coyote = 0;
@@ -3061,14 +3208,13 @@ function updatePlayer(dt) {
   p.stroke = Math.max(0, (p.stroke || 0) - dt);
   if (wet) { // swim: every press is a stroke, or just hold the button. Near the top you leap right out
     if (alive && p.stun <= 0 && (jumpPressed > 0 || (p.stroke <= 0 && JUMP.some(k => keys[k])))) {
-      p.vy = p.y - 62 < L.water ? -Math.sqrt(2 * TUNE.gravity * stat("jump") * (quick() ? TUNE.boostJump : 1)) : -330;
+      p.vy = p.y - 62 < L.water ? -Math.sqrt(2 * TUNE.gravity * stat("jump") * (boost > 0 ? TUNE.boostJump : 1)) : -330;
       p.stroke = 0.4; p.jumping = false; p.coyote = 0; p.ground = false; jumpPressed = 0; beep(180, 320, 0.1, "sine", 0.06);
     }
-  } else if (p.fly > 0) jumpPressed = 0; // holding jump flaps the wings (see below)
-  else if (alive && jumpPressed > 0 && (p.coyote > 0 || again)) {
+  } else if (alive && jumpPressed > 0 && (p.coyote > 0 || again)) {
     if (again) { p.usedDouble = true; puff(p.x, p.y, 6, SOFT); }
     // height grows with the square of speed, so 30% higher needs the square root of 1.3
-    p.vy = -Math.sqrt(2 * TUNE.gravity * stat("jump") * (quick() ? TUNE.boostJump : 1)); p.jumping = true; p.coyote = 0; jumpPressed = 0; p.ground = false; sfx.jump();
+    p.vy = -Math.sqrt(2 * TUNE.gravity * stat("jump") * (boost > 0 ? TUNE.boostJump : 1)); p.jumping = true; p.coyote = 0; jumpPressed = 0; p.ground = false; sfx.jump();
   }
   // let go early = smaller jump
   if (p.jumping && p.vy < -300 && !JUMP.some(k => keys[k])) p.vy = -300;
@@ -3080,16 +3226,6 @@ function updatePlayer(dt) {
   if (keys.KeyQ && alive) throwBomb();
   if (keys.KeyF && alive) raiseShield();
   if (keys.KeyH && alive) drinkPotion();
-  if (keys.KeyT && alive) dragonPower();
-  p.powerWait = Math.max(0, (p.powerWait || 0) - dt);
-  if (p.power > 0) { p.power = Math.max(0, p.power - dt); if (alive && !p.wet && !p.caged) breatheFire(dt); }
-  p.wingWait = Math.max(0, (p.wingWait || 0) - dt);
-  if (p.fly > 0) {
-    const was = p.fly; p.fly = Math.max(0, p.fly - dt);
-    if (was > 3 && p.fly <= 3 && alive) { notice = { big: "", small: "Your wings are getting tired. Land soon!", t: 2 }; beep(700, 400, 0.2, "triangle", 0.08); }
-    if (!p.fly) { beep(500, 200, 0.25, "triangle", 0.08); puff(p.x, p.y - 40, 8, GREEN); }
-  }
-  if (keys.KeyR && alive && p.stun <= 0) openWings();
   if (attackPressed && alive && !stat("sword")) { if (!notice) notice = { big: "", small: notYet("sword", "No sword yet! Buy one in the shop"), t: 1.6 }; }
   else if (attackPressed && alive && p.swing > TUNE.swingCooldown) { p.swing = 0; p.swingId++; sfx.swing(); }
   attackPressed = false;
@@ -3110,12 +3246,9 @@ function updatePlayer(dt) {
     p.x = q.x + (p.x < q.x ? -1 : 1) * ((q.w || 22) / 2 + p.w / 2); p.vx = 0; b = box(p);
   }
   p.x = Math.max((L.minX || 0) + 20, Math.min(L.width - 20, p.x));
-  if (boat && enemies[0].mode !== "ko") p.x = Math.min(p.x, enemies[0].x - 150); // no flying around the Angry Twin
+  if (boat && enemies[0].mode !== "ko") p.x = Math.min(p.x, enemies[0].x - 150); // no getting around the Angry Twin
   const oldY = p.y; let landed = null, bumped = null;
-  if (p.fly > 0 && !wet && alive && !p.caged) { // flying: up, down, or a slow glide
-    const goal = JUMP.some(k => keys[k]) ? -TUNE.wingUp : keys.KeyS || keys.ArrowDown ? 380 : 40;
-    p.vy += (goal - p.vy) * Math.min(1, dt * 7); if (p.vy < 0 && p.y < (L.top || 0) + 170) p.vy = 0; // never behind the hearts at the top of the screen
-  } else p.vy = Math.min(1000, p.vy + TUNE.gravity * (wet ? 0.28 : L.gravity || 1) * dt);
+  p.vy = Math.min(1000, p.vy + TUNE.gravity * (wet ? 0.28 : L.gravity || 1) * dt);
   if (wet) { // sink slowly, dive with S
     const dive = alive && (keys.KeyS || keys.ArrowDown), sink = dive ? 340 : 150; if (dive) p.vy += 900 * dt;
     if (p.vy > sink) p.vy += (sink - p.vy) * Math.min(1, dt * 9);
@@ -3139,7 +3272,7 @@ function updatePlayer(dt) {
     p.vy = 0; b = box(p);
   }
   if (p.vy >= 0) for (const s of plats)
-    if (!s.gone && !(p.drop > 0 && s === p.dropFrom) && b.x < s.x + s.w && b.x + b.w > s.x && oldY <= Math.max(s.y, s.py) + 0.01 && p.y >= s.y) { p.y = s.y; p.vy = 0; p.ground = true; p.on = s; p.sea = !!s.boat; }
+    if (!s.gone && !(p.drop > 0 && s === p.dropFrom) && b.x < s.x + s.w && b.x + b.w > s.x && (s.lean ? oldY <= topAt(s, p.x) + 12 && p.y >= topAt(s, p.x) - (s === stood ? 14 : 0) : oldY <= Math.max(s.y, s.py) + 0.01 && p.y >= s.y)) { p.y = topAt(s, p.x); p.vy = 0; p.ground = true; p.on = s; p.sea = !!s.boat; }
   if (landed && alive) stomp(landed);
   if (bumped && alive) { bump(bumped); b = box(p); }
   if (p.ground) p.step += Math.abs(p.vx) * dt * 0.045;
@@ -3149,10 +3282,10 @@ function updatePlayer(dt) {
   // fell in a pit
   if (p.y > 640 + (L.deep || 0) || (L.sea && p.x > L.sea[0] && p.x < L.sea[1] && p.y > L.sea[2] + 105) || (L.rivers || []).some(q => p.x > q[0] && p.x < q[1] && p.y > q[2] + 56 && p.y < q[2] + 200) || p.y > veeY(p.x) - 6 || (L.pitFire || []).some(q => p.x > q[0] && p.x < q[1] && p.y > q[2] - 20 && p.y < q[2] + 40)) {
     puff(p.x, p.y - 20, 8, RED);
-    if (p.safe <= 0 && !cheat("safe") && !(boat && enemies[0].mode === "ko")) p.hp--; // being knocked into a pit only costs the one heart
+    if (p.safe <= 0 && !(boat && enemies[0].mode === "ko")) p.hp--; // being knocked into a pit only costs the one heart
     sfx.hurt(); shake = 0.2;
     if (p.hp <= 0) { p.dead = 0.8; return; }
-    const { hp, wingWait, powerWait } = p; makePlayer(hp); p.wingWait = wingWait; p.powerWait = powerWait; /* a fall doesn't wake up tired wings */ p.safe = TUNE.safeTime; return;
+    makePlayer(p.hp); p.safe = TUNE.safeTime; return;
   }
   for (const f of L.fires || []) if (fireOn(f) === 1 && overlap(b, { x: f.x + 8, y: f.y - 80, w: f.w - 16, h: 80 })) hurt(f.x + f.w / 2);
   for (const h of L.hangers || []) if (overlap(b, { x: h.x - 15, y: hangY(h) - 42, w: 30, h: 42 })) hurt(h.x);
@@ -3192,7 +3325,7 @@ function updateEnemy(e, dt) {
     return;
   }
   const dx = p.x - e.x, near = Math.abs(dx) < (e.boss ? 130 : e.big ? 230 : 180) && Math.abs(p.y - e.y) < 70 && p.dead <= 0;
-  if ((e.baby && babyThink(e, dx, dt)) || (e.spitter && spitThink(e, dx, dt)) || (e.swooper && swoopThink(e, dx, dt)) || (e.snowman && snowThink(e, dx, dt)) || (e.saucer && saucerThink(e, dx, dt)) || (e.boss && bossThink(e, dx, dt))) { /* busy */ }
+  if ((e.hunter && hunterThink(e, dx, dt)) || (e.baby && babyThink(e, dx, dt)) || (e.spitter && spitThink(e, dx, dt)) || (e.swooper && swoopThink(e, dx, dt)) || (e.snowman && snowThink(e, dx, dt)) || (e.saucer && saucerThink(e, dx, dt)) || (e.boss && bossThink(e, dx, dt))) { /* busy */ }
   else if (e.mode === "walk") {
     e.vx = e.dir * (e.big ? 55 : 70);
     if (e.x <= e.min) e.dir = 1;
@@ -3240,6 +3373,11 @@ function updateEnemy(e, dt) {
     if (["burst", "call"].includes(e.mode) || e.mode === "stuck" && !top) return;
     if (e.mode !== "stuck") { if (top && e.mode !== "run") { p.vy = -560; p.jumping = false; beep(180, 520, 0.2, "sine", 0.14); } else hurt(e.x, e.mode === "run" ? TUNE.bigHit : 1); return; }
   }
+  if (e.boss === "captain") { // his chomp dash hurts most. You bounce off his hat
+    const top = p.vy > 60 && p.y < e.y - e.h * 0.55;
+    if (["burst", "swing", "duck", "tired", "whistle"].includes(e.mode) || e.mode === "dizzy" && !top) return;
+    if (e.mode !== "dizzy") { if (top && e.mode !== "dash") { p.vy = -560; p.jumping = false; beep(180, 520, 0.2, "sine", 0.14); } else hurt(e.x, e.mode === "dash" ? TUNE.bigHit : 1); return; }
+  }
   if (e.boss === "dragon") { // safe to touch only when he's worn out (then you can bonk him too)
     if (e.mode === "rise") return;
     if (e.mode !== "puffed") { hurt(e.x, e.mode === "swoop" ? TUNE.bigHit : 1); return; }
@@ -3259,6 +3397,7 @@ function updateEnemy(e, dt) {
     if (p.vy <= 60 || p.y >= e.y - e.h * 0.55) return;
     if (e.mode !== "dizzy") { p.vy = -520; p.jumping = false; beep(180, 520, 0.2, "sine", 0.14); return; }
   }
+  if (e.hunter && e.mode === "rest" && (p.vy <= 60 || p.y >= e.y - e.h * 0.55)) return; // a dizzy shark can't bite
   // bonk on the head
   if (p.vy > 60 && p.y < e.y - e.h * 0.55) {
     p.vy = keys.Space ? -700 : -520; p.jumping = false; knock(e, 0);
@@ -3280,6 +3419,8 @@ function knock(e, dir, hit = 1) { // hit = how many hearts it takes off
   if (e.boss === "dragon" && e.mode !== "puffed") { e.inv = 0.25; puff(e.x + e.dir * 40, e.y - 60, 5, GOLD); beep(1500, 1100, 0.08, "square", 0.05); if (dir) { p.vx = -dir * 260; p.stun = 0.12; } if (!notice) notice = { big: "", small: "Clang! Wait until he's out of puff", t: 1.8 }; return; }
   if (e.boss === "jail" && e.mode !== "stuck") { e.inv = 0.25; puff(e.x, e.y - 70, 5, GOLD); beep(1500, 1100, 0.08, "square", 0.05); if (dir) { p.vx = -dir * 260; p.stun = 0.12; } if (!notice) notice = { big: "", small: "Clang! Get a cage to land on him", t: 1.8 }; return; }
   if (e.boss === "crab" && e.mode !== "stuck") { e.inv = 0.25; puff(e.x, e.y - 60, 5, GOLD); beep(1500, 1100, 0.08, "square", 0.05); if (dir) { p.vx = -dir * 260; p.stun = 0.12; } if (!notice) notice = { big: "", small: "Clang! Wait until his claw is stuck", t: 1.8 }; return; }
+  if (e.boss === "captain" && e.mode !== "dizzy") { e.inv = 0.25; puff(e.x, e.y - 70, 5, GOLD); beep(1500, 1100, 0.08, "square", 0.05); if (dir) { p.vx = -dir * 260; p.stun = 0.12; } if (!notice) notice = { big: "", small: "Clang! Blast him with a cannon", t: 1.8 }; return; }
+  if (e.hunter && e.mode !== "rest") { puff(e.x + e.dir * 30, e.y - 24, 5, GOLD); beep(1500, 1100, 0.08, "square", 0.05); if (dir) { p.vx = -dir * 240; p.stun = 0.12; } if (!notice) notice = { big: "", small: "Clang! Dodge his dash, then hit him while he's dizzy", t: 1.8 }; return; }
   if (e.boss === "ufo" && e.mode !== "dizzy") { puff(e.x, e.y - 40, 5, GOLD); beep(1500, 1100, 0.08, "square", 0.05); if (!notice) notice = { big: "", small: "Clang! Wait for a meteor to knock him down", t: 1.8 }; return; }
   e.hp -= hit; puff(e.x, e.y - e.h * 0.7, 7, INK); shake = 0.08;
   if (e.hp <= 0 && e.baby && e.king) { const b = bridges.find(b => b.boss === e.king); if (++b.popped % 2 === 0) pickups.push({ x: e.x, y: 395, got: false, toss: true, vx: 0, vy: 0 }); } // every second baby drops a heart
@@ -3290,7 +3431,7 @@ function knock(e, dir, hit = 1) { // hit = how many hearts it takes off
     e.inv = 0.5; e.combo = (e.combo || 0) + hit; if (e.combo >= SNOW_COMBO) { e.combo = 0; e.shieldOn = true; e.shieldT = e.hp <= 8 ? 2 : 1.7; beep(300, 500, 0.12, "triangle", 0.08); }
     p.vx = -(dir || p.dir) * 230; p.stun = 0.1; return;
   }
-  if (e.boss === "jail" || e.boss === "crab") { e.taken += hit; e.inv = 0.3; return; }
+  if (["jail", "crab", "captain"].includes(e.boss)) { e.taken += hit; e.inv = 0.3; return; }
   if (e.boss === "eraser") { e.taken += hit; e.inv = 0.3; e.wob = 0.3; puff(e.x, e.y - e.h / 2, 8, "#e88aa5"); if (e.hp <= 6 && !e.raged) { e.raged = true; notice = { big: "He's FURIOUS!", small: "Two rubs in a row!", t: 2 }; } return; }
   if (e.boss === "dragon") {
     e.taken += hit; e.inv = 0.3;
@@ -3372,12 +3513,7 @@ function hero(x, y, dir, o = {}) {
   pencil([hip, air ? [12, -12] : [7 + a * 13, 0]], { seed: 3 + b, w: 3 });
   pencil([hip, neck], { seed: 4 + b, w: 3 });
   pencil([[1, -44], [-13, -36 + a * 5 - (air ? 14 : 0)]], { seed: 5 + b, w: 3 });
-  if (o.armor) armorShape(1 + run, -38, 0.82);
   ring(neck[0] + 1, -62, 10, { seed: 6 + b, fill: o.dark ? "#4a4540" : PAPER, w: 2.8 });
-  if (o.armor) { // a helmet with a horn on each side
-    const nx = neck[0] + 1; for (const d of [-1, 1]) pencil([[nx + d * 7, -69], [nx + d * 15, -80], [nx + d * 2, -73]], { close: true, fill: "#fffaf0", w: 2, seed: 633 + d, amp: 0.4 });
-    pencil([[nx - 11, -65], [nx - 8, -72], [nx, -75], [nx + 8, -72], [nx + 11, -65]], { close: true, fill: "#8fc27f", col: "#3f7a45", w: 2.4, seed: 632, amp: 0.4 });
-  }
   g.fillStyle = o.dark ? "#f6c945" : INK; g.fillRect(6, -65, 2.4, 4.5); g.fillRect(0, -65, 2.4, 4.5);
   // sword arm: swings from overhead down to the front
   const armed = !o.unarmed && (o.armed || stat("sword") > 0), big = Math.max(1, stat("sword") / 66);
@@ -3537,12 +3673,14 @@ function drawGuard() {
 }
 function drawBoat() {
   const x = boat.x, y = boat.deck;
+  g.save(); g.translate(x + 130, y); g.rotate(Math.atan(boat.lean)); g.translate(-x - 130, -y); // rocking in the storm
+  g.save(); g.translate(0, y); g.scale(1, 1 - 0.86 * boat.fold); g.translate(0, -y); // the mast folds down under low rocks
   pencil([[x + 128, y], [x + 128, y - 190]], { w: 8, seed: 132 });
   const puffed = 8 + Math.sin(time * 2) * 4; // the big sail
   pencil([[x + 122, y - 186], [x + 60, y - 192 - puffed], [x + 6, y - 172], [x - 8, y - 130], [x + 2, y - 88], [x + 122, y - 82]], { close: true, fill: "#fffaf0", w: 3.2, seed: 133 });
-  heart(x + 62, y - 134, 1.7);
+  heart(x + 62, y - 134, 1.7); g.restore();
   pencil([[x - 22, y], [x + 282, y], [x + 240, y + 62], [x + 180, y + 92], [x + 76, y + 92], [x + 18, y + 60]], { close: true, fill: "#d9b98a", w: 3.6, seed: 134 });
-  pencil([[x - 2, y + 26], [x + 264, y + 26]], { w: 2, col: "#8d7a5c", seed: 135 }); pencil([[x + 14, y + 50], [x + 248, y + 50]], { w: 2, col: "#8d7a5c", seed: 136 });
+  pencil([[x - 2, y + 26], [x + 264, y + 26]], { w: 2, col: "#8d7a5c", seed: 135 }); pencil([[x + 14, y + 50], [x + 248, y + 50]], { w: 2, col: "#8d7a5c", seed: 136 }); g.restore();
 }
 function drawSea() {
   for (const f of sea) {
@@ -3555,7 +3693,8 @@ function drawSea() {
     }
   }
   const [a, b, y] = L.sea, x1 = Math.max(a, cam - 40), x2 = Math.min(b, cam + VW + 40); if (x2 <= x1) return;
-  const pts = []; for (let x = x1; x <= x2; x += 26) pts.push([x, y + Math.sin(x * 0.03 + time * 2.4) * 6]); pts.push([x2, y]);
+  const pts = []; for (let x = x1; x <= x2; x += 26) pts.push([x, y + Math.sin(x * 0.03 + time * 2.4) * (6 + 12 * (boat.storm || 0))]); pts.push([x2, y]);
+  if (boat.storm > 0) for (let i = 0; i < 26; i++) { const x = cam + (rnd(i) + 0.5) * (VW + 200), y = ((rnd(i + 40) + 0.5) * 700 + time * 620) % 620 - 60 + camY; g.globalAlpha = 0.5 * boat.storm; pencil([[x, y], [x - 9, y + 30]], { col: BLUE, w: 2, seed: i }); g.globalAlpha = 1; } // rain
   g.globalAlpha = 0.62; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.lineTo(x2, 900); g.lineTo(x1, 900); g.fillStyle = "#a9c1e6"; g.fill(); g.globalAlpha = 1;
   pencil(pts, { col: BLUE, w: 3, seed: 139, amp: 1 });
   for (let x = Math.floor(x1 / 170) * 170; x < x2; x += 170) if (x > a + 10 && x < b - 60) { const q = y + 34 + (rnd(x) + 0.5) * 24; pencil([[x, q], [x + 13, q - 6], [x + 26, q], [x + 39, q - 6], [x + 52, q]], { col: BLUE, w: 1.8, seed: x }); }
@@ -3581,7 +3720,7 @@ function angryFace(e) {
   if (open && !out) pencil([[-78, 66], [-52, 20], [-14, 4], [24, 20], [50, 66], [22, 96], [-50, 96]], { close: true, fill: "#5b5650", w: 5, seed: 147 });
   else pencil([[-82, 92], [-70, 44], [-40, 14], [-8, 8], [22, 16], [48, 46], [58, 92]], { w: 8, seed: 148 }); // the big frown
   g.restore();
-  if (yell || (!out && !e.awake && boat && boat.x > 4300)) { // "YOU"
+  if (yell || (!out && !e.awake && boat && boat.x > boat.stop - 400)) { // "YOU"
     pencil([[e.x + 120, y - 150], [e.x + 170, y - 196], [e.x + 290, y - 190], [e.x + 300, y - 110], [e.x + 190, y - 100]], { close: true, fill: "#fffaf0", w: 3, seed: 149 }); write(yell ? "YOU!!!" : "You...", e.x + 222, y - 134, 40, { bold: true, col: RED, max: 120 });
   }
   if (yell) for (let i = 0; i < 9; i++) { const x = e.x - 170 - ((time * 620 + i * 83) % 640), q = y - 70 + i * 31; pencil([[x, q], [x + 60, q]], { col: "#8fa9cf", w: 2.6, seed: i }); }
@@ -3639,39 +3778,25 @@ function kingBlob(e) {
   if (still) for (let i = 0; i < 3; i++) star(e.x + Math.cos(time * 6 + i * 2.1) * 48, e.y - 122 + Math.sin(time * 6 + i * 2.1) * 9, 0);
 }
 function gearIcons() { // little buttons that show what's ready
-  let x = 34; const items = [["bow", "E", p.bowWait || 0], ["bomb", "Q", p.bombWait || 0], ["shield", "F", p.guard > 0 ? 0 : p.guardWait || 0], ["wings", "R", wingsRest()], ["potion", "H", drank ? 0.01 : 0], ["power", "T", powerRest()]];
+  let x = 34; const items = [["bow", "E", p.bowWait || 0], ["bomb", "Q", p.bombWait || 0], ["shield", "F", p.guard > 0 ? 0 : p.guardWait || 0], ["potion", "H", drank ? 0.01 : 0]];
   for (const [k, key, wait] of items) if (stat(k)) {
-    const full = stat(k), on = k === "shield" && p.guard > 0 || k === "wings" && p.fly > 0 || k === "power" && p.power > 0; ring(x, 504, 21, { fill: on ? "#a9c1e6" : wait > 0 ? "#e0d8c8" : "#fff3cf", col: wait > 0 ? SOFT : GOLD, w: 2.6, seed: 232 });
+    const full = stat(k), on = k === "shield" && p.guard > 0; ring(x, 504, 21, { fill: on ? "#a9c1e6" : wait > 0 ? "#e0d8c8" : "#fff3cf", col: wait > 0 ? SOFT : GOLD, w: 2.6, seed: 232 });
     if (wait > 0) g.globalAlpha = 0.4;
-    if (k === "bow") { bowShape(x - 3, 504, 0.55, 0.3); arrowShape(x + 1, 504, 0.55); } else if (k === "bomb") bombShape(x - 1, 507, 0.75); else if (k === "wings") wingsIcon(x, 504, 0.62); else if (k === "potion") potionShape(x, 504, 0.72, drank); else if (k === "power") flames(x - 9, 516, 18, 25, 7); else shieldShape(x, 504, 0.72);
+    if (k === "bow") { bowShape(x - 3, 504, 0.55, 0.3); arrowShape(x + 1, 504, 0.55); } else if (k === "bomb") bombShape(x - 1, 507, 0.75); else if (k === "potion") potionShape(x, 504, 0.72, drank); else shieldShape(x, 504, 0.72);
     g.globalAlpha = 1; write(wait > 0.05 ? String(Math.ceil(wait)) : wait ? "" : key, x + (wait > 9 ? 30 : 25), 526, 17, { bold: true, col: wait > 0.05 ? SOFT : RED }); x += 62;
   }
 }
-function wing(x, y, d, k, flap) { // one dragon wing. d = which side, flap = from -1 (down) to 1 (up)
+function wing(x, y, d, k, flap) { // one of the dragon's wings. d = which side, flap = from -1 (down) to 1 (up)
   g.save(); g.translate(x, y); g.scale(d * k, k); g.rotate(-flap * 0.55);
   pencil([[0, 0], [16, -22], [46, -28], [40, -10], [42, 8], [29, 1], [22, 15], [13, 5], [2, 9]], { close: true, fill: "#8fc27f", col: "#3f7a45", w: 2.8, seed: 270, amp: 0.8 });
   for (const q of [[40, -10], [29, 1], [13, 5]]) pencil([[16, -22], q], { col: "#3f7a45", w: 1.8, seed: 271, amp: 0.4 });
   g.restore();
-}
-function fireBreath(R) { // drawn from the hero's mouth. It flickers when it's nearly over
-  if (p.power < 1.2 && Math.floor(time * 12) % 2) return;
-  const n = 6, f = Math.floor(time * 14) * 7;
-  for (const [k, fill, col] of [[1, "#ec8a4c", RED], [0.62, "#f7cf6b", "#dd8a2c"]]) {
-    const up = [], down = []; for (let i = 1; i <= n; i++) { const x = 12 + (R * k - 12) * i / n, w = (6 + 26 * i / n) * k * (i === n ? 0.3 : 1), j = i % 2 ? 1 : 0.62; up.push([p.dir * x, -56 - w * j * (0.8 + rnd(i + f) * 0.4)]); down.unshift([p.dir * x, -52 + w * j * (0.8 + rnd(i + f + 9) * 0.4)]); }
-    pencil([[p.dir * 11, -56], ...up, ...down, [p.dir * 11, -53]], { close: true, fill, col, w: 2.6, seed: f % 91, amp: 1.5 });
-  }
-}
-function armorShape(x, y, k) { // a breastplate made of green dragon scales
-  const at = q => q.map(a => [x + a[0] * k, y + a[1] * k]);
-  pencil(at([[-13, -13], [-5, -10], [5, -10], [13, -13], [11, 3], [6, 14], [-6, 14], [-11, 3]]), { close: true, fill: "#8fc27f", col: "#3f7a45", w: 2.4, seed: 630, amp: 0.5 });
-  for (const [a, b] of [[-5, -3], [5, -3], [0, 3], [-4, 9], [4, 9]]) pencil(at([[a - 3.5, b - 2], [a, b + 2], [a + 3.5, b - 2]]), { col: "#3f7a45", w: 1.6, seed: 631, amp: 0.3 });
 }
 function potionShape(x, y, k, empty) { // a round bottle with a cork
   const at = q => q.map(a => [x + a[0] * k, y + a[1] * k]);
   pencil(at([[-5, -16], [-5, -7], [-13, 1], [-13, 11], [-6, 17], [6, 17], [13, 11], [13, 1], [5, -7], [5, -16]]), { close: true, fill: "#fffaf0", w: 2.6, seed: 620, amp: 0.6 });
   if (!empty) { pencil(at([[-11, 3], [-4, 1], [4, 4], [11, 2], [11, 10], [5, 15], [-5, 15], [-11, 10]]), { close: true, fill: "#e0607f", col: "#b03f5c", w: 1.8, seed: 621, amp: 0.5 }); pencil(at([[-6, -16], [6, -16], [5, -21], [-5, -21]]), { close: true, fill: "#c9a36a", w: 2.2, seed: 622, amp: 0.4 }); }
 }
-function wingsIcon(x, y, k) { for (const d of [-1, 1]) wing(x + d * 2 * k, y + 6 * k, d, k * 0.62, 0); }
 function arrowShape(x, y, k = 1, d = 1, col = "#7a5c3e") {
   g.save(); g.translate(x, y); g.scale(d * k, k);
   pencil([[-18, 0], [13, 0]], { w: 3, col, seed: 200, amp: 0.5 }); pencil([[11, -5], [22, 0], [11, 5]], { close: true, fill: "#d8d2c6", w: 2, seed: 201, amp: 0.5 });
@@ -3700,6 +3825,10 @@ function spikeBall(q) {
   const b = ballAt(q);
   pencil([[q.x - 34, q.y - 34], [q.x + 34, q.y - 36], [q.x + 34, q.y], [q.x - 34, q.y]], { close: true, fill: "#5b5650", w: 3, seed: q.x }); scribble(q.x - 28, q.y - 30, 56, 25, { col: INK, seed: q.x });
   const s = Math.sin(b.a), c = Math.cos(b.a); for (const o of [-5, 5]) pencil([[q.x + c * o, q.y - s * o], [b.x + c * o - s * 28, b.y - s * o - c * 28]], { w: 2.8, seed: 211 + o });
+  if (L.cannons) { // on the ship it's an anchor
+    g.save(); g.translate(b.x, b.y); g.rotate(-b.a); pencil([[0, -34], [0, 30]], { w: 9, seed: 213 }); pencil([[-18, -20], [18, -20]], { w: 7, seed: 214 }); ring(0, -38, 8, { w: 4, seed: 215 });
+    pencil([[-38, 2], [-30, 22], [0, 36], [30, 22], [38, 2]], { w: 9, seed: 216 }); for (const d of [-1, 1]) pencil([[d * 28, 8], [d * 40, -8], [d * 46, 10]], { close: true, fill: "#5b5650", w: 3, seed: 217 }); g.restore(); return;
+  }
   for (let i = 0; i < 11; i++) { const a = i * 0.571 - b.a; pencil([[b.x + Math.cos(a - 0.2) * 27, b.y + Math.sin(a - 0.2) * 27], [b.x + Math.cos(a) * 42, b.y + Math.sin(a) * 42], [b.x + Math.cos(a + 0.2) * 27, b.y + Math.sin(a + 0.2) * 27]], { fill: "#5b5650", w: 2.4, seed: i }); }
   ring(b.x, b.y, 28, { fill: "#a9a29a", w: 3.6, seed: 212 });
 }
@@ -3888,8 +4017,6 @@ function powerIcon(x, y, type, s = 1) {
   else if (type === "magnet") { pencil([[-9, -11], [-9, 2], [-5, 9], [0, 11], [5, 9], [9, 2], [9, -11]], { col: RED, w: 6.5, seed: 81, amp: 0.4 }); for (const x of [-9, 9]) pencil([[x, -12], [x, -7]], { col: "#a9a29a", w: 6.5, seed: 82, amp: 0.2 }); }
   else if (type === "freeze") for (let i = 0; i < 3; i++) { const a = i * 1.047 + 0.52, cx = Math.cos(a) * 14, cy = Math.sin(a) * 14; pencil([[-cx, -cy], [cx, cy]], { col: BLUE, w: 3.4, seed: 83 + i, amp: 0.4 }); }
   else if (type === "bubble") { ring(0, 0, 12, { fill: "#d6eef8", col: BLUE, w: 2.6, seed: 86 }); pencil([[-6, -2], [-2, -7]], { col: "#fbfdff", w: 3, seed: 87, amp: 0.3 }); }
-  else if (type === "wings") wingsIcon(0, 0, 0.55);
-  else if (type === "power") flames(-8, 10, 16, 22, 7);
   else if (type === "mystery") write("?", 0, 10, 30, { bold: true, col: RED });
   else for (const dy of [-3, 8]) pencil([[-9, dy], [0, dy - 9], [9, dy]], { w: 4, seed: 72 + dy, amp: 0.8 });
   g.restore();
@@ -4145,7 +4272,7 @@ function riverBack() {
   for (const [a, b, y] of L.rivers) if (seen(a, b - a)) { g.fillStyle = "#cfe2ea"; g.fillRect(a, y, b - a, y > 0 ? 200 : 115); }
 }
 function riverFalls() { // white water rushing down
-  for (const [a, b, y0, y1] of L.falls) if (seen(a, b - a)) {
+  for (const [a, b, y0, y1] of L.falls || []) if (seen(a, b - a)) {
     g.fillStyle = "#cfe2ea"; g.globalAlpha = 0.85; g.fillRect(a, y0, b - a, y1 - y0); g.globalAlpha = 1;
     for (let i = 0; i < (b - a) / 13; i++) for (let k = 0; k < 4; k++) {
       const x = a + 6 + i * 13, H = y1 - y0, y = y0 + ((rnd(i * 7 + k) + 0.5) * H + time * (230 + (i % 3) * 40) + k * H / 4) % H, l = Math.min(60, y1 - y); if (y > camY - 70 && y < camY + VH) pencil([[x, y], [x, y + l]], { col: i % 2 ? "#8fb9d2" : "#fbfdff", w: 3, seed: i, amp: 1 });
@@ -4208,6 +4335,68 @@ function crabBody(e, step) { // 0, 0 = between his feet
   pencil([[-26, -44], [-16, -36], [-6, -44], [4, -36], [14, -44], [26, -38]], { w: 3.4, seed: 775 });
   pencil([[-24, -96], [-28, -120], [-12, -108], [0, -126], [12, -108], [28, -120], [24, -96]], { close: true, fill: "#f0c95a", col: GOLD, w: 3, seed: 776 }); // his crown
 }
+// ---- Captain Chomp's Ship
+function shipBack() { // masts and sails, behind everything
+  for (const [x, y0, y1, w] of L.masts) if (seen(x - 180, 360)) {
+    pencil([[x - 7, y0], [x - 6, y1], [x + 6, y1], [x + 7, y0]], { fill: "#d9b98a", w: 3, seed: x });
+    if (w) { const y = y1 + 40; pencil([[x - w - 14, y], [x + w + 14, y]], { w: 7, col: "#8d6a45", seed: x + 1 }); pencil([[x - w, y + 4], [x + w, y + 4], [x + w - 16, y + 110], [x + w + 4, y + 220], [x - w - 4, y + 220], [x - w + 16, y + 110]], { close: true, fill: "#fffaf0", w: 3.2, seed: x + 2 });
+      const n = 8, pts = []; for (let i = 0; i <= n; i++) pts.push([x - w * 0.6 + w * 1.2 * i / n, y + (i % 2 ? 165 : 130)]); pencil(pts, { w: 4, seed: x + 3 }); for (const d of [-1, 1]) { g.fillStyle = INK; g.fillRect(x + d * w * 0.3 - 5, y + 62, 10, 24); } } // his toothy grin
+    const f = Math.sin(time * 5) * 4; pencil([[x + 6, y1], [x + 62, y1 + 6 + f], [x + 54, y1 + 18 + f], [x + 62, y1 + 32 + f], [x + 6, y1 + 30]], { close: true, fill: "#5b5650", w: 2.8, seed: x + 4 });
+  }
+}
+function cannonShape(x, y, dir, fuse) { // fuse: 0 = nothing, 1 = about to fire
+  const j = fuse > 0.4 ? Math.sin(time * 70) * 2 : 0; g.save(); g.translate(x + j, y); g.scale(dir, 1);
+  pencil([[-34, -8], [-26, -20], [20, -20], [28, -8]], { close: true, fill: "#b98d5b", w: 2.8, seed: 801 });
+  pencil([[-38, -40], [-30, -46], [44, -40], [50, -42], [50, -10], [44, -12], [-30, -12], [-38, -20]], { close: true, fill: "#6d675f", w: 3.4, seed: 802 }); pencil([[-12, -44], [-12, -13]], { w: 3, seed: 803 }); pencil([[18, -42], [18, -13]], { w: 3, seed: 804 });
+  for (const d of [-20, 16]) ring(d, -8, 9, { fill: "#d9b98a", w: 3, seed: 805 + d }); g.restore();
+  if (fuse > 0) star(x - dir * 34, y - 54, time * 20);
+}
+function shipThings() {
+  for (const x of L.barrels) if (seen(x, 40)) { pencil([[x + 5, 398], [x - 3, 419], [x + 5, 440], [x + 35, 440], [x + 43, 419], [x + 35, 398]], { close: true, fill: "#c49a6c", w: 3.2, seed: x }); for (const y of [408, 430]) pencil([[x, y], [x + 40, y]], { col: "#6d675f", w: 3.4, seed: y }); }
+  for (const c of L.cannons) if (seen(c.x - 60, 120)) cannonShape(c.x, c.y, c.dir, nearCannon(c) ? Math.max(0, 1 - (c.every - cannonK(c)) / 0.85) : 0);
+  for (const c of guns) if (seen(c.x - 60, 120)) {
+    cannonShape(c.x, c.y, c.dir, 0); const y = c.y - 78 + Math.sin(time * 6) * 5;
+    if (c.wait > 0) { ring(c.x, c.y - 74, 12, { fill: PAPER, w: 2, col: SOFT, seed: 810 }); write(String(Math.ceil(c.wait)), c.x, c.y - 68, 17, { bold: true, col: SOFT }); }
+    else if (enemies.some(e => e.boss && e.mode !== "ko")) pencil([[c.x - 13, y - 13], [c.x, y], [c.x + 13, y - 13]], { col: RED, w: 5, seed: 811 }); // jump here!
+  }
+  if (seen(2700, 230)) { pencil([[2888, -241], [2888, -262], [2926, -262], [2926, -241]], { close: true, fill: "#b98d5b", w: 3, seed: 812 }); pencil([[2886, -262], [2892, -276], [2922, -276], [2928, -262]], { close: true, fill: "#c98a12", w: 3, seed: 813 }); }
+}
+function shipShots() {
+  for (const k of kegs) { redX(k.x, 434); bombShape(k.x, k.y, 1.2, true); }
+  for (const s of roundShot) { ring(s.x, s.y, 14, { fill: "#4a4540", w: 3, seed: 814 }); for (const o of [-5, 6]) pencil([[s.x - Math.sign(s.vx) * 20, s.y + o], [s.x - Math.sign(s.vx) * 40, s.y + o]], { col: SOFT, w: 2.2, seed: o + 815 }); }
+}
+function rowBoat(q) {
+  const x = q.x, y = q.y, w = q.w; pencil([[x - 6, y], [x + w + 6, y], [x + w - 16, y + 30], [x + 16, y + 30]], { close: true, fill: "#d9b98a", w: 3.2, seed: q.x0 }); pencil([[x + 4, y + 12], [x + w - 4, y + 12]], { w: 2, col: "#8d6a45", seed: q.x0 + 1 });
+  pencil([[x + w * 0.62, y + 4], [x + w * 0.62 + 22 + Math.sin(time * 3) * 7, y + 38]], { w: 4, col: "#8d6a45", seed: 816 });
+}
+function gull(e) {
+  const f = e.mode === "swoop" ? -12 : Math.sin((e.fly || 0) * 11) * 13, b = boil() + 820;
+  g.save(); g.translate(e.x, e.y - 16); g.scale(e.dir, 1);
+  for (const d of [-1, 1]) pencil([[d * 5, -3], [d * 20, -13 - f], [d * 42, -3 + f * 0.6], [d * 20, -4 - f * 0.6], [d * 6, 5]], { close: true, fill: d < 0 ? "#dfe3e6" : "#fffdf6", w: 2.6, seed: b + d });
+  pencil([[-22, 1], [-10, -8], [8, -10], [17, -4], [10, 7], [-8, 8]], { close: true, fill: "#fffdf6", w: 2.8, seed: b + 3 }); pencil([[16, -5], [29, -1], [16, 2]], { close: true, fill: "#f0b36a", w: 2.4, seed: 821 }); g.fillStyle = INK; g.fillRect(8, -6, 3, 4);
+  g.restore(); if (e.mode === "ready") write("!", e.x, e.y - 44, 30, { bold: true, col: RED });
+}
+function captain(e) {
+  const S = 1.75, dz = e.mode === "dizzy", wild = ["crouch", "whistle"].includes(e.mode) ? Math.sin(time * 45) * 3 : 0;
+  if (e.mode === "ko") { knockedOut(e.x, e.y, S); return; }
+  if (e.mode === "swing") pencil([[e.x + e.dir * 12, e.y - 80], [6360, -460]], { w: 4, col: "#8d6a45", seed: 830 });
+  if (dz && e.inv > 0 && Math.floor(time * 24) % 2) g.globalAlpha = 0.45;
+  const x = e.x + wild, k = dz ? 0.66 : e.mode === "duck" ? 0.45 : e.mode === "crouch" ? 0.85 : e.mode === "dash" ? 0.68 : 1, open = e.mode === "dash" ? 1.3 : e.mode === "crouch" ? 0.9 : 0.25 + Math.abs(Math.sin(time * 3)) * 0.2;
+  g.save(); g.translate(x, e.y); g.scale(e.dir * S, S * k); if (dz) g.rotate(Math.sin(time * 4) * 0.1); else if (e.mode === "dash") g.rotate(0.14);
+  chomper(0, 0, 1, { step: e.step, open });
+  pencil([[-13, -51], [12, -51], [16, -22], [-17, -22]], { close: true, fill: e.raged ? "#d8877c" : "#b9bfc9", w: 2.6, seed: 831 }); for (const y of [-44, -36, -28]) { g.fillStyle = GOLD; g.fillRect(-2, y, 4, 4); } // steel coat
+  pencil([[-24, -74], [-15, -90], [0, -99], [15, -90], [23, -74], [0, -79]], { close: true, fill: "#5b5650", w: 2.6, seed: 832 }); g.translate(0, -88); g.scale(0.5, 0.5); skull(0, 0); // his hat
+  g.restore();
+  const y = e.floor - (HOOK[e.move] || 60), away = e.mode === "throw", hx = away ? hookX(e) : e.mode === "wind" ? x - e.dir * 58 : x + e.dir * 46, hy = away ? y : e.mode === "wind" ? e.y - (e.move === "low" ? 36 : 122) : e.y - 66 * k, d = e.mode === "wind" ? -e.dir : e.dir;
+  pencil([[x + d * 10, e.y - 74 * k], [hx, hy]], { w: away ? 3 : 5, col: away ? SOFT : INK, seed: 833 });
+  pencil([[hx, hy], [hx + d * 16, hy - 12], [hx + d * 24, hy + 2], [hx + d * 14, hy + 13], [hx + d * 5, hy + 8]], { w: 6, col: "#6d675f", seed: 834 }); g.globalAlpha = 1;
+  if (dz) for (let i = 0; i < 3; i++) star(e.x + Math.cos(time * 6 + i * 2.1) * 48, e.y - 128 + Math.sin(time * 6 + i * 2.1) * 9, 0);
+  if (e.mode === "wind") write(e.move === "low" ? "LOW!" : "HIGH!", e.x, e.y - 188, 32, { bold: true, col: RED });
+  else if (e.mode === "crouch") write("CHOMP!", e.x, e.y - 178, 32, { bold: true, col: RED }); else if (e.mode === "whistle") write("BOMBS!", e.x, e.y - 188, 32, { bold: true, col: RED });
+}
+function bandana(e, s, pop = 0) { // pirates wear one
+  g.save(); g.translate(e.x, e.y + pop); g.scale(e.dir * s, s); pencil([[-18, -65], [-11, -78], [4, -81], [16, -74], [16, -69], [-4, -69]], { close: true, fill: "#dd6a5f", col: RED, w: 2.4, seed: 840 + boil() }); pencil([[-17, -67], [-28, -62], [-25, -55]], { col: RED, w: 3, seed: 841 }); g.restore();
+}
 function rocket(x, y) { // takes off when you win
   const up = state === "win" ? winT * winT * 170 : 0, n = q => parts[q] && !parts[q].got, py = y - up;
   if (up) flames(x - 28, py + 62, 56, 80, 5);
@@ -4253,16 +4442,34 @@ function shark(e) {
   for (let i = 0; i < 3; i++) pencil([[43 - i * 7, -3], [40 - i * 7, 4], [37 - i * 7, -2]], { close: true, fill: "#fffaf0", w: 1.6, seed: 313, amp: 0.4 });
   ring(22, -9, 4, { fill: "#fffaf0", w: 2, seed: 314 }); g.fillStyle = INK; g.fillRect(22, -10, 3, 3); pencil([[14, -17], [27, -13]], { w: 3, seed: 315 });
   g.restore();
+  if (e.hunter && e.mode === "rest") for (let i = 0; i < 3; i++) star(e.x + Math.cos(time * 6 + i * 2.1) * 32, e.y - 62 + Math.sin(time * 6 + i * 2.1) * 8, 0);
   if (e.mode === "ready") write("!", e.x, e.y - 58, 34, { bold: true, col: RED });
   else if (e.hp < e.maxHp) for (let i = 0; i < e.maxHp; i++) heart(e.x + (i - 0.5) * 17, e.y - 62, 0.6, e.hp - i);
 }
 function jelly(q) {
   if (q.sleep > 0 && (q.sleep > 1 || Math.floor(time * 10) % 2)) return;
   const { x, y } = jellyAt(q), k = Math.sin(time * 4 + q.x) * 3;
-  g.globalAlpha = 0.3; ring(x, y, 36, { fill: "#f6d3e6", col: "#f6d3e6", w: 1, seed: 320 }); g.globalAlpha = 1;
-  for (let i = -2; i < 3; i++) pencil([[x + i * 7, y + 2], [x + i * 7 + Math.sin(time * 5 + i) * 5, y + 15], [x + i * 7 - Math.sin(time * 5 + i) * 5, y + 28]], { col: "#c56fa8", w: 2.4, seed: 321 + i });
-  pencil([[x - 21 - k, y + 4], [x - 16, y - 14], [x, y - 22 - k], [x + 16, y - 14], [x + 21 + k, y + 4]], { close: true, fill: PINK, col: "#8f4f74", w: 3, seed: 326 });
+  const tint = q.zap ? ["#fdeea0", GOLD, "#f6d14a", "#a87b14"] : ["#f6d3e6", "#c56fa8", PINK, "#8f4f74"];
+  g.globalAlpha = 0.3 + (q.zap ? 0.2 : 0); ring(x, y, q.zap ? 42 : 36, { fill: tint[0], col: tint[0], w: 1, seed: 320 }); g.globalAlpha = 1;
+  if (q.zap) for (let i = 0; i < 4; i++) { const a = i * 1.57 + Math.floor(time * 8) * 0.7, c = Math.cos(a), s = Math.sin(a); pencil([[x + c * 30, y + s * 30], [x + c * 37 - s * 6, y + s * 37 + c * 6], [x + c * 41 + s * 5, y + s * 41 - c * 5], [x + c * 50, y + s * 50]], { col: "#dd8a2c", w: 2.6, seed: i, amp: 0.5 }); }
+  for (let i = -2; i < 3; i++) pencil([[x + i * 7, y + 2], [x + i * 7 + Math.sin(time * 5 + i) * 5, y + 15], [x + i * 7 - Math.sin(time * 5 + i) * 5, y + 28]], { col: tint[1], w: 2.4, seed: 321 + i });
+  pencil([[x - 21 - k, y + 4], [x - 16, y - 14], [x, y - 22 - k], [x + 16, y - 14], [x + 21 + k, y + 4]], { close: true, fill: tint[2], col: tint[3], w: 3, seed: 326 });
   g.fillStyle = INK; g.fillRect(x - 7, y - 9, 3, 5); g.fillRect(x + 5, y - 9, 3, 5);
+}
+function eel(q) {
+  const h = eelOut(q), d = q.down ? -1 : 1, len = Math.max(0, q.len * h), top = q.y - d * len;
+  if (h > 0) {
+    const l = [], w = []; for (let i = 0; i <= 7; i++) { const k = i / 7, a = Math.sin(k * 6 + time * 12) * 6 * h, y = q.y - d * (len - 18) * k; l.push([q.x + a - 13, y]); w.unshift([q.x + a + 13, y]); }
+    if (len > 30) pencil([...l, ...w], { close: true, fill: "#7fa86b", col: "#3f6b45", w: 3, seed: 380 });
+    const open = h > 0.3 ? 11 : 3; // the head, with a big snappy mouth
+    pencil([[q.x - 17, top + d * 26], [q.x - 18, top + d * 8], [q.x - open, top - d * 6], [q.x, top + d * 9], [q.x + open, top - d * 6], [q.x + 18, top + d * 8], [q.x + 17, top + d * 26]], { close: true, fill: "#93bd7c", col: "#3f6b45", w: 3, seed: 381 });
+    for (const k of [-9, 9]) ring(q.x + k, top + d * 15, 4.5, { fill: "#f6c945", w: 2, seed: 382 }); g.fillStyle = INK; for (const k of [-9, 9]) g.fillRect(q.x + k - 1.5, top + d * 15 - 1.5, 3, 3);
+  }
+  pencil([[q.x - 34, q.y + d * 3], [q.x - 24, q.y - d * 11], [q.x, q.y - d * 5], [q.x + 24, q.y - d * 12], [q.x + 34, q.y + d * 3]], { close: true, fill: "#8d8577", w: 3, seed: q.x }); // his rocky hole
+}
+function urchin(x, y) {
+  for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283 + 0.2; pencil([[x + Math.cos(a) * 10, y + Math.sin(a) * 10], [x + Math.cos(a) * 24, y + Math.sin(a) * 24]], { w: 3, col: INKBLUE, seed: i + x, amp: 0.8 }); }
+  ring(x, y, 12, { fill: INKBLUE, w: 2.6, seed: x });
 }
 function puffer(q) {
   const z = puffSize(q), big = z > 30, y = q.y + Math.sin(time * 2 + q.x) * 3;
@@ -4305,6 +4512,8 @@ function seaThings() {
   if (e && ["lash", "flop"].includes(e.mode)) { tentacle(e.x, e.y, e.h, e.mode === "flop"); if (e.mode === "lash") for (const x of e.extra) tentacle(x, e.y, e.h); else for (let i = 0; i < 3; i++) star(e.x + 30 + Math.cos(time * 6 + i * 2.1) * 34, e.y - 128 + Math.sin(time * 6 + i * 2.1) * 9, 0); }
   for (const q of jellies) if (seen(q.x - 40, 80)) jelly(q);
   for (const q of L.puffers) if (seen(q.x - 70, 140)) puffer(q);
+  for (const [x, y] of L.urchins || []) if (seen(x - 30, 60)) urchin(x, y);
+  for (const q of L.eels || []) if (seen(q.x - 40, 80)) eel(q);
   if (seen(L.exit - 130, 330)) house(L.exit, L.exitY);
 }
 function seaFront() { // see-through water over the top, and waves
@@ -4345,10 +4554,7 @@ function drawShop() {
     else if (k === "bow") { bowShape(ix - 6, iy, 1.2, 0.5); arrowShape(ix + 1, iy, 1.15); }
     else if (k === "bomb") bombShape(ix - 4, iy + 6, 1.1, true);
     else if (k === "shield") shieldShape(ix, iy, 1.35);
-    else if (k === "wings") wingsIcon(ix, iy + 4, 0.9);
     else if (k === "potion") potionShape(ix, iy, 1.35);
-    else if (k === "armor") armorShape(ix, iy + 2, 1.45);
-    else if (k === "power") flames(ix - 17, iy + 22, 34, 46, 7);
     else if (k === "hearts") heart(ix, iy, 2.1);
     else if (k === "lives") { const o = { w: 3.6, amp: 1, seed: 62 }; ring(ix, iy - 20, 10, o); pencil([[ix, iy - 10], [ix, iy + 9]], o); pencil([[ix - 14, iy - 3], [ix + 14, iy - 3]], o); pencil([[ix - 11, iy + 27], [ix, iy + 9], [ix + 11, iy + 27]], o); }
     else if (k === "speed") powerIcon(ix - 3, iy + 4, "boost", 1);
@@ -4363,7 +4569,7 @@ function drawShop() {
     }
     const can = cost !== undefined && bank.coins >= cost && !shut;
     button(x + 14, y + 104, w - 28, 40, cost === undefined ? "MAX" : shut ? "    " + whyLocked(k, n).replace(/ levels?$/, "") : `${cost} coins`, () => buy(k), { fill: can ? "#f6c945" : "#e6decd", text: can ? INK : SOFT, col: can ? INK : SOFT, size: 19 });
-    write("1234567890-="[i], x + 16, y + 24, 14, { col: SOFT });
+    write("123456789"[i], x + 16, y + 24, 14, { col: SOFT });
     if (hidden) { g.globalAlpha = 0.62; g.fillStyle = "#ece4d4"; g.fillRect(x + 5, y + 6, w - 10, 92); g.globalAlpha = 1; } // not here yet
     if (shut) { const c = x + 29, q = y + 124; pencil([[c - 6, q - 3], [c - 6, q - 10], [c, q - 14], [c + 6, q - 10], [c + 6, q - 3]], { col: SOFT, w: 2.4, seed: i, amp: 0.5 }); pencil([[c - 9, q - 3], [c + 9, q - 3], [c + 9, q + 10], [c - 9, q + 10]], { close: true, fill: "#a9a29a", col: SOFT, w: 2, seed: i + 250, amp: 0.5 }); }
     if (shop.fresh && shop.fresh.includes(k) && !shut) { g.save(); g.translate(x + w - 18, y + 1); g.rotate(0.2); pencil([[-26, -12], [26, -12], [26, 12], [-26, 12]], { close: true, fill: "#dd6a5f", col: RED, w: 2.4, seed: 252 }); write("NEW!", 0, 6, 17, { bold: true, col: "#fffaf0" }); g.restore(); }
@@ -4561,6 +4767,7 @@ function drawWorld() {
     pts.pop(); pencil(pts, { seed: a, w: 2.6, fill: "#cfc5b4" });
     if (L.dig) { g.fillStyle = "#cfc5b4"; g.fillRect(a, 544, b - a, 200); }
   }
+  if (L.masts) shipBack();
   if (L.rivers) riverBack();
   if (L.water) seaBack();
   if (L.cave && seen(L.cave.x, L.cave.w)) {
@@ -4579,7 +4786,7 @@ function drawWorld() {
     const base = c.bottom || 580 + (L.deep || L.dig || 0), pts = [[c.x, base]], low = []; let x = c.x;
     for (const [e, y] of c.steps) { pts.push([x, y], [e, y]); x = e; }
     pts.push([end, base]);
-    pencil(pts, { fill: L.space ? "#eceaf2" : L.dungeon ? "#c9bfae" : L.snow ? "#e3ebf3" : "#e9e0cf", w: 3.2, seed: c.x + 300, close: !!c.bottom });
+    pencil(pts, { fill: L.space ? "#eceaf2" : L.dungeon ? "#c9bfae" : L.snow ? "#e3ebf3" : L.cannons && c.x > 0 ? "#e2caa2" : "#e9e0cf", w: 3.2, seed: c.x + 300, close: !!c.bottom });
     if (!L.deep && !c.bottom) low.push([c.x + 10, 462], [end - 10, 462]); if (low.length) pencil(low, { col: SOFT, w: 1.8, seed: c.x + 301, amp: 5 });
     if (L.top || L.deep) { let q = c.x; for (const [e, y] of c.steps) { if (e - q > 100 && (L.deep || y < 400) && !(c.bottom && c.bottom - y < 80)) for (let i = q + 40; i < e - 50; i += 80) scribble(i, y + 40 + rnd(i) * 20, 34, 16, { seed: i, col: "#c9bfad", w: 1.6 }); q = e; } }
     if (!L.deep && !c.bottom) for (let i = c.x + 30; i < end - 40; i += 90) if (seen(i, 50)) scribble(i + rnd(i) * 30, 485 + rnd(i + 1) * 20, 34, 16, { seed: i, col: "#c9bfad", w: 1.6 });
@@ -4598,6 +4805,7 @@ function drawWorld() {
   if (L.tower) towerThings();
   if (L.water) seaThings();
   if (L.rivers) riverFalls();
+  if (L.cannons) shipThings();
   for (const c of crocs) if (seen(c.x - 120, 240)) croc(c);
   for (const q of L.balls || []) if (seen(q.x - 260, 520)) spikeBall(q);
   for (const [a, b, y, fill] of L.pitFire || []) if (fill && !L.snow) for (let x = a; x < b; x += 114) if (seen(x, 114)) flames(x, y - 10, 114, 62, x);
@@ -4629,10 +4837,17 @@ function drawWorld() {
     const wob = q.crumble && q.t > 0 && !q.gone ? Math.sin(time * 80) * 3 : 0, s = { x: q.x + wob, y: q.y + q.fall, w: q.w };
     if (q.log || q.sinks || q.raft) { if (!q.gone) logShape(q); continue; }
     if (q.palm) { palmTree(q); continue; }
+    if (q.row) { rowBoat(q); continue; }
+    if (q.gun !== undefined) continue; // drawn in shipThings
     if (q.rub) { // rubbed out and drawn again
       if (q.gone) { for (let x = s.x; x < s.x + s.w - 6; x += 20) for (const y of [s.y, s.y + 22]) pencil([[x, y], [x + 9, y]], { w: 1.8, col: "#a9a6c4", seed: x }); continue; }
       const j = q.soon ? Math.sin(time * 70) * 3 : 0; g.globalAlpha = q.soon ? 0.6 : 1;
       pencil([[s.x + j, s.y], [s.x + s.w + j, s.y], [s.x + s.w - 5 + j, s.y + 24], [s.x + 4 + j, s.y + 24]], { close: true, fill: "#f3c1cf", w: 3, seed: q.x0 }); scribble(s.x + 10 + j, s.y + 7, s.w - 24, 11, { seed: q.x0, w: 1.6, col: "#c56f8b" }); g.globalAlpha = 1; continue;
+    }
+    if (q.lean && !q.boat) { // a slanted plank, wet and blue if it's slippery
+      const a = q.lean * q.w / 2; pencil([[s.x, s.y - a], [s.x + s.w, s.y + a], [s.x + s.w - 3, s.y + a + 22], [s.x + 3, s.y - a + 22]], { close: true, fill: q.slip ? "#c9dfec" : "#d9b98a", w: 3, seed: q.x0 });
+      for (let i = 1; i < 5; i++) { const x = s.x + s.w * i / 5, y = topAt(q, x); if (q.slip) { const k = (time * 1.6 + i * 0.37) % 1; pencil([[x + k * 26 - 13, y + (k * 26 - 13) * q.lean + 7], [x + k * 26 + 5, y + (k * 26 + 5) * q.lean + 7]], { col: BLUE, w: 2.6, seed: i }); } else pencil([[x, y + 3], [x, y + 20]], { col: "#8d7a5c", w: 1.8, seed: i }); }
+      continue;
     }
     if (q.crumble) { // cracked block
       const h = s.w / 2;
@@ -4687,13 +4902,14 @@ function drawWorld() {
     if (e.boss === "squid") continue; // drawn in seaThings
     if (e.shark) { if (e.mode !== "ko") shark(e); continue; }
     if (e.saucer) { if (e.mode !== "ko") { saucerShape(e.x, e.y, 1, { look: e.dir * 3 }); if (e.mode === "ready") write("!", e.x, e.y - 50, 30, { bold: true, col: RED }); } continue; }
-    if (e.spitter || e.swooper) { if (e.mode !== "ko") (e.spitter ? spitter : swooper)(e); continue; }
+    if (e.spitter || e.swooper) { if (e.mode !== "ko") (e.spitter ? spitter : e.gull ? gull : swooper)(e); continue; }
     if (e.baby) { if (e.mode !== "ko") babyBlob(e); continue; }
     if (e.snowman) { snowman(e); continue; }
     if (e.boss === "jail") { jailer(e); continue; }
     if (e.boss === "dragon") { dragonBoss(e); continue; }
     if (e.boss === "eraser") { eraserMan(e); continue; }
     if (e.boss === "crab") { kingPinch(e); continue; }
+    if (e.boss === "captain") { captain(e); continue; }
     if (e.crab) { if (e.mode !== "ko") littleCrab(e); continue; }
     if (e.boss === "blob") { kingBlob(e); continue; }
     if (e.boss === "shadow") { shadow(e); continue; }
@@ -4707,6 +4923,7 @@ function drawWorld() {
     if (pop) { g.save(); g.beginPath(); g.rect(e.x - 90, e.y - 300, 180, 300); g.clip(); }
     if (e.tough && e.inv > 0 && Math.floor(time * 16) % 2) g.globalAlpha = 0.35; // can't be hurt right now
     (e.alien ? alien : chomper)(e.x, e.y + pop, e.dir, { ninja: e.boss, step: e.step, open, s, lean: e.mode === "fall" ? e.vy / 500 : e.mode === "ready" ? -0.12 : e.mode === "chomp" ? 0.15 : 0 });
+    if (e.pirate) bandana(e, s, pop);
     g.globalAlpha = 1; if (pop) g.restore();
     if (e.mode === "aim") { // shows where the star will fly: low or high
       star(e.x + e.dir * 40, e.floor - (e.plan[0] === "low" ? 26 : 108), time * 25);
@@ -4733,10 +4950,7 @@ function drawWorld() {
     const k = fx.giant > 0 ? 1 + 0.85 * Math.min(1, fx.giant * 3, (TUNE.giantTime - fx.giant) * 4 + 0.1) : 1; // grow, then shrink back
     g.save(); g.translate(p.x, p.y); g.scale(k, k);
     if (p.wet && !p.ground) { g.translate(0, -33); g.rotate(p.dir * Math.min(0.85, Math.abs(p.vx) / 260)); g.translate(0, 33); } // lean into the swim
-    if (p.fly > 0 && (p.fly > 3 || Math.floor(p.fly * 8) % 2)) { const f = p.ground ? 0.7 : Math.sin(time * (JUMP.some(k => keys[k]) ? 17 : 7)); for (const d of [-1, 1]) wing(d * 3, -44, d, 1, f); } // blinking = nearly tired
-    if (p.power > 0 && !(p.fly > 0)) for (const d of [-1, 1]) wing(d * 3, -44, d, 0.7, Math.sin(time * 9) * 0.6);
-    hero(0, 0, p.dir, { step: p.step, run: Math.min(1, Math.abs(p.vx) / 200), air: !p.ground && !(p.wet && Math.sin(time * 9) > 0), swing: p.swing, unarmed: p.bowTime > 0, armor: stat("armor") || p.power > 0 });
-    if (p.power > 0 && !p.wet && !p.caged) fireBreath(fireReach() / k);
+    hero(0, 0, p.dir, { step: p.step, run: Math.min(1, Math.abs(p.vx) / 200), air: !p.ground && !(p.wet && Math.sin(time * 9) > 0), swing: p.swing, unarmed: p.bowTime > 0 });
     if (L.space) { g.globalAlpha = 0.3; ring(p.dir, -62, 17, { fill: "#bfe3f2", col: BLUE, w: 1, seed: 308 }); g.globalAlpha = 1; ring(p.dir, -62, 17, { col: BLUE, w: 2.2, seed: 308 }); } // space helmet
     g.restore();
   }
@@ -4750,6 +4964,7 @@ function drawWorld() {
   for (const a of arrows) { g.save(); g.translate(a.x, a.y); g.rotate(Math.atan2(a.vy, Math.abs(a.vx)) * Math.sign(a.vx)); arrowShape(0, 0, 1, Math.sign(a.vx)); g.restore(); }
   if (p.shield > 0 && p.dead <= 0) shieldShape(p.x + p.dir * 19, p.y - 34, 1);
   if (L.water) seaFront();
+  if (L.cannons) shipShots();
   if (L.rivers) riverFront();
   if (L.tower) towerFire();
   if (L.sea) drawSea();
@@ -4773,44 +4988,13 @@ function drawTitle() {
   knockedOut(tx + 330, ty + 34, 1.2);
   levelBadge(x + w - 92, y + 18, 1.2);
   if (Math.sin(time * 4) > -0.6) write(furthest() ? `Click to play level ${furthest() + 1}` : "Click to play", VW * 0.31, 368, 32, { bold: true, col: RED });
-  write(touch ? "Tap to play.  Turn on your sound!" : "A D move    SPACE jump    CLICK sword    E bow    Q bomb    F shield    R wings    H potion    T power", VW / 2, 487, 15, { max: VW - 40, bold: true });
-  button(VW / 2 - 285, 495, 180, 40, "Levels  (L)", () => { state = "levels"; }, { size: 20 });
-  button(VW / 2 - 90, 495, 180, 40, "Shop  (B)", () => openShop(furthest(), `Play level ${furthest() + 1}`), { size: 20 });
-  button(VW / 2 + 105, 495, 180, 40, bank.admin ? "Admin  (C)" : "Code  (C)", openCode, { size: 20, fill: bank.admin ? "#b9dba4" : "#fffaf0" });
+  write(touch ? "Tap to play.  Turn on your sound!" : "A D move    SPACE jump    CLICK sword    E bow    Q bomb    F shield    H potion", VW / 2, 487, 15, { max: VW - 40, bold: true });
+  button(VW / 2 - 190, 495, 180, 40, "Levels  (L)", () => { state = "levels"; }, { size: 20 });
+  button(VW / 2 + 10, 495, 180, 40, "Shop  (B)", () => openShop(furthest(), `Play level ${furthest() + 1}`), { size: 20 });
 }
 function padlock(c, y, seed) {
   pencil([[c - 8, y - 2], [c - 8, y - 12], [c, y - 18], [c + 8, y - 12], [c + 8, y - 2]], { col: SOFT, w: 3, seed, amp: 0.5 });
   pencil([[c - 12, y - 2], [c + 12, y - 2], [c + 12, y + 16], [c - 12, y + 16]], { close: true, fill: "#a9a29a", col: SOFT, w: 2.4, seed: seed + 250, amp: 0.5 });
-}
-let typed = "", codeMsg = "", wrong = 0, codeWait = 0; // codeWait = no guessing until this time
-function openCode() { typed = ""; codeMsg = ""; state = bank.admin ? "admin" : "code"; }
-function typeCode(n) {
-  if (time < codeWait) { codeMsg = "Too many tries! Wait a little"; return sfx.nope(); }
-  typed += n; codeMsg = ""; beep(500 + n * 40, 600 + n * 40, 0.06, "square", 0.04); if (typed.length < 6) return;
-  if (scramble(typed) === ADMIN_CODE) { bank.admin = { levels: true, items: true, safe: false }; saveBank(); wrong = 0; codeMsg = "You're an ADMIN!"; state = "admin"; sfx.win(); }
-  else { codeMsg = "Nope, wrong code!"; sfx.nope(); if (++wrong % 5 === 0) { codeWait = time + 15; codeMsg = "Too many tries! Wait a little"; } }
-  typed = "";
-}
-function drawCode() {
-  write("Secret code", VW / 2, 62, 44, { bold: true });
-  button(20, 18, 110, 42, "Back", () => { state = "title"; }, { size: 20, fill: "#fffaf0" });
-  for (let i = 0; i < 6; i++) { // the code box
-    const x = VW / 2 - 171 + i * 58; pencil([[x, 90], [x + 50, 88], [x + 50, 146], [x, 147]], { close: true, fill: "#fffaf0", w: 3, seed: 800 + i });
-    if (typed[i]) write(typed[i], x + 25, 131, 38, { bold: true });
-  }
-  write(codeMsg || "Type the 6 numbers", VW / 2, 184, 24, { bold: true, col: codeMsg ? RED : SOFT });
-  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "<"].forEach((n, i) => { if (n) button(VW / 2 - 171 + i % 3 * 118, 204 + Math.floor(i / 3) * 80, 106, 70, n, () => n === "<" ? typed = typed.slice(0, -1) : typeCode(n), { size: 34, fill: n === "<" ? "#e9b4a8" : "#fffaf0" }); });
-}
-function drawAdmin() {
-  const A = bank.admin, x = VW / 2 - 230; if (!A) { state = "title"; return; }
-  write("Admin", VW / 2, 62, 46, { bold: true, col: GREEN });
-  button(20, 18, 110, 42, "Back", () => { state = "title"; }, { size: 20, fill: "#fffaf0" });
-  coin(VW - 130, 40, 1.4); write(String(bank.coins), VW - 106, 52, 30, { bold: true, align: "left", max: 95 });
-  [["levels", "Open every level"], ["items", "Have every item"], ["safe", "Can't get hurt"]].forEach(([k, label], i) =>
-    button(x, 96 + i * 76, 460, 62, `${label}:  ${A[k] ? "ON" : "OFF"}`, () => { A[k] = !A[k]; saveBank(); load(furthest()); sfx.flag(); }, { size: 27, fill: A[k] ? "#b9dba4" : "#fffaf0" }));
-  button(x, 324, 460, 62, "+500 coins", () => { bank.coins += 500; saveBank(); sfx.coin(); }, { size: 27 });
-  button(x, 400, 460, 50, "Stop being an admin", () => { delete bank.admin; saveBank(); load(furthest()); state = "title"; sfx.gate(); }, { size: 22, fill: "#e9b4a8" });
-  write(codeMsg || "Switch these off and your real game comes back. Coins stay", VW / 2, 492, 21, { bold: true, col: codeMsg ? RED : SOFT, max: VW - 40 });
 }
 function drawLevels() { // pick a level: one row for each theme, up to 10 in a row
   write("Pick a level", VW / 2, 54, 44, { bold: true });
@@ -4840,12 +5024,10 @@ function panel(title, lines, col) {
 }
 function draw() {
   g.setTransform(scale, 0, 0, scale, 0, 0);
-  g.fillStyle = L.space && !["title", "levels", "shop", "ad", "code", "admin"].includes(state) ? (L.eraser ? "#bab7d3" : "#d6d5e6") : PAPER; g.fillRect(0, 0, VW, VH);
+  g.fillStyle = L.space && !["title", "levels", "shop", "ad"].includes(state) ? (L.eraser ? "#bab7d3" : "#d6d5e6") : PAPER; g.fillRect(0, 0, VW, VH);
   buttons = [];
   if (state === "title") return drawTitle();
   if (state === "levels") return drawLevels();
-  if (state === "code") return drawCode();
-  if (state === "admin") return drawAdmin();
   if (state === "shop") return drawShop();
   if (state === "ad") return drawAd();
   if (L.guard) drawGuard(); else drawWorld();
@@ -4858,7 +5040,7 @@ function draw() {
     q.addColorStop(0, "rgba(45,41,38,0)"); q.addColorStop(1, `rgba(45,41,38,${0.8 * dark})`);
     g.fillStyle = q; g.fillRect(0, 0, VW, VH);
   }
-  if (dark > 0.02) { g.fillStyle = `rgba(243,237,225,${0.9 * dark})`; g.fillRect(10, 6, 44 + (stat("hearts") > 4 ? Math.min(10, stat("hearts")) * 20 : stat("hearts") * 36) + stat("lives") * 28, canDouble || boost > 0 || p.fly > 0 || Object.values(fx).some(t => t > 0) ? 98 : 50); } // keeps hearts readable
+  if (dark > 0.02) { g.fillStyle = `rgba(243,237,225,${0.9 * dark})`; g.fillRect(10, 6, 44 + (stat("hearts") > 4 ? Math.min(10, stat("hearts")) * 20 : stat("hearts") * 36) + stat("lives") * 28, canDouble || boost > 0 || Object.values(fx).some(t => t > 0) ? 98 : 50); } // keeps hearts readable
   if (inked > 0 && state === "play") { // ink all over the screen
     g.globalAlpha = 0.75 * Math.min(1, inked); for (let i = 0; i < 7; i++) ring(VW * (0.12 + 0.76 * (rnd(i + 390) + 0.5)), VH * (0.2 + 0.55 * (rnd(i + 397) + 0.5)), 34 + (rnd(i + 401) + 0.5) * 50, { fill: INKBLUE, col: INK, w: 3, seed: 390 + i }); g.globalAlpha = 1;
   }
@@ -4869,7 +5051,7 @@ function draw() {
     const x = VW / 2 - 130, w = 260;
     pencil([[x, 36], [x + w, 34], [x + w, 56], [x, 58]], { close: true, fill: "#fffaf0", w: 2.8, seed: 95 });
     const f = (w - 8) * boss.hp / boss.maxHp; pencil([[x + 4, 40], [x + 4 + f, 39], [x + 4 + f, 52], [x + 4, 53]], { close: true, fill: "#dd6a5f", col: RED, w: 2, seed: 96, amp: 0.8 });
-    write(boss.name + ((["king", "face", "snow", "shadow", "jail", "dragon", "eraser", "crab"].includes(boss.boss) ? boss.raged : boss.hp <= 2) ? "  (ANGRY!)" : ""), VW / 2, 27, 19, { bold: true, max: 300 });
+    write(boss.name + ((["king", "face", "snow", "shadow", "jail", "dragon", "eraser", "crab", "captain"].includes(boss.boss) ? boss.raged : boss.hp <= 2) ? "  (ANGRY!)" : ""), VW / 2, 27, 19, { bold: true, max: 300 });
   }
   const many = stat("hearts") > 4, gap = many ? 20 : 36, wide = Math.min(10, stat("hearts")) * gap; // 10 hearts in each row
   if (!L.guard) for (let i = 0; i < stat("hearts"); i++) (i < maxHearts() ? heart : brokenHeart)((many ? 26 : 34) + i % 10 * gap, (many ? 24 : 34) + Math.floor(i / 10) * 23, many ? 0.76 : 1.3, i < p.hp);
@@ -4891,7 +5073,7 @@ function draw() {
   let px = 40;
   if (canDouble) { powerIcon(px, 82, "double", 0.8); px += 48; }
   for (let i = 0; i < p.shield; i++) { shieldShape(px, 82, 0.85); px += 32; }
-  const timers = [["boost", boost, TUNE.boostTime], ["trySword", trySword, TUNE.trySwordTime], ["wings", p.fly || 0, stat("wings")], ["power", p.power || 0, stat("power")], ...Object.keys(fx).map(k => [k, fx[k], FX[k].time])].filter(q => q[1] > 0), long = timers.length > 1 ? 45 : 110;
+  const timers = [["boost", boost, TUNE.boostTime], ["trySword", trySword, TUNE.trySwordTime], ...Object.keys(fx).map(k => [k, fx[k], FX[k].time])].filter(q => q[1] > 0), long = timers.length > 1 ? 45 : 110;
   for (const [type, t, full] of timers) { // countdown, blinking for the last 3 seconds
     powerIcon(px, 82, type, 0.8);
     if (t > 3 || Math.floor(t * 5) % 2) {
