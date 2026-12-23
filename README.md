@@ -1,6 +1,6 @@
 # Battle Royale
 
-A hand-drawn stick-figure platformer with 15 levels in four themes (castle, water, snow and moon), bosses, secret tunnels and a coin shop.
+A hand-drawn stick-figure platformer with 16 levels in four themes (castle, water, snow and moon), bosses, secret tunnels and a coin shop.
 
 ## Play
 
