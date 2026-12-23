@@ -1,6 +1,6 @@
 # Battle Royale
 
-A hand-drawn stick-figure platformer with 11 levels, bosses, secret tunnels and a coin shop.
+A hand-drawn stick-figure platformer with 12 levels, bosses, secret tunnels and a coin shop.
 
 ## Play
 
