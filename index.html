@@ -57,6 +57,7 @@ const TUNE = {
   bowHit: 0.5,        // hearts an arrow takes off an enemy (the sword takes 1)
   bigHit: 2,          // hearts lost to a big attack: belly flop, King Blob landing on you, spiked ball, crocodile, Shadow slash, meteor, zap, shark bite, tentacle
   furyHit: 3,         // hearts lost to a furious Captain Zorp's zap, or the angry King Blob's slam
+  heartsSafe: 3,      // Captain Zorp erases a heart with every hit, but always leaves you at least this many
   shieldHits: 3       // hits the shield takes before it breaks
 };
 
@@ -903,7 +904,7 @@ const LEVELS = [{
   hearts: [{ x: 2230, y: -205 }, { x: 3935, y: -95 }, { x: 6070, y: -425 }, { x: 9090, y: 395 }],
   gates: [ // part = this rocket part must be found too (counted from 0)
     { x: 840, y: 440, beat: [0] }, { x: 2670, y: -160, part: 0, beat: [2] }, { x: 4930, y: 100, beat: [5, 6] }, { x: 7660, y: -760, part: 1, beat: [10] },
-    { x: 9160, y: 440, beat: [7], trap: true, say: { big: "Captain Zorp!", small: "Dodge his zap, jump over his sweep", t: 2.6 } }, { x: 10280, y: 440, beat: [7] }
+    { x: 9160, y: 440, beat: [7], trap: true, say: { big: "Captain Zorp!", small: "He ERASES hearts! Don't let him hit you", t: 3 } }, { x: 10280, y: 440, beat: [7] }
   ],
   enemies: [
     { x: 700, y: 440, min: 600, max: 790, alien: true },
@@ -911,7 +912,7 @@ const LEVELS = [{
     { x: 2450, y: -160, min: 2350, max: 2600, alien: true },
     { x: 3170, y: -45, min: 3130, max: 3215, saucer: true, hp: 1 }, { x: 3530, y: -45, min: 3490, max: 3570, saucer: true, hp: 1 }, // under the jumps: a bouncy save if you fall short
     { x: 4430, y: 100, min: 4350, max: 4540, alien: true }, { x: 4720, y: 100, min: 4620, max: 4820, alien: true },
-    { x: 9910, y: 440, min: 9280, max: 10170, big: true, hp: 5, boss: "ufo", name: "CAPTAIN ZORP", arena: [9180, 10260] },
+    { x: 9910, y: 440, min: 9280, max: 10170, big: true, hp: 5, boss: "ufo", name: "ZORP THE HEART ERASER", arena: [9180, 10260] },
     { x: 2460, y: -350, min: 2380, max: 2590, saucer: true, hp: 1 },
     { x: 5880, y: -380, min: 5740, max: 6040, alien: true }, { x: 7560, y: -760, min: 7500, max: 7625, alien: true },
     { x: 6580, y: -40, min: 6540, max: 6620, saucer: true, hp: 1 }, { x: 6940, y: -40, min: 6900, max: 6980, saucer: true, hp: 1 } // a bouncy save again
@@ -2167,9 +2168,9 @@ function ufoThink(e, dx, dt, awake) {
   if (e.mode === "rise") { if (e.t <= 0) { e.mode = "walk"; e.cool = 0.4; e.chase = 0; } return true; }
   if (e.mode === "walk") {
     if (!awake) { e.cool = 1.4; e.chase = 0; return true; }
-    if (angry && !e.raged) { e.raged = true; notice = { big: "Zorp is FURIOUS!", small: "3 hearts a zap! And goo!", t: 2 }; shake = 0.4; beep(70, 160, 0.9, "sawtooth", 0.1); }
+    if (angry && !e.raged) { e.raged = true; notice = { big: "Zorp is FURIOUS!", small: "Bigger zaps! And goo that erases too!", t: 2 }; shake = 0.4; beep(70, 160, 0.9, "sawtooth", 0.1); }
     e.dir = Math.sign(dx) || 1; e.chase = (e.chase || 0) + dt; if (Math.abs(dx) > 12) e.vx = e.dir * (angry ? 240 : 190);
-    if (angry) { e.goo = (e.goo === undefined ? 1 : e.goo) - dt; if (e.goo <= 0 && Math.abs(dx) > 90) { e.goo = 1.3; shots.push({ x: e.x, y: e.y + 10, vx: dx * 0.5, vy: 0, g: 500, far: 0, back: false, snow: true, glob: true }); beep(260, 130, 0.12, "sine", 0.1); } }
+    if (angry) { e.goo = (e.goo === undefined ? 1 : e.goo) - dt; if (e.goo <= 0 && Math.abs(dx) > 90) { e.goo = 1.3; shots.push({ x: e.x, y: e.y + 10, vx: dx * 0.5, vy: 0, g: 500, far: 0, back: false, snow: true, glob: true, erase: true }); beep(260, 130, 0.12, "sine", 0.1); } }
     if (e.cool <= 0 && (Math.abs(dx) < 40 || e.chase > 3)) {
       if (++e.round % 3 === 2) { e.mode = "aside"; e.to = e.x < (e.min + e.max) / 2 ? e.min : e.max; e.passes = angry ? 2 : 1; }
       else { e.mode = "lock"; e.t = angry ? 0.8 : 1; e.rock = e.round % 3 === 0; beep(300, 900, e.t, "sine", 0.06); }
@@ -2181,15 +2182,15 @@ function ufoThink(e, dx, dt, awake) {
     if (e.t <= 0) { e.mode = "sweep"; e.to = e.to === e.min ? e.max : e.min; e.dir = Math.sign(e.to - e.x); beep(500, 90, 0.9, "sawtooth", 0.08); }
   } else if (e.mode === "sweep") { // ...and sweeps to the other end with the zap on
     e.vx = e.dir * (angry ? 320 : 270);
-    if (p.dead <= 0 && Math.abs(p.x - e.x) < 44 && p.y > e.y) hurt(e.x + (p.x < e.x ? 1 : -1), ouch);
+    if (p.dead <= 0 && Math.abs(p.x - e.x) < 44 && p.y > e.y) hurt(e.x + (p.x < e.x ? 1 : -1), ouch, true);
     if (Math.abs(e.to - e.x) < 8) { if (--e.passes > 0) { e.mode = "beam"; e.t = 0.7; } else { e.mode = "walk"; e.cool = 0.5; e.chase = 0; } }
   } else if (e.mode === "lock" && e.t <= 0) {
     e.mode = "zap"; e.t = 0.5; beep(900, 90, 0.45, "sawtooth", 0.08);
   }
   else if (e.mode === "zap") {
-    if (p.dead <= 0 && Math.abs(p.x - e.x) < 44 && p.y > e.y) hurt(e.x + (p.x < e.x ? 1 : -1), ouch);
+    if (p.dead <= 0 && Math.abs(p.x - e.x) < 44 && p.y > e.y) hurt(e.x + (p.x < e.x ? 1 : -1), ouch, true);
     if (e.t <= 0) {
-      for (const d of [-1, 1]) shots.push({ x: e.x + d * 60, y: e.floor - 14, vx: d * (angry ? 330 : 260), far: 0, back: false, snow: true, glob: true }); // the sparks
+      for (const d of [-1, 1]) shots.push({ x: e.x + d * 60, y: e.floor - 14, vx: d * (angry ? 330 : 260), far: 0, back: false, snow: true, glob: true, erase: true }); // the sparks
       if (e.rock) { e.mode = "stuck"; e.t = 9; falling.push({ x: e.x, y: e.y - 700 }); } else { e.mode = "walk"; e.cool = angry ? 0.5 : 0.8; e.chase = 0; } }
   }
   return true;
@@ -2248,7 +2249,7 @@ function zapTo(x, y) { puff(p.x, p.y - 35, 14, BLUE); p.x = x; p.y = y; p.vx = p
 function bump(q) { // hit a block with your head
   if (q.used) return; q.used = true; q.hop = 0.2;
   if (q.kind === "?") {
-    if (q.prize === "heart" && p.hp < stat("hearts")) { p.hp++; sfx.heart(); puff(q.x + 22, q.y - 20, 10, RED); }
+    if (q.prize === "heart" && p.hp < maxHearts()) { p.hp++; sfx.heart(); puff(q.x + 22, q.y - 20, 10, RED); }
     earn(q.prize === "heart" ? 3 : q.prize, q.x + 22, q.y - 14);
     return;
   }
@@ -2256,6 +2257,7 @@ function bump(q) { // hit a block with your head
   else { zapTo(L.start.x, L.start.y); shake = 0.3; sfx.hurt(); notice = { big: "Wrong block!", small: "Back to the start...", t: 2.4 }; }
 }
 let shots = [], doors = [], dark = 0, people = [], blaze = null; // blaze = height of the rising fire
+let erased = 0; // hearts Captain Zorp has broken on this try
 let L, solids, p, enemies, gates, plats, pickups, bits, level = 0, powerups, boost = 0, canDouble = false, lives = stat("lives"), notice = null, cam = 0, camY = 0, time = 0, playTime = 0, tries = 0, shake = 0, spawn, winT = 0;
 
 function load(i) {
@@ -2299,7 +2301,7 @@ function load(i) {
   pickups = L.hearts.map(h => ({ ...h, got: false }));
   spawn = { ...L.start };
   bits = []; playTime = trapTime = 0; tries = 0; winT = 0;
-  resetEnemies(); makePlayer(stat("hearts")); cam = 0; camY = 0; pickSong(L.song);
+  erased = 0; resetEnemies(); makePlayer(stat("hearts")); cam = 0; camY = 0; pickSong(L.song);
 }
 function resetEnemies() {
   enemies = L.enemies.map(e => ({
@@ -2361,7 +2363,14 @@ function puff(x, y, n, col) {
   }
 }
 
-function hurt(fromX, hearts = 1) { // the big attacks take more than one heart (see TUNE)
+// Captain Zorp breaks hearts for good: they stay gone, even on your next life, until the level starts over. (What you bought in the shop is safe)
+const maxHearts = () => Math.max(Math.min(TUNE.heartsSafe, stat("hearts")), stat("hearts") - erased);
+function eraseHeart() {
+  if (maxHearts() <= Math.min(TUNE.heartsSafe, stat("hearts"))) return;
+  const first = !erased; erased++; p.hp = Math.min(p.hp, maxHearts()); beep(700, 60, 0.6, "sawtooth", 0.09); puff(p.x, p.y - 90, 14, INK);
+  floats.push({ x: p.x, y: p.y - 125, t: 1.5, text: "Heart ERASED!" }); if (first) notice = { big: "HEART ERASED!", small: "It won't come back until the level starts over", t: 2.6 };
+}
+function hurt(fromX, hearts = 1, erase = false) { // the big attacks take more than one heart (see TUNE)
   if (p.safe > 0 || p.dead > 0) return;
   if (p.guard > 0) { // the F shield blocks everything while it's up
     p.safe = 0.35; beep(1300, 900, 0.1, "square", 0.05); puff(p.x + Math.sign(fromX - p.x) * 30, p.y - 40, 8, BLUE); return;
@@ -2376,6 +2385,7 @@ function hurt(fromX, hearts = 1) { // the big attacks take more than one heart (
   p.hp = Math.max(0, p.hp - hearts); p.safe = TUNE.safeTime; p.stun = 0.2; shake = 0.2; sfx.hurt();
   p.vx = (p.x < fromX ? -1 : 1) * 300; p.vy = -380; p.ground = false;
   puff(p.x, p.y - 40, 8, RED);
+  if (erase) eraseHeart();
   if (p.hp <= 0) p.dead = 1.3;
 }
 
@@ -2520,7 +2530,7 @@ function updateShots(dt) {
       } else if (overlap(hit, box(p))) {
         s.gone = true;
         if (s.ink && p.safe <= 0 && p.guard <= 0) inked = 2.5;
-        if (!s.zap) hurt(s.x - s.vx);
+        if (!s.zap) hurt(s.x - s.vx, 1, s.erase);
         else if (p.shield > 0) hurt(s.x - s.vx);
         else { zapTo(L.shelf ? 760 : p.x, L.checkpoints[1].y); notice = { big: "Zapped!", small: "", t: 1 }; }
       }
@@ -2661,7 +2671,7 @@ function loseLife() {
   if (lives <= 0) { // out of lives: visit the shop, then the whole level starts over (the clock keeps counting)
     openShop(level, "Try again", { retry: true, title: "Out of lives!", time: playTime, tries, earned }); attackPressed = false; return;
   } else {
-    resetEnemies(); makePlayer(stat("hearts"));
+    resetEnemies(); makePlayer(maxHearts());
     notice = { big: lives === 1 ? "Last life!" : `${lives} lives left`, small: "", t: 1.8 };
   }
   p.safe = 1; attackPressed = false;
@@ -2687,7 +2697,7 @@ function collectThings(dt = 0) { // power-ups, hearts and coins
     notice = q.type === "trySword" ? { big: `${TUNE.trySwordTime} second sword!`, small: "Click to swing it", t: 1.6 } : q.type === "sword" ? { big: "Boss sword!", small: "Click to swing it", t: 2 } : q.type === "shield" ? { big: "Shield!", small: `Blocks ${TUNE.shieldHits} hits`, t: 2 } : type === "boost" ? { big: "Speed boost!", small: "", t: 1.4 } : { big: "Double jump!", small: "Press SPACE again in the air", t: 3 };
     sfx.power(); puff(q.x, q.y, 14, GOLD);
   }
-  for (const h of pickups) if (!h.got && p.hp < stat("hearts") && Math.hypot(p.x - h.x, p.y - 35 - h.y) < 42) {
+  for (const h of pickups) if (!h.got && p.hp < maxHearts() && Math.hypot(p.x - h.x, p.y - 35 - h.y) < 42) {
     h.got = true; p.hp++; sfx.heart(); puff(h.x, h.y, 8, RED);
   }
   if (fx.magnet > 0 && dt) for (const q of coins) { // coins fly to you, except ones in tunnels you haven't found
@@ -2926,7 +2936,7 @@ function updateEnemy(e, dt) {
     if (e.mode !== "flop" || p.vy <= 60 || p.y >= e.y - e.h * 0.55) return;
   }
   if (e.boss === "ufo") { // only hurts when he drops on you; only gets hurt after a crash
-    if (e.mode === "crash" && p.y > e.y) hurt(e.x);
+    if (e.mode === "crash" && p.y > e.y) hurt(e.x, 1, true);
     if (p.vy <= 60 || p.y >= e.y - e.h * 0.55) return;
     if (e.mode !== "dizzy") { p.vy = -520; p.jumping = false; beep(180, 520, 0.2, "sine", 0.14); return; }
   }
@@ -3085,6 +3095,9 @@ function heart(x, y, s, full = true) { // full can also be 0.5: half a heart
   full = full > 0;
   const pts = [[0, 10], [-11, -1], [-10, -9], [-4, -10], [0, -5], [4, -10], [10, -9], [11, -1]].map(a => [x + a[0] * s, y + a[1] * s]);
   pencil(pts, { close: true, col: full ? RED : SOFT, fill: full ? "#dd6a5f" : null, w: 2.4, seed: 5, amp: 1 });
+}
+function brokenHeart(x, y, s) { // erased by Captain Zorp
+  for (const d of [-1, 1]) { g.save(); g.translate(x + d * 2.5 * s, y); g.rotate(d * 0.22); pencil([[0, 10], [d * 11, -1], [d * 10, -9], [d * 4, -10], [0, -5], [-d * 3, -1], [d * 2, 4]].map(a => [a[0] * s, a[1] * s]), { close: true, fill: "#5b5650", w: 2, seed: 6 + d, amp: 0.6 }); g.restore(); }
 }
 function shieldShape(x, y, k) {
   pencil([[x - 14 * k, y - 16 * k], [x, y - 20 * k], [x + 14 * k, y - 16 * k], [x + 13 * k, y + 5 * k], [x, y + 20 * k], [x - 13 * k, y + 5 * k]], { close: true, fill: "#a9c1e6", col: BLUE, w: 2.6, seed: 75, amp: 0.8 });
@@ -4350,7 +4363,7 @@ function draw() {
     write(boss.name + ((["king", "face", "snow", "shadow", "jail", "dragon"].includes(boss.boss) ? boss.raged : boss.hp <= 2) ? "  (ANGRY!)" : ""), VW / 2, 27, 19, { bold: true, max: 300 });
   }
   const many = stat("hearts") > 4, gap = many ? 20 : 36, wide = Math.min(10, stat("hearts")) * gap; // 10 hearts in each row
-  if (!L.guard) for (let i = 0; i < stat("hearts"); i++) heart((many ? 26 : 34) + i % 10 * gap, (many ? 24 : 34) + Math.floor(i / 10) * 23, many ? 0.76 : 1.3, i < p.hp);
+  if (!L.guard) for (let i = 0; i < stat("hearts"); i++) (i < maxHearts() ? heart : brokenHeart)((many ? 26 : 34) + i % 10 * gap, (many ? 24 : 34) + Math.floor(i / 10) * 23, many ? 0.76 : 1.3, i < p.hp);
   for (let i = 0; i < stat("lives"); i++) { // lives: little stick figures
     const x = (L.guard ? 34 : (many ? 36 : 50) + wide) + i * 28, o = { w: 2.2, amp: 0.8, seed: 80 + i, col: i < lives ? INK : "#cfc6b6" };
     ring(x, 21, 6, o); pencil([[x, 27], [x, 39]], o); pencil([[x - 8, 32], [x + 8, 32]], o);
