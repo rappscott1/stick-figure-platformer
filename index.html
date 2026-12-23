@@ -28,6 +28,7 @@
    1. TUNING - change these numbers to change how the game feels
    ============================================================ */
 const UNLOCK_ALL = false; // grown-ups: change to true to open every level for testing
+const ADS_ON = false;     // the pretend ads in the shop that pay coins: true = on, false = off
 const TUNE = {
   accel: 2600,        // how quickly you reach full speed
   gravity: 2200,
@@ -40,6 +41,8 @@ const TUNE = {
   boostTime: 10,      // seconds the speed power-up lasts
   boostSpeed: 1.4,    // 1.4 = run 40% faster
   boostJump: 1.3,     // 1.3 = jump 30% higher
+  trySwordTime: 10,   // seconds the level 1 "try it" sword lasts
+  trySwordAway: 8,    // seconds after it runs out before you can grab it again
   enemyCoins: 2,      // coins for beating an enemy
   bossCoins: 10,
   bigBossCoins: 30,
@@ -74,7 +77,8 @@ try { const q = JSON.parse(localStorage.getItem(SAVE)); if (q && q.up) bank = { 
 function saveBank() { try { localStorage.setItem(SAVE, JSON.stringify(bank)); } catch (e) { /* can't save here */ } }
 const owned = k => Math.min(bank.up[k] || 0, SHOP[k].cost.length);
 let megaSword = false; // the power-up sword in the boss level
-const stat = k => k === "sword" && megaSword ? Math.max(82, SHOP.sword.values[owned(k)]) : SHOP[k].values[owned(k)];
+let trySword = 0; // seconds left on the level 1 "try it" sword
+const stat = k => k === "sword" && megaSword ? Math.max(82, SHOP.sword.values[owned(k)]) : k === "sword" && trySword > 0 ? Math.max(66, SHOP.sword.values[owned(k)]) : SHOP[k].values[owned(k)];
 
 /* ============================================================
    2. LEVELS - add new levels to this list later
@@ -113,6 +117,7 @@ const LEVELS = [{
     { x: 2880, y: 235, w: 110 }, { x: 3075, y: 150, w: 110 }, { x: 2885, y: 60, w: 110 }, // sky path
     { x: 2690, y: -40, w: 70, crumble: true }, { x: 2520, y: -125, w: 70, crumble: true }, { x: 2170, y: -200, w: 240 } // the hard part
   ],
+  powers: [{ x: 3485, y: 395, type: "trySword" }], // a 10 second sword for the boss, until you own a real one
   spikes: [{ x: 2680, y: 440, w: 110 }],
   pitSpikes: [[1000, 1120], [1900, 2420], [3300, 3430]],
   checkpoints: [{ x: 2490, y: 440 }],
@@ -130,7 +135,7 @@ const LEVELS = [{
     { x: 1400, y: 440, min: 1260, max: 1425 },
     { x: 2980, y: 440, min: 2850, max: 3080 },
     { x: 3190, y: 440, min: 3100, max: 3215 },
-    { x: 3860, y: 440, min: 3680, max: 4050, big: true }
+    { x: 3860, y: 440, min: 3680, max: 4050, big: true, tough: 1.5 } // tough = seconds he can't be hurt after each hit
   ],
   signs: [
     { x: 215, y: 440, text: ["A  and  D", "to move"] },
@@ -659,7 +664,7 @@ addEventListener("keydown", e => {
     if (e.code === "KeyP" || e.code === "Escape") state = "pause";
   } else if (e.code === "Space" || e.code === "Enter" || (state === "pause" && (e.code === "KeyP" || e.code === "Escape"))) advance();
   if (state === "ad") { if (e.code === "Escape" || e.code === "KeyX") closeAd(false); return; }
-  if (state === "shop" && e.code === "KeyA") return watchAd();
+  if (ADS_ON && state === "shop" && e.code === "KeyA") return watchAd();
   if (state === "shop") { const k = Object.keys(SHOP)[e.code.slice(5) - 1]; if (e.code.startsWith("Digit") && k) buy(k); }
   if (state === "title" && e.code === "Digit0" && LEVELS[9]) return pickLevel(9); // 0 = level 10
   if (state === "title" && e.code === "KeyB") openShop(furthest(), `Play level ${furthest() + 1}`);
@@ -1208,6 +1213,7 @@ function explode(b) {
     const q = box(e); if (!near(Math.max(q.x, Math.min(q.x + q.w, b.x)), Math.max(q.y, Math.min(q.y + q.h, b.y)))) continue;
     if (e.boss === "blob") { e.y = e.floor; e.mode = "stunned"; e.t = 2.4; sfx.hit(); continue; }
     if (e.boss === "face") { if (!notice) notice = { big: "", small: "Bombs don't hurt him! Hit his shots back", t: 1.8 }; continue; }
+    if (e.tough && e.inv > 0) continue;
     for (let i = 0; i < hits; i++) { const hp = e.hp; e.inv = 0; knock(e, Math.sign(e.x - b.x) || 1); if (e.hp === hp || e.hp <= 0 || e.mode === "leap" || e.mode === "hide" || e.mode === "vanish") break; }
   }
   p.vx = vx; p.stun = stun;
@@ -1568,7 +1574,7 @@ function makePlayer(hp) {
   p = { x: spawn.x, y: spawn.y, vx: 0, vy: 0, w: 24, h: 66, dir: 1, hp, ground: true, coyote: 0,
         safe: 0, stun: 0, swing: 9, swingId: 0, step: 0, dead: 0, shield: 0, zip: null, usedDouble: false, on: null, floorY: spawn.y };
   if (sailing()) { p.x = boat.x + 110; p.y = p.floorY = boat.deck; p.sea = true; }
-  boost = 0; powerups.forEach(q => q.away = 0); // back at a flag: speed boosts are ready again
+  boost = 0; trySword = 0; powerups.forEach(q => q.away = 0); // back at a flag: speed boosts are ready again
   if (blaze !== null) blaze = spawn.y + 520;
 }
 // you can only play levels you've reached: beat one to unlock the next
@@ -1866,12 +1872,14 @@ function loseLife() {
 function collectThings(dt = 0) { // power-ups, hearts and coins
   for (const q of powerups) {
     q.away = Math.max(0, q.away - dt);
+    if (q.type === "trySword" && owned("sword")) continue; // you have your own
     if (q.away > 0 || Math.hypot(p.x - q.x, p.y - 35 - q.y) > 46) continue;
     if (q.type === "boost") { boost = TUNE.boostTime; q.away = TUNE.boostTime + 3; }
+    else if (q.type === "trySword") { trySword = TUNE.trySwordTime; q.away = TUNE.trySwordTime + TUNE.trySwordAway; }
     else if (q.type === "sword") { megaSword = true; q.away = Infinity; }
     else if (q.type === "shield") { p.shield = TUNE.shieldHits; q.away = Infinity; }
     else { canDouble = true; q.away = Infinity; }
-    notice = q.type === "sword" ? { big: "Boss sword!", small: "Click to swing it", t: 2 } : q.type === "shield" ? { big: "Shield!", small: `Blocks ${TUNE.shieldHits} hits`, t: 2 } : q.type === "boost" ? { big: "Speed boost!", small: "", t: 1.4 } : { big: "Double jump!", small: "Press SPACE again in the air", t: 3 };
+    notice = q.type === "trySword" ? { big: `${TUNE.trySwordTime} second sword!`, small: "Click to swing it", t: 1.6 } : q.type === "sword" ? { big: "Boss sword!", small: "Click to swing it", t: 2 } : q.type === "shield" ? { big: "Shield!", small: `Blocks ${TUNE.shieldHits} hits`, t: 2 } : q.type === "boost" ? { big: "Speed boost!", small: "", t: 1.4 } : { big: "Double jump!", small: "Press SPACE again in the air", t: 3 };
     sfx.power(); puff(q.x, q.y, 14, GOLD);
   }
   for (const h of pickups) if (!h.got && p.hp < stat("hearts") && Math.hypot(p.x - h.x, p.y - 35 - h.y) < 42) {
@@ -1987,6 +1995,7 @@ function updatePlayer(dt) {
     c.on = true; spawn = { x: c.x, y: c.y }; sfx.flag(); puff(c.x, c.y - 80, 8, RED);
   }
   boost = Math.max(0, boost - dt);
+  if (trySword > 0 && (trySword -= dt) <= 0) { trySword = 0; notice = { big: "", small: "Sword's gone! It will come back soon", t: 1.8 }; }
   collectThings(dt);
   for (const q of people) if (!q.saved && Math.abs(p.x - q.x) < 36 && Math.abs(p.y - q.y) < 40) {
     q.saved = true; q.fly = 0.001; earn(2, q.x, q.y - 100); sfx.flag(); puff(q.x, q.y - 40, 12, GOLD);
@@ -2006,7 +2015,7 @@ function updatePlayer(dt) {
 }
 
 function updateEnemy(e, dt) {
-  e.t -= dt;
+  e.t -= dt; if (e.tough) e.inv = Math.max(0, e.inv - dt);
   if (e.mode === "ko" || e.mode === "hidden") return;
   if (e.mode === "fall") { // knocked off a block
     e.vy += TUNE.gravity * dt; e.y += e.vy * dt; e.x += e.vx * dt;
@@ -2057,7 +2066,13 @@ function updateEnemy(e, dt) {
   } else hurt(e.x);
 }
 function knock(e, dir) {
-  if (e.inv > 0) return;
+  if (e.inv > 0) {
+    if (e.tough) { // too soon! He shoves you off
+      p.vx = (Math.sign(p.x - e.x) || -p.dir) * 300; p.stun = 0.25; puff(e.x, e.y - 100, 6, BLUE); beep(1500, 1100, 0.08, "square", 0.05);
+      floats.push({ x: e.x, y: e.y - 150, t: 0.8, text: "Blocked!" }); if (!notice) notice = { big: "", small: "Wait until he stops flashing!", t: 1.6 };
+    }
+    return;
+  }
   if (e.boss === "blob") { e.inv = 0.25; e.wob = 0.4; beep(180, 420, 0.15, "sine", 0.12); if (!notice) notice = { big: "", small: "Boing! Nothing hurts him. Get to the switch!", t: 1.8 }; return; }
   if (e.boss === "snow" && (e.shieldOn || e.mode === "rage")) { e.inv = 0.25; puff(e.x + e.dir * 80, e.y - 110, 7, BLUE); beep(1500, 1100, 0.08, "square", 0.05); p.vx = -(dir || p.dir) * 280; p.stun = 0.12; floats.push({ x: e.x, y: e.y - 250, t: 0.8, text: "Blocked!" }); return; }
   if (e.boss === "mama" && e.mode !== "dizzy") { puff(e.x, e.y - 70, 5, GOLD); beep(1500, 1100, 0.08, "square", 0.05); if (!notice) notice = { big: "", small: "Too spiky! Make her crash into a gate", t: 1.8 }; return; }
@@ -2077,6 +2092,7 @@ function knock(e, dir) {
     e.mode = "leap"; e.t = e.boss === "shadow" ? 0.65 : 0.7; e.from = e.x; e.to = p.x < (e.min + e.max) / 2 ? e.max : e.min; e.stunned = 0; return;
   }
   // the big guard doesn't flinch much
+  if (e.tough) e.inv = e.tough;
   e.mode = "ouch"; e.t = e.big ? 0.25 : 0.35; e.vx = dir * (e.big ? 160 : 330);
 }
 
@@ -2570,7 +2586,7 @@ function king(e) { // the big-headed boss from the level 5 drawing
 function powerIcon(x, y, type, s = 1) {
   g.save(); g.translate(x, y); g.scale(s, s);
   ring(0, 0, 21, { fill: "#fff3cf", col: GOLD, w: 2.6, seed: 70, amp: 1.4 });
-  if (type === "sword") sword(-9, 9, -0.8, 0.52, 74);
+  if (type === "sword" || type === "trySword") sword(-9, 9, -0.8, 0.52, 74);
   else if (type === "shield") shieldShape(0, 0, 0.72);
   else if (type === "boost") pencil([[3, -15], [-9, 3], [-1, 3], [-4, 15], [9, -4], [1, -4]], { close: true, fill: "#f0b429", col: INK, w: 2, seed: 71, amp: 0.8 });
   else for (const dy of [-3, 8]) pencil([[-9, dy], [0, dy - 9], [9, dy]], { w: 4, seed: 72 + dy, amp: 0.8 });
@@ -2689,8 +2705,8 @@ function drawShop() {
   if (shop.msg) write(shop.msg, VW / 2, 453, 21, { bold: true, col: RED });
   button(VW / 2 - 150, 466, 300, 52, shop.label, () => advance(), { fill: "#dd6a5f", size: 25 });
   const some = adsLeft() > 0;
-  button(20, 464, 170, 40, some ? `Watch ad: +${AD_COINS}` : "No ads left", watchAd, { fill: some ? "#b4d4a3" : "#e6decd", col: some ? INK : SOFT, text: some ? INK : SOFT, size: 18 });
-  write(some ? `${adsLeft()} left this round` : "play a round for more", 105, 524, 14, { col: SOFT, max: 180 });
+  if (ADS_ON) button(20, 464, 170, 40, some ? `Watch ad: +${AD_COINS}` : "No ads left", watchAd, { fill: some ? "#b4d4a3" : "#e6decd", col: some ? INK : SOFT, text: some ? INK : SOFT, size: 18 });
+  if (ADS_ON) write(some ? `${adsLeft()} left this round` : "play a round for more", 105, 524, 14, { col: SOFT, max: 180 });
   button(VW - 150, touch ? 24 : 474, 130, 36, shop.sure ? "Erase all" : "Start fresh", startFresh, { fill: "#e6decd", size: 15 });
 }
 function trapdoor(q) {
@@ -2876,7 +2892,7 @@ function drawWorld() {
     pencil([[c.x, top], [c.x + 42, top + 13 + f], [c.x, top + 27]], { close: true, col: c.on ? RED : SOFT, fill: c.on ? "#dd6a5f" : PAPER, seed: 5 });
   }
   for (const q of gates) if (q.lift < 1 && seen(q.x - 50, 100)) gate(q);
-  for (const q of powerups) if (q.away <= 0 && seen(q.x - 25, 50)) powerIcon(q.x, q.y + Math.sin(time * 4) * 5, q.type, 1.1);
+  for (const q of powerups) if (q.away <= 0 && !(q.type === "trySword" && owned("sword")) && seen(q.x - 25, 50)) powerIcon(q.x, q.y + Math.sin(time * 4) * 5, q.type, 1.1);
   coins.forEach(q => {
     if (!seen(q.x - 12, 24)) return;
     const t = tunnels.find(t => inside(t, q.x, q.y)); if (t && t.show < 0.05) return;
@@ -2901,8 +2917,9 @@ function drawWorld() {
     const open = e.mode === "ready" ? 0.6 + Math.sin(time * 40) * 0.2 : e.mode === "chomp" ? 1.3 : e.mode === "ouch" || e.mode === "fall" ? 1 : 0.2;
     const pop = e.mode === "up" ? Math.max(0, 1 - (1.7 - e.t) / 0.18) * 110 : 0; // rising out of the door
     if (pop) { g.save(); g.beginPath(); g.rect(e.x - 90, e.y - 300, 180, 300); g.clip(); }
+    if (e.tough && e.inv > 0 && Math.floor(time * 16) % 2) g.globalAlpha = 0.35; // can't be hurt right now
     chomper(e.x, e.y + pop, e.dir, { ninja: e.boss, step: e.step, open, s, lean: e.mode === "fall" ? e.vy / 500 : e.mode === "ready" ? -0.12 : e.mode === "chomp" ? 0.15 : 0 });
-    if (pop) g.restore();
+    g.globalAlpha = 1; if (pop) g.restore();
     if (e.mode === "aim") { // shows where the star will fly: low or high
       star(e.x + e.dir * 40, e.floor - (e.plan[0] === "low" ? 26 : 108), time * 25);
       write(e.plan[0] === "low" ? "LOW!" : "HIGH!", e.x, e.y - 90 * s, 22, { bold: true, col: RED });
@@ -3009,12 +3026,13 @@ function draw() {
   let px = 40;
   if (canDouble) { powerIcon(px, 82, "double", 0.8); px += 48; }
   for (let i = 0; i < p.shield; i++) { shieldShape(px, 82, 0.85); px += 32; }
-  if (boost > 0) { // countdown, blinking for the last 3 seconds
-    powerIcon(px, 82, "boost", 0.8);
-    if (boost > 3 || Math.floor(boost * 5) % 2) {
-      pencil([[px + 26, 74], [px + 26 + 110 * boost / TUNE.boostTime, 74], [px + 26 + 110 * boost / TUNE.boostTime, 90], [px + 26, 90]], { close: true, fill: "#f0b429", col: GOLD, seed: 73 });
-      write(String(Math.ceil(boost)), px + 158, 92, 24, { bold: true });
+  for (const [type, t, full] of [["boost", boost, TUNE.boostTime], ["trySword", trySword, TUNE.trySwordTime]]) if (t > 0) { // countdown, blinking for the last 3 seconds
+    powerIcon(px, 82, type, 0.8);
+    if (t > 3 || Math.floor(t * 5) % 2) {
+      pencil([[px + 26, 74], [px + 26 + 110 * t / full, 74], [px + 26 + 110 * t / full, 90], [px + 26, 90]], { close: true, fill: "#f0b429", col: GOLD, seed: 73 });
+      write(String(Math.ceil(t)), px + 158, 92, 24, { bold: true });
     }
+    px += 200;
   }
   if (people.length) { // rescue counter, and an arrow to the nearest person still waiting
     const n = saved(), done = n === people.length;
