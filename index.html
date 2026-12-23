@@ -114,7 +114,7 @@ let startedOver = false;
 const OLD_ORDER = ["battle", "jump", "where", "hotel", "king", "stairs", "island", "twin", "snowman", "castle", "bridge", "moon", "splash"];
 function readBank(q) {
   if (!q || !q.up) return newBank();
-  const b = { ...newBank(), coins: +q.coins || 0, up: { ...q.up }, ads: q.ads, done: { ...q.done }, open: { ...q.open } };
+  const b = { ...newBank(), coins: +q.coins || 0, up: { ...q.up }, ads: q.ads, ...(q.admin && { admin: q.admin }), done: { ...q.done }, open: { ...q.open } };
   for (const [k, v] of Object.entries(q.got || {})) b.got[/^Lv\d+$/.test(k) ? OLD_ORDER[k.slice(2) - 1] : k] = v;
   if (!q.done) {
     const best = +q.best || Math.max(0, ...Object.keys(q.got || {}).map(k => parseInt(k.slice(2)) - 1 || 0));
@@ -128,13 +128,21 @@ let bank = newBank();
 try { bank = readBank(JSON.parse(localStorage.getItem(SAVE))); } catch (e) { /* no saved game */ }
 if (startedOver) saveBank(); // so it only happens once
 function saveBank() { if (net) return saveGroup(); try { localStorage.setItem(SAVE, JSON.stringify(bank)); } catch (e) { /* can't save here */ } }
-const owned = k => Math.min(bank.up[k] || 0, SHOP[k].cost.length); // what you've bought
+// ADMIN: the secret code opens a menu of cheats, only for playing alone. Your real game is put away when it goes on (admin.real) and comes back when it goes off.
+// Only a scrambled copy of the code is kept here. To pick a new one, run scramble("your 6 numbers") in the browser console and paste the answer below
+const ADMIN_CODE = 2866237938;
+function scramble(s) {
+  let h = 2166136261; for (let i = 0; i < 20000; i++) { for (const c of s) h = Math.imul(h ^ (c.charCodeAt(0) + i % 251), 16777619); h ^= h >>> 13; }
+  return h >>> 0;
+}
+const cheat = k => !net && !!(bank.admin && bank.admin[k]); // levels, items or safe
+const owned = k => cheat("items") ? SHOP[k].cost.length : Math.min(bank.up[k] || 0, SHOP[k].cost.length); // what you've bought
 // You have an item from the level after its boss. On each level you only use upgrades you could have had the first time
 // you got there (level 5 = 4 levels beaten). Health is different: you get all of it everywhere.
 // Beat the last castle and all your castle gear works in every castle level. Wings only work in the castle world.
 let won = {}; // items grabbed on this very level
-const has = (k, i = level) => !!won[k] || UNLOCK_ALL || (k !== "wings" || LEVELS[i].theme === "castle") && (rank(i) >= ITEM_AT[k] || !!bank.champ);
-const allowed = (k, i) => UNLOCK_ALL || k === "health" || ITEM_AT[k] !== undefined && bank.champ ? SHOP[k].cost.length : SHOP[k].level.filter(n => n <= rank(i)).length;
+const has = (k, i = level) => !!won[k] || UNLOCK_ALL || (k !== "wings" || LEVELS[i].theme === "castle") && (rank(i) >= ITEM_AT[k] || !!bank.champ || cheat("items"));
+const allowed = (k, i) => UNLOCK_ALL || cheat("items") || k === "health" || ITEM_AT[k] !== undefined && bank.champ ? SHOP[k].cost.length : SHOP[k].level.filter(n => n <= rank(i)).length;
 const gear = (k, i = level) => Math.min(owned(k), allowed(k, i)); // what you can use on level i (counting from 0)
 const trimmed = i => Object.keys(SHOP).some(k => gear(k, i) < owned(k)); // is anything put away on level i?
 const notYet = k => k === "sword" ? "No sword yet! Jump on their heads" : `No ${SHOP[k].name.toLowerCase()} yet! A boss on level ${ITEM_AT[k]} has ${k === "bomb" ? "them" : "one"}`;
@@ -1367,6 +1375,11 @@ const JUMP = ["Space", "KeyW", "ArrowUp"];
 addEventListener("keydown", e => {
   if (JUMP.includes(e.code) || e.code.startsWith("Arrow")) e.preventDefault();
   if (e.repeat) return;
+  if (state === "code" || state === "admin") { // typing the secret code
+    touch = false; const n = /^(Digit|Numpad)(\d)$/.exec(e.code);
+    if (e.code === "Escape") state = "title"; else if (state === "code" && n) typeCode(n[2]); else if (state === "code" && e.code === "Backspace") { e.preventDefault(); secret = secret.slice(0, -1); }
+    return;
+  }
   touch = false; keys[e.code] = true; // a real keyboard: hide the touch buttons
   if (state === "play") {
     if (JUMP.includes(e.code)) jumpPressed = TUNE.jumpBuffer;
@@ -1379,6 +1392,7 @@ addEventListener("keydown", e => {
   if (state === "group" && !net) { if (/^Digit\d$/.test(e.code)) typeDigit(e.code[5]); else if (e.code === "Enter" && typed.length === 2) joinGroup(typed); else if (e.code === "Escape") state = "title"; }
   const menu = state === "title" || state === "levels";
   if (menu && e.code === "Digit0" && LEVELS[9]) return pickLevel(9); // 0 = level 10
+  if (state === "title" && e.code === "KeyC") return openCode();
   if (state === "title" && e.code === "KeyL") state = "levels"; else if (state === "levels" && (e.code === "Escape" || e.code === "KeyL")) state = "title";
   if (menu && e.code === "KeyB") openShop(furthest(), playWord(furthest()));
   else if (menu && /^Digit[1-9]$/.test(e.code) && LEVELS[e.code[5] - 1]) pickLevel(e.code[5] - 1);
@@ -1398,7 +1412,7 @@ addEventListener("mousedown", e => {
 });
 function tapMenu(x, y, slop) { // slop = how far off a button you can be (fingers are wide)
   const on = m => buttons.find(b => x > b.x - m && x < b.x + b.w + m && y > b.y - m && y < b.y + b.h + m), hit = on(0) || on(slop);
-  if (hit) hit.go(); else if (!["title", "group", "play", "shop", "ad", "levels"].includes(state)) advance();
+  if (hit) hit.go(); else if (!["title", "group", "play", "shop", "ad", "levels", "code", "admin"].includes(state)) advance();
 }
 
 /* ---- touch controls: big buttons drawn over the game ---- */
@@ -1425,7 +1439,7 @@ function touchStart(e) {
   e.preventDefault(); touch = true;
   for (const t of e.changedTouches) {
     const [x, y] = spot(t);
-    if (inMenu()) { if (menuWait <= 0) { menuWait = 0.25; tapMenu(x, y, 12); } fingers.set(t.identifier, "menu"); continue; }
+    if (inMenu()) { if (menuWait <= 0) { menuWait = state === "code" ? 0.05 : 0.25; tapMenu(x, y, 12); } fingers.set(t.identifier, "menu"); continue; }
     const k = padAt(x, y);
     if (k === "KeyP") { pauseGame(); fingers.clear(); holdKeys(); return; }
     if (k === "Space") jumpPressed = TUNE.jumpBuffer;
@@ -3339,7 +3353,7 @@ function makePlayer(hp) {
   slide = null; slid = [];
 }
 // you can only play levels you've reached: beat one to unlock the next
-const isOpen = i => UNLOCK_ALL || i === 0 || !!(bank.done[LEVELS[i].id] || bank.open[LEVELS[i].id] || bank.done[LEVELS[ORDER[ORDER.indexOf(i) - 1]].id]);
+const isOpen = i => UNLOCK_ALL || cheat("levels") || i === 0 || !!(bank.done[LEVELS[i].id] || bank.open[LEVELS[i].id] || bank.done[LEVELS[ORDER[ORDER.indexOf(i) - 1]].id]);
 const allDone = () => LEVELS.every(q => q.flight || bank.done[q.id]);
 const furthest = () => { // the first one you haven't beaten. If you got past a flight before it was there, you don't have to go back for it
   const i = UNLOCK_ALL ? undefined : ORDER.find(i => !bank.done[LEVELS[i].id] && !(LEVELS[i].flight && nextOf(i) !== undefined && (bank.open[LEVELS[nextOf(i)].id] || bank.done[LEVELS[nextOf(i)].id]))); return i === undefined ? WALKS - 1 : i; };
@@ -3393,6 +3407,7 @@ function eraseHealth() {
 }
 function heal(n) { const was = p.hp; p.hp = Math.max(p.hp, Math.min(maxHealth(), tenth(p.hp + n))); if (p.hp > was) floats.push({ x: p.x, y: p.y - 90, t: 1, text: `+${tenth(p.hp - was)}`, col: GREEN }); }
 function loseHealth(n) { // your health upgrades make every hit hurt a bit less
+  if (cheat("safe")) return;
   n = Math.min(p.hp, tenth(n * (1 - armor()))); p.hp = tenth(p.hp - n); floats.push({ x: p.x, y: p.y - 95, t: 1, text: `-${n}`, col: RED });
 }
 // the shield only guards the way you're facing
@@ -3401,6 +3416,7 @@ const shielded = fromX => shieldNow > 0 && (fromX - p.x) * p.dir > 0;
 // Returns true if the shield stopped all of it
 function hurt(fromX, hearts = 1, erase = false, below = false) {
   if (p.safe > 0 || p.dead > 0) return false;
+  if (cheat("safe")) { p.safe = 0.35; return false; }
   p.zip = null; dropBomb(); let n = hearts * TUNE.heart;
   if (!below && shielded(fromX)) {
     const stop = Math.min(shieldNow, n); shieldNow -= stop; n -= stop; sfx.hit(); puff(p.x + p.dir * 24, p.y - 40, 10, BLUE);
@@ -5944,12 +5960,45 @@ function drawTitle() {
   button(VW * 0.31 - 236, 324, 226, 46, `Play alone`, () => advance(), { size: 28, fill: "#dd6a5f" }); button(VW * 0.31 + 6, 324, 250, 46, "Play as group", () => { state = "group"; typed = groupMsg = ""; }, { size: 28 });
   write(touch ? "Tap to play.  Turn on your sound!" : "A D move    SPACE jump    CLICK sword    E bow    Q bomb", VW / 2, 487, 15, { max: VW - 40, bold: true });
   if (startedOver) write("New shop! Coins and upgrades start over, but your levels are safe", VW / 2, 24, 18, { bold: true, col: GREEN, max: VW - 40 });
-  button(VW / 2 - 190, 495, 180, 40, "Levels  (L)", () => { state = "levels"; }, { size: 20 });
-  button(VW / 2 + 10, 495, 180, 40, "Shop  (B)", () => openShop(furthest(), playWord(furthest())), { size: 20 });
+  button(VW / 2 - 285, 495, 180, 40, "Levels  (L)", () => { state = "levels"; }, { size: 20 });
+  button(VW / 2 - 90, 495, 180, 40, "Shop  (B)", () => openShop(furthest(), playWord(furthest())), { size: 20 });
+  button(VW / 2 + 105, 495, 180, 40, bank.admin ? "Admin  (C)" : "Code  (C)", openCode, { size: 20, fill: bank.admin ? "#b9dba4" : "#fffaf0" });
 }
 function padlock(c, y, seed) {
   pencil([[c - 8, y - 2], [c - 8, y - 12], [c, y - 18], [c + 8, y - 12], [c + 8, y - 2]], { col: SOFT, w: 3, seed, amp: 0.5 });
   pencil([[c - 12, y - 2], [c + 12, y - 2], [c + 12, y + 16], [c - 12, y + 16]], { close: true, fill: "#a9a29a", col: SOFT, w: 2.4, seed: seed + 250, amp: 0.5 });
+}
+let secret = "", codeMsg = "", wrong = 0, codeWait = 0; // codeWait = no guessing until this time
+function openCode() { secret = ""; codeMsg = ""; state = bank.admin ? "admin" : "code"; }
+function typeCode(n) {
+  if (time < codeWait) { codeMsg = "Too many tries! Wait a little"; return sfx.nope(); }
+  secret += n; codeMsg = ""; beep(500 + n * 40, 600 + n * 40, 0.06, "square", 0.04); if (secret.length < 6) return;
+  if (scramble(secret) === ADMIN_CODE) startAdmin();
+  else { codeMsg = "Nope, wrong code!"; sfx.nope(); if (++wrong % 5 === 0) { codeWait = time + 15; codeMsg = "Too many tries! Wait a little"; } }
+  secret = "";
+}
+function startAdmin() { bank.admin = { levels: true, items: true, safe: false, real: JSON.parse(JSON.stringify(bank)) }; saveBank(); wrong = 0; codeMsg = "You're an ADMIN!"; state = "admin"; load(furthest()); sfx.win(); }
+function stopAdmin() { bank = readBank(bank.admin.real); saveBank(); newItems = []; prize = null; load(furthest()); state = "title"; sfx.gate(); }
+function drawCode() {
+  write("Secret code", VW / 2, 62, 44, { bold: true });
+  button(20, 18, 110, 42, "Back", () => { state = "title"; }, { size: 20, fill: "#fffaf0" });
+  for (let i = 0; i < 6; i++) { // the code box
+    const x = VW / 2 - 171 + i * 58; pencil([[x, 90], [x + 50, 88], [x + 50, 146], [x, 147]], { close: true, fill: "#fffaf0", w: 3, seed: 800 + i });
+    if (secret[i]) write(secret[i], x + 25, 131, 38, { bold: true });
+  }
+  write(codeMsg || "Type the 6 numbers", VW / 2, 184, 24, { bold: true, col: codeMsg ? RED : SOFT });
+  ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "<"].forEach((n, i) => { if (n) button(VW / 2 - 171 + i % 3 * 118, 204 + Math.floor(i / 3) * 80, 106, 70, n, () => n === "<" ? secret = secret.slice(0, -1) : typeCode(n), { size: 34, fill: n === "<" ? "#e9b4a8" : "#fffaf0" }); });
+}
+function drawAdmin() {
+  const A = bank.admin, x = VW / 2 - 230; if (!A) { state = "title"; return; }
+  write("Admin", VW / 2, 62, 46, { bold: true, col: GREEN });
+  button(20, 18, 110, 42, "Back", () => { state = "title"; }, { size: 20, fill: "#fffaf0" });
+  coin(VW - 130, 40, 1.4); write(String(bank.coins), VW - 106, 52, 30, { bold: true, align: "left", max: 95 });
+  [["levels", "Open every level"], ["items", "Have every item"], ["safe", "Can't get hurt"]].forEach(([k, label], i) =>
+    button(x, 96 + i * 76, 460, 62, `${label}:  ${A[k] ? "ON" : "OFF"}`, () => { A[k] = !A[k]; saveBank(); load(furthest()); sfx.flag(); }, { size: 27, fill: A[k] ? "#b9dba4" : "#fffaf0" }));
+  button(x, 324, 460, 62, "+500 coins", () => { bank.coins += 500; saveBank(); sfx.coin(); }, { size: 27 });
+  button(x, 400, 460, 50, "Stop being an admin", stopAdmin, { size: 22, fill: "#e9b4a8" });
+  write(codeMsg || "When you stop, your game goes back to how it was before admin", VW / 2, 492, 21, { bold: true, col: codeMsg ? RED : SOFT, max: VW - 40 });
 }
 function drawLevels() { // pick a level: one row for each theme, up to 10 in a row
   write("Pick a level", VW / 2, 54, 44, { bold: true });
@@ -5981,11 +6030,13 @@ function panel(title, lines, col) {
 }
 function draw() {
   g.setTransform(scale, 0, 0, scale, 0, 0);
-  g.fillStyle = L.space && !["title", "group", "levels", "shop", "ad"].includes(state) ? (L.eraser ? "#bab7d3" : "#d6d5e6") : PAPER; g.fillRect(0, 0, VW, VH);
+  g.fillStyle = L.space && !["title", "group", "levels", "shop", "ad", "code", "admin"].includes(state) ? (L.eraser ? "#bab7d3" : "#d6d5e6") : PAPER; g.fillRect(0, 0, VW, VH);
   buttons = [];
   if (state === "title") return drawTitle();
   if (state === "group") return drawGroup();
   if (state === "levels") return drawLevels();
+  if (state === "code") return drawCode();
+  if (state === "admin") return drawAdmin();
   if (state === "shop") return drawShop();
   if (state === "ad") return drawAd();
   if (L.flight) { drawFlight(); return drawPanels(); }
@@ -6819,7 +6870,7 @@ function flightFell() { // solo: one try gone. In a group: a ghost, until you to
   flightAgain(F.at); notice = { big: F.tries === 1 ? "Last try!" : `${F.tries} tries left`, small: F.at ? "Back at the checkpoint" : "", t: 1.8 };
 }
 function flyHurt(n) {
-  const me = F.me; if (me.safe > 0 || me.dead > 0 || me.ghost || me.spin > 0 || F.won) return; me.safe = SKY.safe;
+  const me = F.me; if (me.safe > 0 || me.dead > 0 || me.ghost || me.spin > 0 || F.won || cheat("safe")) return; me.safe = SKY.safe;
   if (me.shield > 0) { const s = Math.min(me.shield, n); me.shield -= s; n -= s; puff(me.x, me.y - 20, 10, BLUE); if (n <= 0) return sfx.hit(); }
   me.hp = Math.max(0, me.hp - n); floats.push({ x: me.x, y: me.y - 50, t: 1, text: `-${n}`, col: RED }); shake = 0.18; sfx.hurt(); puff(me.x, me.y, 8, RED);
   if (me.hp <= 0) { me.dead = 1.2; F.falls++; beep(500, 60, 0.9, "triangle", 0.12); }
