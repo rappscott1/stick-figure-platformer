@@ -71,7 +71,7 @@ const TUNE = {
 const SHOP = {
   sword:  { name: "Sword",  values: [0, 66, 82],           cost: [55, 60],      level: [2, 8],      text: ["Click to swing it!", "Longer reach"] },
   // arrows do half a heart of damage; the sword does a whole one (see bowHit)
-  bow:    { name: "Bow",    values: [0, 0.95, 0.5],        cost: [65, 75],      level: [5, 10],     text: ["Press E to shoot!", "Shoot faster"] },   // seconds between arrows
+  bow:    { name: "Bow",    values: [0, 10, 6],            cost: [65, 75],      level: [5, 10],     text: ["Press E to shoot!", "Shoot faster"] },   // seconds between arrows
   bomb:   { name: "Bomb",   values: [0, 6, 3.5],           cost: [45, 120],     level: [6, 11],     text: ["Press Q to throw", "Stronger, faster"] },  // seconds between bombs
   shield: { name: "Shield", values: [0, 8, 6],             cost: [45, 120],     level: [5, 11],     text: ["Press F to block", "Lasts longer"] },       // seconds to recharge
   jump:   { name: "Jump",   values: [130, 138, 146, 160],  cost: [25, 35, 100], level: [3, 6, 11],  text: ["Jump higher"] },   // height
@@ -2727,7 +2727,7 @@ function gearIcons() { // little buttons that show what's ready
     const full = stat(k), on = k === "shield" && p.guard > 0; ring(x, 504, 21, { fill: on ? "#a9c1e6" : wait > 0 ? "#e0d8c8" : "#fff3cf", col: wait > 0 ? SOFT : GOLD, w: 2.6, seed: 232 });
     if (wait > 0) g.globalAlpha = 0.4;
     if (k === "bow") { bowShape(x - 3, 504, 0.55, 0.3); arrowShape(x + 1, 504, 0.55); } else if (k === "bomb") bombShape(x - 1, 507, 0.75); else shieldShape(x, 504, 0.72);
-    g.globalAlpha = 1; write(wait > 0.05 ? String(Math.ceil(wait)) : key, x + 25, 526, 17, { bold: true, col: wait > 0.05 ? SOFT : RED }); x += 62;
+    g.globalAlpha = 1; write(wait > 0.05 ? String(Math.ceil(wait)) : key, x + (wait > 9 ? 30 : 25), 526, 17, { bold: true, col: wait > 0.05 ? SOFT : RED }); x += 62;
   }
 }
 function arrowShape(x, y, k = 1, d = 1, col = "#7a5c3e") {
