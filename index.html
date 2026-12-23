@@ -135,6 +135,8 @@ const fx = { giant: 0, magnet: 0, freeze: 0, bubble: 0 }; // seconds left on eac
 let trapTime = 0; // the clock for fires, crocodiles and spiked balls (it stops during a freeze)
 let trySword = 0; // seconds left on the "try it" sword
 let tryWings = 0; // seconds left on the borrowed wings
+let tryBombs = 0; // borrowed bombs you're holding
+const canBomb = () => tryBombs > 0 || stat("bomb") > 0, bombWait = () => tryBombs > 0 ? 0 : p.bombWait || 0;
 const superSword = () => megaSword || trySword > 0;
 // tiles that take turns: upgrade number n gives list "turn" of "of" its next step
 const step = (list, k, turn = 0, of = 1) => list[Math.min(list.length - 1, Math.floor((gear(k) + of - 1 - turn) / of))];
@@ -360,7 +362,7 @@ const LEVELS = [{
   width: 3120,
   top: -1320,
   canDrop: true, // S drops down through a floor
-  blazeSpeed: 40, // how fast the fire rises at the end
+  blazeSpeed: 50, // how fast the fire rises at the end (a bit slower while you're still far down)
   hotel: { x: 420, w: 2240, roof: -1000 },
   ground: [{ x: -200, steps: [[2720, 440]] }, { x: 2840, steps: [[2900, 440], [3500, 100]] }], // the building next door has a secret
   // big floors are 240 apart: 200, -40, -280, -520, -760 and the roof at -1000.
@@ -381,34 +383,41 @@ const LEVELS = [{
     { x: 440, y: -1000, w: 2200 },
     { x: 1050, y: -1090, w: 70, crumble: true }, { x: 1235, y: -1180, w: 610 } // on top of the hotel sign
   ],
-  // the 10 people: always in these windows
+  // the 10 people: always in these windows. guard = boarded up until you beat that enemy
   people: [
     { x: 480, y: 200 }, { x: 2595, y: 200 }, { x: 485, y: -40 }, { x: 2595, y: -40 }, { x: 480, y: -280 },
-    { x: 1640, y: -280 }, { x: 480, y: -520 }, { x: 2595, y: -520 }, { x: 1700, y: -760 }, { x: 2595, y: -760 }
+    { x: 1640, y: -280, guard: 11 }, { x: 480, y: -520 }, { x: 2595, y: -520, guard: 8 }, { x: 1700, y: -760, guard: 9 }, { x: 2595, y: -760 }
   ],
   fires: [
     { x: 920, y: 440, w: 90, late: 0 }, { x: 1520, y: 440, w: 90, late: 1.2 }, { x: 2250, y: 440, w: 90, late: 0.6 },
     { x: 560, y: 200, w: 80, late: 0.6 }, { x: 2380, y: 200, w: 90, late: 0 },
-    { x: 670, y: -40, w: 60, late: 0 }, { x: 1480, y: -40, w: 90, late: 1.0 }, { x: 2040, y: -40, w: 80, late: 0.3 },
-    { x: 860, y: -280, w: 80, late: 0.5 }, { x: 1470, y: -280, w: 50, late: 0 }, { x: 2310, y: -280, w: 90, late: 1.4 },
+    { x: 545, y: -40, w: 60, late: 0 }, { x: 1480, y: -40, w: 90, late: 1.0 }, { x: 2040, y: -40, w: 80, late: 0.3 },
+    { x: 860, y: -280, w: 80, late: 0.5 }, { x: 1525, y: -280, w: 50, late: 0 }, { x: 2310, y: -280, w: 90, late: 1.4 },
     { x: 1230, y: -520, w: 90, late: 0 }, { x: 1610, y: -520, w: 70, late: 1.2 }, { x: 2280, y: -520, w: 90, late: 0.7 },
-    { x: 640, y: -760, w: 80, late: 0.8 }, { x: 1580, y: -760, w: 70, late: 0 }, { x: 2350, y: -760, w: 90, late: 1.5 }
+    { x: 640, y: -760, w: 80, late: 0.8 }, { x: 1605, y: -760, w: 60, late: 0 }, { x: 2350, y: -760, w: 90, late: 1.5 }
   ],
   spikes: [], pitSpikes: [[2720, 2840]], gates: [],
-  powers: [{ x: 1650, y: 155, type: "boost" }, { x: 2130, y: -325, type: "boost" }, { x: 640, y: 395, type: "mystery" }],
   checkpoints: [{ x: 1340, y: -40 }, { x: 1060, y: -520 }],
-  hearts: [{ x: 1300, y: 120 }, { x: 1770, y: -350 }, { x: 1200, y: -840 }],
+  hearts: [],
   enemies: [
-    { x: 1300, y: 440, min: 1130, max: 1400 }, { x: 1850, y: 440, min: 1720, max: 1950 },
-    { x: 1800, y: 200, min: 1700, max: 1830 }, { x: 2250, y: 200, min: 2180, max: 2340 },
-    { x: 1750, y: -40, min: 1620, max: 1840 },
-    { x: 720, y: -280, min: 600, max: 820 }, { x: 2480, y: -280, min: 2420, max: 2560 },
-    { x: 1400, y: -520, min: 1340, max: 1480 }, { x: 2470, y: -520, min: 2400, max: 2530 },
-    { x: 1850, y: -760, min: 1780, max: 1960 }, { x: 2200, y: -760, min: 2150, max: 2320 }
+    { x: 1300, y: 440, min: 1130, max: 1400, carry: "mystery" }, { x: 1850, y: 440, min: 1720, max: 1950 },
+    { x: 1800, y: 200, min: 1750, max: 1850, carry: "boost" }, { x: 2250, y: 200, min: 2180, max: 2340 },
+    { x: 1750, y: -40, min: 1620, max: 1840, carry: "heart" },
+    { x: 720, y: -280, min: 600, max: 820, carry: "goldHeart" }, { x: 2480, y: -280, min: 2420, max: 2560, carry: "heart" },
+    { x: 1400, y: -520, min: 1340, max: 1480, carry: "trySword" }, { x: 2480, y: -520, min: 2440, max: 2530, big: true, hp: 3, carry: "shieldFix" },
+    { x: 1850, y: -760, min: 1780, max: 1960, big: true, hp: 3, carry: "heart" }, { x: 2200, y: -760, min: 2150, max: 2320 },
+    // fire blobs shoot at you while you cross the gaps. reach = how far up or down they can see (just their own floor)
+    { x: 1610, y: -280, min: 1610, max: 1610, spitter: true, fire: true, reach: 130 }, { x: 1690, y: 200, min: 1690, max: 1690, spitter: true, fire: true, reach: 130, carry: "shieldFix" },
+    { x: 2215, y: -520, min: 2215, max: 2215, spitter: true, fire: true, reach: 130 }, { x: 1570, y: -760, min: 1570, max: 1570, spitter: true, fire: true, reach: 130 },
+    { x: 1000, y: -180, min: 830, max: 1180, swooper: true, hp: 1, reach: 170 }, { x: 820, y: -655, min: 700, max: 940, swooper: true, hp: 1, reach: 170 },
+    // these wait on the roof until everyone is saved
+    { x: 2080, y: -1150, min: 1960, max: 2200, swooper: true, hp: 1, reach: 190, late: true }, { x: 2330, y: -1000, min: 2330, max: 2330, spitter: true, fire: true, reach: 130, late: true },
+    { x: 2120, y: -1000, min: 2010, max: 2180, big: true, hp: 3, late: true }
   ],
   signs: [
     { x: 200, y: 440, text: ["SAVE ALL 10", "climb up!"] },
-    { x: 338, y: 440, text: ["PRESS S", "to drop down"] }
+    { x: 338, y: 440, text: ["PRESS S", "to drop down"] },
+    { x: 620, y: 440, text: ["FIREBALLS!", "face them"] }
   ]
 }, {
   // Dragon Tower: a dragon breathes fire through the windows while you climb. Stand behind a stone and the fire goes around you
@@ -442,6 +451,7 @@ const LEVELS = [{
     { x: 1995, y: -460, w: 90, dx: 90, dy: 0, time: 3.4 }, { x: 2190, y: -560, w: 130 }, { x: 2390, y: -660, w: 70 }, { x: 2260, y: -760, w: 200 },
     { x: 1290, y: -860, w: 100 }, { x: 1080, y: -960, w: 130, crumble: true }, { x: 940, y: -1060, w: 70 }, { x: 940, y: -1160, w: 200 },
     { x: 2010, y: -1260, w: 100 }, { x: 2190, y: -1360, w: 130 }, { x: 2390, y: -1460, w: 70 }, { x: 2260, y: -1560, w: 200 },
+    { x: 1650, y: -1375, w: 150 }, // the nest: you need wings to get up here
     { x: 1420, y: -1655, w: 130 }, { x: 1850, y: -1655, w: 130 } // ledges for the fight
   ],
   // the dragon's windows: x = his mouth, to = how far the fire goes, y = the floor, high = up at the ledges instead of along the floor
@@ -450,21 +460,28 @@ const LEVELS = [{
     { x: 1435, to: 2240, y: -760, every: 5.4 }, { x: 2172, to: 1440, y: -760, every: 5.4, late: 2.7 },
     { x: 1965, to: 1160, y: -1160 }, { x: 2030, to: 2460, y: -1160, high: true, late: 1.8 }
   ],
-  balls: [{ x: 1818, y: -284, len: 222, swing: 0.75, time: 3 }, { x: 1508, y: -284, len: 222, swing: 0.75, time: 3, late: 0.8 }], // safe to walk under, but not to hop into
+  balls: [{ x: 1980, y: -284, len: 222, swing: 0.6, time: 3 }, { x: 1668, y: -284, len: 222, swing: 0.6, time: 3, late: 0.8 }], // safe to walk under, but not to hop into
   spikes: [], pitSpikes: [],
   checkpoints: [{ x: 2225, y: 40 }, { x: 2225, y: -760 }, { x: 2330, y: -1560 }],
-  hearts: [{ x: 2425, y: -705 }, { x: 1190, y: -1205 }, { x: 2420, y: -1605 }],
-  powers: [{ x: 1185, y: -405, type: "mystery" }],
+  hearts: [],
   gates: [
     { x: 2235, y: -1560, beat: [6], trap: true, back: true, say: { big: "THE DRAGON!", small: "Hit him when he's out of puff", t: 2.8 } }, { x: 1140, y: -1560, beat: [6] },
     { x: 915, y: -1560, beat: [6], hint: "Go in at the bottom and climb up!" }
   ],
   enemies: [
-    { x: 420, y: 440, min: 340, max: 510 }, { x: 660, y: 440, min: 580, max: 730 },
-    { x: 1430, y: 440, min: 1330, max: 1520 },
-    { x: 1730, y: -360, min: 1730, max: 1730, spitter: true }, { x: 1380, y: -610, min: 1240, max: 1440, swooper: true },
-    { x: 1740, y: -1160, min: 1650, max: 1830, big: true },
-    { x: 1250, y: -1560, min: 1250, max: 2140, big: true, hp: 8, boss: "dragon", name: "THE DRAGON", arena: [1150, 2225] }
+    { x: 420, y: 440, min: 340, max: 510 }, { x: 660, y: 440, min: 580, max: 730, carry: "boost" },
+    { x: 1430, y: 440, min: 1330, max: 1520, carry: "shieldFix" },
+    { x: 1730, y: -360, min: 1730, max: 1730, spitter: true, fire: true, reach: 130, carry: "mystery" }, { x: 1380, y: -610, min: 1240, max: 1440, swooper: true, pup: true, reach: 280, carry: "heart" },
+    { x: 1740, y: -1160, min: 1650, max: 1830, big: true, hp: 3, carry: "tryWings" },
+    { x: 1250, y: -1560, min: 1250, max: 2140, big: true, hp: 10, boss: "dragon", name: "THE DRAGON", arena: [1150, 2225] },
+    // egg = hatches into a baby dragon when you come close (you can bonk it before it does)
+    { x: 1865, y: 40, min: 1862, max: 1945, baby: true, pup: true, egg: true, hp: 0.5, carry: "heart" },
+    { x: 1865, y: -760, min: 1862, max: 1950, baby: true, pup: true, egg: true, hp: 0.5, carry: "shieldFix" },
+    { x: 1555, y: -760, min: 1552, max: 1640, baby: true, pup: true, egg: true, hp: 0.5, carry: "heart" },
+    { x: 1725, y: -1375, min: 1675, max: 1775, baby: true, pup: true, egg: true, hp: 0.5, carry: "goldHeart" },
+    // the ones he calls in the fight. They drop bombs you can throw in his mouth
+    { x: 1500, y: -1560, min: 1200, max: 2180, mini: "dragon", baby: true, pup: true, helper: true, hp: 0.3 },
+    { x: 1800, y: -1560, min: 1200, max: 2180, mini: "dragon", baby: true, pup: true, helper: true, hp: 0.3 }
   ],
   signs: [
     { x: 200, y: 440, text: ["DRAGON!", "do not feed"] }, { x: 1070, y: 440, text: ["FIRE!", "hide behind stones"] }
@@ -1276,7 +1293,7 @@ function pads() { // the buttons on screen right now: x, y, size, key
   const a = [{ k: "KeyA", x: 62, y: 470, r: 44 }, { k: "KeyD", x: 168, y: 470, r: 44 }, { k: "Space", x: VW - 66, y: 462, r: 52 }, { k: "KeyP", x: VW - 112, y: 40, r: 22 }];
   if (stat("sword") || L.zips) a.push({ k: "sword", x: VW - 178, y: 482, r: 42 });
   if (L.canDrop || L.tubes || L.water) a.push({ k: "KeyS", x: 262, y: 482, r: 36 });
-  let x = VW - 58, y = 356; for (const [k, item] of [["KeyE", "bow"], ["KeyQ", "bomb"]]) if (stat(item)) { a.push({ k, x, y, r: 36, item }); x -= 84; y += 12; }
+  let x = VW - 58, y = 356; for (const [k, item] of [["KeyE", "bow"], ["KeyQ", "bomb"]]) if (item === "bomb" ? canBomb() : stat(item)) { a.push({ k, x, y, r: 36, item }); x -= 84; y += 12; }
   return a;
 }
 const spot = t => { const q = cv.getBoundingClientRect(); return [(t.clientX - q.left) / q.width * VW, (t.clientY - q.top) / q.height * VH]; };
@@ -1318,7 +1335,7 @@ for (const [n, f] of [["touchstart", touchStart], ["touchmove", touchMove], ["to
 for (const n of ["gesturestart", "dblclick", "contextmenu"]) addEventListener(n, e => { if (touch) e.preventDefault(); }, { passive: false });
 function drawPads() {
   for (const b of pads()) {
-    const down = [...fingers.values()].includes(b.k), wait = b.item === "bow" ? bowReady() : b.item === "bomb" ? p.bombWait || 0 : 0, { x, y } = b;
+    const down = [...fingers.values()].includes(b.k), wait = b.item === "bow" ? bowReady() : b.item === "bomb" ? bombWait() : 0, { x, y } = b;
     g.globalAlpha = down ? 0.95 : 0.72;
     ring(x, y, b.r, { fill: down ? "#f6c945" : wait > 0 ? "#e0d8c8" : "#fffaf0", col: wait > 0 ? SOFT : INK, w: 3, seed: 260 + b.r });
     if (wait > 0) g.globalAlpha = 0.35;
@@ -1937,9 +1954,10 @@ function faceThink(e, dx, dt, awake) {
 }
 let bombs = [], blasts = [];
 function throwBomb() {
-  if (!stat("bomb")) { if (!notice) notice = { big: "", small: notYet("bomb"), t: 1.6 }; return; }
-  if (p.bombWait > 0) return;
-  p.bombWait = stat("bomb"); bombs.push({ x: p.x + p.dir * 14, y: p.y - 50, vx: p.dir * 330 + p.vx * 0.4, vy: -430, t: 1.25 }); sfx.jump();
+  if (!canBomb()) { if (!notice) notice = { big: "", small: notYet("bomb"), t: 1.6 }; return; }
+  if (bombWait() > 0 || playTime < (p.nextBomb || 0)) return;
+  p.nextBomb = playTime + 0.6; // so holding the button doesn't throw them all at once
+  if (tryBombs > 0) tryBombs--; else p.bombWait = stat("bomb"); bombs.push({ x: p.x + p.dir * 14, y: p.y - 50, vx: p.dir * 330 + p.vx * 0.4, vy: -430, t: 1.25 }); sfx.jump();
 }
 function explode(b) {
   const R = 100, near = (x, y) => Math.hypot(x - b.x, y - b.y) < R, hits = gear("bomb") > 1 ? 3 : 2;
@@ -1957,6 +1975,7 @@ function explode(b) {
     const q = box(e); if (!near(Math.max(q.x, Math.min(q.x + q.w, b.x)), Math.max(q.y, Math.min(q.y + q.h, b.y)))) continue;
     if (e.boss === "blob") { e.y = e.floor; e.mode = "stunned"; e.t = 2.4; sfx.hit(); continue; }
     if (e.boss === "face") { if (!notice) notice = { big: "", small: "Bombs don't hurt him! Hit his shots back", t: 1.8 }; continue; }
+    if (e.boss === "dragon" && e.mode !== "puffed") { notice = { big: "", small: "Throw it in his mouth when he breathes in!", t: 2 }; continue; }
     if (e.tough && e.inv > 0) continue;
     const n = e.snowman || e.boss === "snow" ? 1 : hits; // snowmen only lose one heart to a bomb
     for (let i = 0; i < n; i++) { const hp = e.hp; e.inv = 0; knock(e, Math.sign(e.x - b.x) || 1); if (e.hp === hp || e.hp <= 0 || e.mode === "leap" || e.mode === "hide" || e.mode === "vanish") break; }
@@ -2016,7 +2035,10 @@ function updateBridges(dt) {
 // Baby blobs: little hops toward you. One sword hit or a bonk on the head pops them
 function babyThink(e, dx, dt) {
   e.vx = 0;
-  if (e.mode === "ouch") { e.y = Math.min(e.floor, e.y + 500 * dt); return false; }
+  if (e.mode === "egg") { if (Math.abs(dx) < 200 && Math.abs(p.y - e.y) < 130 && p.dead <= 0) { e.mode = "hatch"; e.t = 0.9; beep(500, 900, 0.1, "square", 0.04); beep(500, 900, 0.1, "square", 0.04, 0.4); } return true; }
+  if (e.mode === "hatch") { if (e.t <= 0) { puff(e.x, e.y - 18, 14, "#f3e6c0"); beep(700, 1500, 0.2, "square", 0.05); e.dir = Math.sign(dx) || 1; babyHop(e, e.x, 70, 0.6); } return true; }
+  if (e.mode === "flutter") { e.y = Math.min(e.floor, e.y + 230 * dt); e.x += Math.sin(e.y / 28) * 60 * dt; e.dir = Math.sign(dx) || 1; if (e.y >= e.floor) { e.mode = "walk"; e.t = 0.5; } return true; }
+  if (e.mini === "dragon" && e.mode === "walk" && enemies.some(q => q.boss === "dragon" && ["flame", "rise", "swoop"].includes(q.mode))) { e.t = Math.max(e.t, 0.4); return true; } // ducks while the big one is busy
   if (e.mode === "hop") {
     const u = 1 - Math.max(0, e.t) / e.air; e.x = e.from + (e.to - e.from) * u; e.y = e.floor - Math.sin(u * 3.1416) * e.high;
     if (e.t <= 0) { e.y = e.floor; e.mode = "walk"; e.t = 0.35 + Math.random() * 0.4; beep(240, 150, 0.07, "sine", 0.05); }
@@ -2035,13 +2057,15 @@ function popBabies(e, n) { // they pop out of King Blob, away from you
 }
 // Half-beaten bosses call little helpers. One hit each, and they drop things in a fixed order, so luck can't spoil a fight.
 // spots = where they may pop up, most = how many at once. The next one comes 6 seconds later
-const LITTLE = { ninja: ["heart", "trySword"], mole: ["heart", "shieldFix"] };
+const LITTLE = { ninja: ["heart", "trySword"], mole: ["heart", "shieldFix"], dragon: ["tryBomb", "heart", "tryBomb", "shieldFix"] };
 function callLittle(e, dt, spots, most = 1) {
   const crew = enemies.filter(q => q.mini), out = crew.filter(q => !["hidden", "ko"].includes(q.mode));
   if (out.length >= most || (e.callT = (e.callT === undefined ? 0.6 : e.callT) - dt) > 0) return;
   const q = crew.find(q => ["hidden", "ko"].includes(q.mode)), ok = spots.filter(x => Math.abs(x - p.x) > 170); if (!q || !ok.length) return;
   const x = ok[Math.floor(Math.random() * ok.length)], list = LITTLE[q.mini]; e.callT = 6; e.calls = (e.calls || 0) + 1;
-  Object.assign(q, { x, y: q.floor, hp: q.maxHp, inv: 0, lastSwing: -1, carry: list[(e.calls - 1) % list.length], dir: Math.sign(p.x - x) || 1 }); babyHop(q, x + q.dir * 40, 90, 0.7);
+  Object.assign(q, { x, y: q.floor, hp: q.maxHp, inv: 0, lastSwing: -1, carry: list[(e.calls - 1) % list.length], dir: Math.sign(p.x - x) || 1 });
+  if (q.mini === "dragon") { q.y = q.floor - 340; q.mode = "flutter"; beep(900, 1400, 0.15, "square", 0.05); if (e.calls === 1) notice = { big: "A baby dragon!", small: "He's got a bomb! Get it from him", t: 2.2 }; return; } // flies down
+  babyHop(q, x + q.dir * 40, 90, 0.7);
   puff(x, q.floor - 25, 16, INK); sfx.gate(); if (e.calls === 1) notice = { big: "Get the little one!", small: "He drops something good", t: 2 };
 }
 // King Blob: nothing hurts him. After every 2 hops he does a ROYAL SLAM:
@@ -2548,6 +2572,7 @@ const flameBand = e => e.move === "high" ? [e.floor - 250, e.floor - 80] : [e.fl
 function dragonThink(e, dx, dt, awake) {
   e.vx = 0; e.side = e.side || -1; const home = s => s < 0 ? e.min : e.max;
   if (!awake) { e.mode = "walk"; e.cool = 1.4; e.x = home(e.side); e.y = e.floor; e.dir = -e.side; e.w = 140; e.h = 120; e.next = 0; return true; }
+  if (["walk", "lob"].includes(e.mode)) callLittle(e, dt, [1300, 1450, 1600, 1750, 1900, 2050].filter(x => Math.abs(x - e.x) > 230), e.raged ? 2 : 1);
   const breathe = (move, t) => { e.move = move; e.mode = "windup"; e.t = t; beep(120, 480, t, "sawtooth", 0.05); };
   if (e.mode === "walk") {
     e.dir = -e.side; e.w = 140; e.h = 120;
@@ -3011,7 +3036,7 @@ function load(i) {
 function resetEnemies() {
   enemies = L.enemies.map(e => ({
     ...e, w: e.boss === "goat" ? 92 : e.ram ? 56 : e.boss === "captain" ? 90 : e.crab ? 46 : e.boss === "crab" ? 170 : e.baby ? 40 : e.spitter ? 48 : e.swooper ? 46 : e.boss === "eraser" ? 150 : e.boss === "dragon" ? 140 : e.boss === "jail" ? 64 : e.boss === "squid" ? 50 : e.shark ? 86 : e.boss === "ufo" ? 160 : e.saucer ? 66 : e.boss === "blob" ? 84 : e.boss === "shadow" ? 30 : e.boss === "snow" ? 130 : e.boss === "face" ? 290 : e.boss === "mama" ? 92 : e.boss === "king" ? 100 : e.big ? 44 : 30, h: e.boss === "goat" ? 84 : e.ram ? 50 : e.boss === "captain" ? 130 : e.crab ? 30 : e.boss === "crab" ? 94 : e.baby ? 34 : e.spitter ? 50 : e.swooper ? 32 : e.boss === "eraser" ? 170 : e.boss === "dragon" ? 120 : e.boss === "jail" ? 108 : e.boss === "squid" ? 4 : e.shark ? 40 : e.boss === "ufo" ? 84 : e.saucer ? 40 : e.boss === "blob" ? 50 : e.boss === "shadow" ? 74 : e.boss === "snow" ? 235 : e.boss === "face" ? 370 : e.boss === "mama" ? 68 : e.boss === "king" ? 175 : e.big ? 100 : 68, inv: 0, hp: e.hp || (e.snowman ? 3 : e.big ? 4 : 2), maxHp: e.hp || (e.snowman ? 3 : e.big ? 4 : 2),
-    dir: -1, mode: e.trap || e.after || e.helper ? "hidden" : ["mole", "squid"].includes(e.boss) ? "hide" : "walk", t: ["mole", "squid"].includes(e.boss) ? 1 : 0, floor: e.y, cool: 1, plan: [], round: 0, vx: 0, step: 0, lastSwing: -1
+    dir: -1, mode: e.trap || e.after || e.helper || e.late ? "hidden" : e.egg ? "egg" : ["mole", "squid"].includes(e.boss) ? "hide" : "walk", t: ["mole", "squid"].includes(e.boss) ? 1 : 0, floor: e.y, cool: 1, plan: [], round: 0, vx: 0, step: 0, lastSwing: -1
   }));
   guns = (L.guns || []).map((q, i) => ({ ...q, i, wait: 0, on: false })); roundShot = []; kegs = []; boulders = []; plats.forEach(s => { if (s.cracky) Object.assign(s, { crumble: false, gone: false, t: 0, fall: 0 }); }); for (const c of L.cannons || []) c.was = undefined;
   flood = 0; poke = null; bombs = []; blasts = []; fireballs = []; flyover = L.tower ? 0 : null; ride = 0;
@@ -3023,7 +3048,7 @@ function resetEnemies() {
   // w and h make an invisible wall far taller than anyone can jump
   gates = L.gates.map(q => ({ ...q, open: false, lift: 0, bump: 0 }));
 }
-function clearPowers() { boost = trySword = tryWings = 0; for (const k in fx) fx[k] = 0; }
+function clearPowers() { boost = trySword = tryWings = tryBombs = 0; for (const k in fx) fx[k] = 0; }
 function makePlayer(hp) {
   p = { x: spawn.x, y: spawn.y, vx: 0, vy: 0, w: 24, h: 66, dir: 1, hp, ground: true, coyote: 0,
         safe: 0, stun: 0, swing: 9, swingId: 0, step: 0, dead: 0, zip: null, air: 0, on: null, floorY: spawn.y };
@@ -3062,6 +3087,7 @@ load(0);
 
 const gateBox = q => ({ x: q.x - (q.w || 22) / 2, y: q.y - (q.h || 3000), w: q.w || 22, h: q.h || 3000 });
 const WALL_BOMBS = 3; // how many of King Blob's bombs it takes to knock down his brick wall
+const boarded = q => q.guard !== undefined && enemies[q.guard].mode !== "ko"; // someone is keeping this window shut
 const saved = () => people.filter(q => q.saved).length;
 const left = q => q.wall ? Math.max(0, Math.ceil(WALL_BOMBS - (q.hits || 0))) : q.lock ? (hasKey(q.lock) && Math.abs(p.x - q.x) < 80 ? 0 : 1) : q.key ? (keyHit ? 0 : 1) : (parts[q.part] && !parts[q.part].got ? 1 : 0) + q.beat.filter(i => !["ko", "fall"].includes(enemies[i].mode)).length;
 const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
@@ -3245,6 +3271,7 @@ function updateShots(dt) {
     if (s.ball && !s.back && (s.y > 490 || (s.g && s.y > boat.deck - 16 && s.x > boat.x && s.x < boat.x + boat.w))) { s.gone = true; puff(s.x, s.y, 8, INK); continue; }
     if (s.far > 900 || gates.some(q => !q.open && Math.abs(q.x - s.x) < 14)) { s.gone = true; continue; }
     if ((s.snow || s.spear) && solids.some(q => s.x > q.x && s.x < q.x + q.w && s.y > q.y && s.y < q.y + q.h)) { s.gone = true; puff(s.x, s.y, 8, s.snow ? BLUE : INK); continue; }
+    if (s.fire && s.vy > 0 && plats.some(q => !q.gone && s.x > q.x && s.x < q.x + q.w && s.y >= q.y - 6 && s.y - s.vy * dt <= q.y - 6)) { s.gone = true; puff(s.x, s.y, 8, RED); continue; } // it doesn't fall through floors
     if (s.snow && underSnow(s.x, s.y)) { s.gone = true; puff(s.x, s.y, 8, BLUE); continue; }
     if (s.snow && s.y > 700 + (L.deep || 0)) { s.gone = true; continue; }
     const hit = s.spear ? { x: s.x - 34, y: s.y - 7, w: 68, h: 14 } : { x: s.x - 11, y: s.y - 11, w: 22, h: 22 };
@@ -3279,10 +3306,10 @@ function updateShots(dt) {
 function spitThink(e, dx, dt) {
   e.vx = 0; e.dir = Math.sign(dx) || 1; e.cool -= dt;
   if (e.mode === "ouch") { if (e.t <= 0) { e.mode = "walk"; e.cool = Math.max(e.cool, 0.4); } return true; }
-  if (e.mode === "walk") { if (e.cool <= 0 && Math.abs(dx) < 560 && Math.abs(p.y - e.y) < 420 && p.dead <= 0) { e.mode = "ready"; e.t = 0.55; } }
+  if (e.mode === "walk") { if (e.cool <= 0 && Math.abs(dx) < 560 && Math.abs(p.y - e.y) < (e.reach || 420) && p.dead <= 0) { e.mode = "ready"; e.t = 0.55; } }
   else if (e.t <= 0) {
     const g = 900, T = 0.6 + Math.abs(dx) / 800, x = e.x + e.dir * 22, y = e.y - 40;
-    shots.push({ x, y, vx: (p.x - x) / T, vy: (p.y - 34 - y - g * T * T / 2) / T, g, far: 0, back: false, snow: true, slime: true });
+    shots.push({ x, y, vx: (p.x - x) / T, vy: (p.y - 34 - y - g * T * T / 2) / T, g, far: 0, back: false, snow: true, slime: !e.fire, fire: e.fire });
     beep(260, 130, 0.12, "sine", 0.1); e.mode = "walk"; e.cool = 1.7;
   }
   return true;
@@ -3293,7 +3320,7 @@ function swoopThink(e, dx, dt) {
   if (e.mode === "walk") { // hover back and forth
     if (e.x <= e.min) e.dir = 1; if (e.x >= e.max) e.dir = -1; e.x += e.dir * 75 * dt;
     e.y += (e.floor + Math.sin(e.fly * 4) * 8 - e.y) * Math.min(1, dt * 4);
-    if (e.cool <= 0 && Math.abs(dx) < 240 && p.y > e.y + 20 && p.y - e.y < 330 && p.dead <= 0) { e.mode = "ready"; e.t = 0.5; e.dir = Math.sign(dx) || 1; beep(900, 1300, 0.12, "square", 0.04); }
+    if (e.cool <= 0 && Math.abs(dx) < 240 && p.y > e.y + 20 && p.y - e.y < (e.reach || 330) && p.dead <= 0) { e.mode = "ready"; e.t = 0.5; e.dir = Math.sign(dx) || 1; beep(900, 1300, 0.12, "square", 0.04); }
   } else if (e.mode === "ready" && e.t <= 0) { e.mode = "swoop"; e.t = 1; e.from = [e.x, e.y]; e.to = [p.x + Math.sign(dx) * 20, p.y - 16]; sfx.swing(); }
   else if (e.mode === "swoop") {
     const u = 1 - Math.max(0, e.t); e.x = e.from[0] + (e.to[0] - e.from[0]) * 2 * u; e.y = e.from[1] + (e.to[1] - e.from[1]) * Math.sin(u * 3.1416);
@@ -3445,7 +3472,7 @@ function loseLife() {
 function mystery() { // what's in the box?
   let list = ["giant", "freeze", "bubble", "boost", "duck"].filter(k => !(L.notInBox || []).includes(k)); if (coins.some(q => !q.old)) list.push("magnet");
   if (L.theme === "castle") list = list.filter(k => k !== "bubble").concat("trySword", "shieldFix", "goldHeart");
-  if (L.id === "battle") list.push("tryWings"); // the other levels get these when they are rebuilt
+  if (["battle", "hotel", "dragon"].includes(L.id)) list.push("tryWings"); // the other levels get these when they are rebuilt
   return list[Math.floor(Math.random() * list.length)];
 }
 function grab(type, x, y) { // you got a power-up! Returns what it was
@@ -3456,6 +3483,7 @@ function grab(type, x, y) { // you got a power-up! Returns what it was
   else if (type === "boost") { boost = TUNE.boostTime; notice = { big: "Speed boost!", small: "", t: 1.4 }; }
   else if (type === "trySword") { trySword = TUNE.trySwordTime; notice = { big: "SUPER SWORD!", small: `Click to swing it! ${TUNE.trySwordTime} seconds`, t: 1.8 }; }
   else if (type === "tryWings") { tryWings = TUNE.tryWingsTime; notice = { big: "Dragon wings!", small: "Press SPACE again in the air", t: 2.2 }; }
+  else if (type === "tryBomb") { tryBombs = Math.max(tryBombs, L.tower ? 1 : 3); notice = { big: L.tower ? "Throw it in his mouth!" : "Bombs!", small: "Press Q to throw", t: 2.6 }; }
   else if (type === "sword") { megaSword = true; notice = { big: "Boss sword!", small: "Click to swing it", t: 2 }; }
   else if (type === "shieldFix") { shieldNow = Math.max(shieldNow, stat("shield") || SHIELD[0]); notice = { big: "Shield!", small: "It guards the way you face", t: 2 }; }
   else if (type === "shield") { const full = stat("shield") || SHIELD[0]; shieldNow = Math.max(shieldNow, full + Math.max(10, full / 2)); notice = { big: "GOLD shield!", small: "Extra strong! It guards the way you face", t: 2 }; }
@@ -3632,14 +3660,16 @@ function updatePlayer(dt) {
   if (tryWings > 0 && (tryWings -= dt) <= 0) { tryWings = 0; notice = { big: "", small: "The wings are gone", t: 1.8 }; }
   collectThings(dt);
   for (const q of people) if (!q.saved && Math.abs(p.x - q.x) < 36 && Math.abs(p.y - q.y) < 40) {
+    if (boarded(q)) { if (!notice) notice = { big: "Boarded up!", small: "Beat the monster guarding this window", t: 1.8 }; continue; }
     q.saved = true; q.fly = 0.001; earn(2, q.x, q.y - 100); sfx.flag(); puff(q.x, q.y - 40, 12, GOLD);
     if (saved() === people.length) {
-      blaze = Math.max(p.y + 520, 560); shake = 0.4; beep(80, 40, 0.8, "sawtooth", 0.1);
+      blaze = L.hotel && p.y < -500 ? p.y + 360 : Math.max(p.y + 520, 560); shake = 0.4; beep(80, 40, 0.8, "sawtooth", 0.1);
       notice = { big: "All 10 saved!", small: "The fire is rising! Get to the roof!", t: 3.5 };
     }
   }
+  if (blaze !== null) for (const e of enemies) if (e.late && e.mode === "hidden") { e.mode = "walk"; e.cool = 1.2; puff(e.x, e.y - 20, 16, RED); }
   if (blaze !== null) { // rising fire: hurries when far below, stops under the roof
-    blaze = Math.max((L.hotel ? L.hotel.roof : -9999) + 60, blaze - dt * (blaze - p.y > 520 ? 160 : L.blazeSpeed || 62));
+    blaze = Math.max((L.hotel ? L.hotel.roof : -9999) + 60, blaze - dt * (blaze - p.y > 520 ? 160 : (L.blazeSpeed || 62) * (p.y > -500 ? 0.8 : 1)));
     if (p.y > blaze - 6) { hurt(p.x); p.vy = -900; p.ground = false; p.jumping = false; blaze += 190; }
   }
   const lost = parts.filter(q => !q.got).length;
@@ -3738,10 +3768,11 @@ function updateEnemy(e, dt) {
   }
   if ((e.hunter || e.ram) && e.mode === "rest" && (p.vy <= 60 || p.y >= e.y - e.h * 0.55)) return; // a dizzy shark can't bite, and a dizzy goat can't butt
   if (e.boss === "swordsman" && e.mode === "tired" && (p.vy <= 60 || p.y >= e.y - e.h * 0.55)) return; // too tired to hurt you
+  if ((e.mode === "egg" || e.mode === "hatch") && (p.vy <= 60 || p.y >= e.y - e.h * 0.55)) return; // eggs don't bite
   // bonk on the head
   if (p.vy > 60 && p.y < e.y - e.h * 0.55) {
     p.vy = keys.Space ? -700 : -520; p.jumping = false; knock(e, 0);
-  } else hurt(e.x, (e.mode === "hop" && !e.baby) || (e.shark && e.mode === "chomp") ? TUNE.bigHit : e.mini ? 0.5 : 1);
+  } else hurt(e.x, (e.mode === "hop" && !e.baby) || (e.shark && e.mode === "chomp") ? TUNE.bigHit : e.mini || e.pup && e.baby ? 0.5 : 1);
 }
 const MOLE_DOOR = 1.8; // how much damage the mole's door can take
 function doorStops(e, dir, hit) { // did the mole's door stop you?
@@ -3788,7 +3819,7 @@ function knock(e, dir, hit = 1, arrow = false) { // hit = how many hearts it tak
   if (e.boss === "eraser") { e.taken += hit; e.inv = 0.3; e.wob = 0.3; puff(e.x, e.y - e.h / 2, 8, "#e88aa5"); if (e.hp <= 6 && !e.raged) { e.raged = true; notice = { big: "He's FURIOUS!", small: "Two rubs in a row!", t: 2 }; } return; }
   if (e.boss === "dragon") {
     e.taken += hit; e.inv = 0.3;
-    if (e.hp <= 4 && !e.raged) { e.raged = true; notice = { big: "Now he's ANGRY!", small: "Low fire, then high fire!", t: 2.2 }; pickups.push({ x: e.side < 0 ? 1915 : 1485, y: -1700, got: false, toss: true, vx: 0, vy: 0 }); /* a heart on the far ledge */ beep(70, 160, 0.9, "sawtooth", 0.1); }
+    if (e.hp <= 5 && !e.raged) { e.raged = true; notice = { big: "Now he's ANGRY!", small: "Low fire, then high fire!", t: 2.2 }; e.callT = 0; beep(70, 160, 0.9, "sawtooth", 0.1); }
     return;
   }
   if (e.boss === "mama") { getUp(e); return; }
@@ -4146,8 +4177,8 @@ function kingBlob(e) {
   if (still) for (let i = 0; i < 3; i++) star(e.x + Math.cos(time * 6 + i * 2.1) * 48, e.y - 122 + Math.sin(time * 6 + i * 2.1) * 9, 0);
 }
 function gearIcons() { // little buttons that show what's ready
-  let x = 34; const items = [["bow", "E", bowReady()], ["bomb", "Q", p.bombWait || 0]];
-  for (const [k, key, wait] of items) if (stat(k)) {
+  let x = 34; const items = [["bow", "E", bowReady()], ["bomb", "Q", bombWait()]];
+  for (const [k, key, wait] of items) if (k === "bomb" ? canBomb() : stat(k)) {
     ring(x, 504, 21, { fill: wait > 0 ? "#e0d8c8" : "#fff3cf", col: wait > 0 ? SOFT : GOLD, w: 2.6, seed: 232 });
     if (wait > 0) g.globalAlpha = 0.4;
     if (k === "bow") { bowShape(x - 3, 504, 0.55, 0.3); arrowShape(x + 1, 504, 0.55); } else bombShape(x - 1, 507, 0.75);
@@ -4392,9 +4423,10 @@ function mama(e) {
 }
 function spitter(e) { // round, soft, and full of slime
   const b = boil() + 600, r = e.mode === "ready", k = r ? 1 + Math.sin(time * 40) * 0.05 : 1;
+  if (e.fire) flames(e.x - 20, e.y - 34, 40, 34, e.x | 0);
   g.save(); g.translate(e.x, e.y); g.scale(e.dir * k, (r ? 1.12 : 1) * k);
-  pencil([[-24, 0], [-25, -20], [-15, -40], [2, -46], [18, -38], [24, -20], [24, 0]], { close: true, fill: "#f0d58a", w: 3, seed: 1 + b });
-  pencil([[14, -31], [32, -40], [36, -28], [19, -19]], { close: true, fill: "#e5b84f", w: 2.6, seed: 2 + b }); if (r) ring(38, -37, 8, { fill: "#f0c95a", col: GOLD, w: 2.4, seed: 3 });
+  pencil([[-24, 0], [-25, -20], [-15, -40], [2, -46], [18, -38], [24, -20], [24, 0]], { close: true, fill: e.fire ? "#f0a060" : "#f0d58a", w: 3, seed: 1 + b });
+  pencil([[14, -31], [32, -40], [36, -28], [19, -19]], { close: true, fill: e.fire ? "#dd6a5f" : "#e5b84f", w: 2.6, seed: 2 + b }); if (r) ring(38, -37, 8, { fill: e.fire ? "#f6c945" : "#f0c95a", col: GOLD, w: 2.4, seed: 3 });
   for (const x of [-6, 9]) { ring(x, -34, 5, { fill: "#fffdf6", w: 2, seed: 4 + x }); g.fillStyle = INK; g.fillRect(x + 1, -36, 3, 4); }
   for (const [x, y] of [[-14, -14], [-4, -9], [8, -12]]) ring(x, y, 2.4, { w: 1.6, col: GOLD, seed: 6 });
   g.restore(); if (r) write("!", e.x, e.y - 64, 30, { bold: true, col: RED }); if (e.hp < e.maxHp) for (let i = 0; i < e.maxHp; i++) heart(e.x + (i - 0.5) * 17, e.y - 66, 0.6, e.hp - i);
@@ -4479,7 +4511,7 @@ function powerIcon(x, y, type, s = 1) {
   else if (type === "heart") heart(0, 1, 1.15);
   else if (type === "goldHeart") pencil([[0, 11], [-12, -1], [-11, -10], [-4, -11], [0, -5], [4, -11], [11, -10], [12, -1]], { close: true, fill: "#f6c945", col: GOLD, w: 2.6, seed: 5, amp: 0.8 });
   else if (type === "bow") { bowShape(-4, 0, 0.6, 0.3); arrowShape(0, 0, 0.6); }
-  else if (type === "bomb") bombShape(-1, 3, 0.8);
+  else if (type === "bomb" || type === "tryBomb") bombShape(-1, 3, 0.8);
   else if (type === "mystery") write("?", 0, 10, 30, { bold: true, col: RED });
   else for (const dy of [-3, 8]) pencil([[-9, dy], [0, dy - 9], [9, dy]], { w: 4, seed: 72 + dy, amp: 0.8 });
   g.restore();
@@ -4541,6 +4573,7 @@ function person(q, i) { // someone waiting at a window
     pencil([[hx - d * 27, y - 88], [hx + d * 27, y - 89], [hx + d * 28, y - 66], [hx - d * 18, y - 65], [x + d * 18, y - 54], [hx - d * 27, y - 69]], { close: true, fill: "#fffaf0", w: 2, seed: 46 });
     write("HELP!", hx, y - 71, 14, { bold: true, max: 48 });
   }
+  if (!q.saved && boarded(q)) for (const [a, c] of [[-80, -62], [-46, -58], [-34, -14]]) pencil([[x - 38, y + a - 6], [x + 38, y + c - 6], [x + 38, y + c + 6], [x - 38, y + a + 6]], { close: true, fill: "#c9a877", w: 2.4, seed: i + a }); // boards
 }
 function helicopter(x, y) {
   const by = y - 175 + Math.sin(time * 3) * 5, k = Math.sin(time * 45) * 74;
@@ -4603,6 +4636,29 @@ function dragonShape(x, y, d, o = {}) { // x, y = between his feet
   wing(-6, -78, 1, o.fly ? 2.7 : 1.7, f - 0.2); // near wing folds over his back
   dragonHead(hx, hy, 1, o.open || 0, o);
   g.restore();
+}
+function dragonEgg(e) {
+  const w = e.mode === "hatch" ? Math.sin(time * 38) * 0.16 : Math.max(0, Math.sin(time * 1.3 + e.x)) ** 8 * Math.sin(time * 26) * 0.09;
+  pencil([[e.x - 32, e.y - 9], [e.x - 14, e.y - 3], [e.x + 12, e.y - 5], [e.x + 31, e.y - 10], [e.x + 24, e.y], [e.x - 25, e.y]], { close: true, fill: "#c9a77c", col: "#7a5c3e", w: 2.6, seed: 870 }); // nest
+  g.save(); g.translate(e.x, e.y - 4); g.rotate(w); const b = 872;
+  pencil([[-14, 0], [-19, -13], [-13, -32], [0, -42], [13, -32], [19, -13], [14, 0]], { close: true, fill: "#f3e6c0", col: SCALE2, w: 3, seed: b });
+  for (const [x, y, k] of [[-7, -13, 4], [7, -21, 5], [-2, -30, 3]]) ring(x, y, k, { fill: SCALE, col: SCALE2, w: 1.6, seed: b + k });
+  if (e.mode === "hatch") pencil([[-17, -20], [-9, -14], [-3, -23], [4, -15], [10, -24], [17, -17]], { w: 2.6, seed: b + 8 });
+  g.restore();
+}
+function babyDragon(e) { // big head, tiny wings. Used for the ones that fly and the ones that hop
+  const b = boil() + 880, air = e.swooper || e.mode === "flutter" || e.mode === "hop", f = air ? Math.sin(time * 24) : -0.4, sq = e.mode === "windup" ? 0.82 : 1;
+  g.save(); g.translate(e.x, e.y); g.scale(e.dir, sq);
+  wing(-6, -19, -1, 0.62, f);
+  pencil([[-10, -9], [-22, -6], [-31, -15], [-24, -3], [-9, -2]], { close: true, fill: SCALE, col: SCALE2, w: 2.4, seed: b }); // tail
+  pencil([[-12, -2], [-13, -14], [-4, -22], [8, -20], [11, -8], [8, -1]], { close: true, fill: SCALE, w: 2.6, seed: b + 1 }); pencil([[-2, -2], [1, -14], [8, -14], [8, -2]], { close: true, fill: BELLY, col: SCALE2, w: 1.5, seed: b + 2 });
+  for (const x of [-7, 5]) pencil([[x, -2], [x + 5, 0]], { w: 5, col: SCALE2, seed: b + x });
+  wing(-3, -17, 1, 0.5, f * 0.9);
+  for (const x of [-3, 7]) pencil([[x, -40], [x - 3, -50], [x + 6, -41]], { close: true, fill: "#f3e6c0", w: 1.8, seed: b + 5 + x });
+  pencil([[-7, -24], [-8, -36], [2, -43], [13, -39], [25, -31], [24, -23], [8, -19]], { close: true, fill: SCALE, w: 2.8, seed: b + 3 });
+  ring(9, -33, 5, { fill: "#fffdf6", w: 1.8, seed: b + 4 }); g.fillStyle = INK; g.fillRect(9, -35, 4, 5); ring(22, -29, 1.2, { fill: INK, w: 1, seed: b + 6 });
+  if (e.mode === "windup" || e.mode === "ready" || e.mode === "swoop") pencil([[10, -23], [24, -23], [18, -17]], { close: true, fill: "#dd6a5f", w: 1.8, seed: b + 7 }); else pencil([[12, -24], [18, -22], [23, -25]], { w: 1.8, seed: b + 7, amp: 0.4 });
+  g.restore(); if (e.mode === "windup" || e.mode === "ready") write("!", e.x, e.y - 54, 28, { bold: true, col: RED });
 }
 function fireStream(x0, x1, y0, y1, seed) { // a river of fire from x0 to x1
   const n = Math.max(2, Math.round(Math.abs(x1 - x0) / 46)), h = y1 - y0, k = Math.floor(time * 14);
@@ -5367,8 +5423,9 @@ function drawWorld() {
     if (e.boss === "squid") continue; // drawn in seaThings
     if (e.shark) { if (e.mode !== "ko") shark(e); continue; }
     if (e.saucer) { if (e.mode !== "ko") { saucerShape(e.x, e.y, 1, { look: e.dir * 3 }); if (e.mode === "ready") write("!", e.x, e.y - 50, 30, { bold: true, col: RED }); } continue; }
-    if (e.spitter || e.swooper) { if (e.mode !== "ko") (e.spitter ? spitter : e.gull ? gull : e.owl ? owl : swooper)(e); continue; }
+    if (e.spitter || e.swooper) { if (e.mode !== "ko") (e.spitter ? spitter : e.gull ? gull : e.owl ? owl : e.pup ? babyDragon : swooper)(e); continue; }
     if (e.ram || e.boss === "goat") { goatShape(e, e.ram ? 1 : 1.9, !e.ram); if (e.ram && e.hp < e.maxHp && e.hp > 0) for (let i = 0; i < e.maxHp; i++) heart(e.x + (i - 0.5) * 17, e.y - 84, 0.6, e.hp - i); continue; }
+    if (e.pup) { if (e.mode !== "ko") (["egg", "hatch"].includes(e.mode) ? dragonEgg : babyDragon)(e); continue; }
     if (e.mini) { if (e.mode !== "ko") { chomper(e.x, e.y, e.dir, { ninja: true, step: e.mode === "hop" ? 1.5 : 0, open: e.mode === "windup" ? 1 : 0.3, s: 0.62 }); if (e.mode === "windup") write("!", e.x + 24, e.y - 34, 24, { bold: true, col: RED }); } continue; }
     if (e.baby) { if (e.mode !== "ko") babyBlob(e); continue; }
     if (e.snowman) { snowman(e); continue; }
@@ -5419,7 +5476,8 @@ function drawWorld() {
     for (let x = Math.floor(cam / 130) * 130; x < cam + VW; x += 130) flames(x, top + 4, 134, 95, x);
   }
   for (const m of falling) { redX(m.x, enemies.find(e => e.boss === "ufo").y - 96); meteor(m.x, m.y); }
-  for (const s of shots) if (s.crumb) pencil([[s.x - 12, s.y + 6], [s.x - 8, s.y - 10], [s.x + 6, s.y - 12], [s.x + 13, s.y], [s.x + 4, s.y + 11]], { close: true, fill: "#f09ab2", col: "#c56f8b", w: 2.8, seed: 612 + boil() }); else if (s.snow) ring(s.x, s.y, 12, { fill: s.slime ? "#f0c95a" : s.ink ? INKBLUE : s.glob ? (L.space ? GOO : "#e08cc0") : "#fbfdff", col: s.slime ? GOLD : s.glob ? (L.space ? GREEN : "#8f4f74") : BLUE, w: 2.8, seed: 195 }); else if (s.bolt) arrowShape(s.x, s.y, 1.35, Math.sign(s.vx), INK); else if (s.spear) { g.save(); g.translate(s.x, s.y); g.scale(Math.sign(s.vx), 1); spearShape(0, 0, 0.85); g.restore(); } else if (s.ball) { ring(s.x, s.y, 17, { fill: s.back ? "#f6c945" : "#cbb8a0", w: 3.2, seed: 150 }); for (const d of [-5, 4]) pencil([[s.x - 9, s.y + d], [s.x - 4, s.y + d - 4], [s.x + 1, s.y + d], [s.x + 6, s.y + d - 4], [s.x + 10, s.y + d]], { w: 2, amp: 0.6 }); } else if (s.zap) { ring(s.x, s.y, 13 + Math.sin(time * 40) * 3, { col: BLUE, fill: "#a9c1e6", w: 3, seed: 83 }); ring(s.x, s.y, 5, { col: BLUE, w: 2, seed: 84 }); } else star(s.x, s.y, time * 25);
+  for (const s of shots) if (s.crumb) pencil([[s.x - 12, s.y + 6], [s.x - 8, s.y - 10], [s.x + 6, s.y - 12], [s.x + 13, s.y], [s.x + 4, s.y + 11]], { close: true, fill: "#f09ab2", col: "#c56f8b", w: 2.8, seed: 612 + boil() }); else if (s.fire) { flames(s.x - 15, s.y + 14, 30, 38, 7); ring(s.x, s.y, 9, { fill: "#f6c945", col: RED, w: 2.4, seed: 613 }); }
+    else if (s.snow) ring(s.x, s.y, 12, { fill: s.slime ? "#f0c95a" : s.ink ? INKBLUE : s.glob ? (L.space ? GOO : "#e08cc0") : "#fbfdff", col: s.slime ? GOLD : s.glob ? (L.space ? GREEN : "#8f4f74") : BLUE, w: 2.8, seed: 195 }); else if (s.bolt) arrowShape(s.x, s.y, 1.35, Math.sign(s.vx), INK); else if (s.spear) { g.save(); g.translate(s.x, s.y); g.scale(Math.sign(s.vx), 1); spearShape(0, 0, 0.85); g.restore(); } else if (s.ball) { ring(s.x, s.y, 17, { fill: s.back ? "#f6c945" : "#cbb8a0", w: 3.2, seed: 150 }); for (const d of [-5, 4]) pencil([[s.x - 9, s.y + d], [s.x - 4, s.y + d - 4], [s.x + 1, s.y + d], [s.x + 6, s.y + d - 4], [s.x + 10, s.y + d]], { w: 2, amp: 0.6 }); } else if (s.zap) { ring(s.x, s.y, 13 + Math.sin(time * 40) * 3, { col: BLUE, fill: "#a9c1e6", w: 3, seed: 83 }); ring(s.x, s.y, 5, { col: BLUE, w: 2, seed: 84 }); } else star(s.x, s.y, time * 25);
   if (L.think && playTime < 7 && p.y < 445 && p.dead <= 0) thought();
   if (boost > 0 && p.dead <= 0 && Math.abs(p.vx) > 150) // speed lines
     for (let i = 0; i < 5; i++) { const y = p.y - 8 - i * 14, x = p.x - Math.sign(p.vx) * (20 + (rnd(i + boil()) + 0.5) * 22); pencil([[x, y], [x - Math.sign(p.vx) * 34, y]], { col: GOLD, w: 2.4, seed: i }); }
