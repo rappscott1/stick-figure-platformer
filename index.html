@@ -129,8 +129,8 @@ try { bank = readBank(JSON.parse(localStorage.getItem(SAVE))); } catch (e) { /* 
 if (startedOver) saveBank(); // so it only happens once
 function saveBank() { if (net) return saveGroup(); try { localStorage.setItem(SAVE, JSON.stringify(bank)); } catch (e) { /* can't save here */ } }
 // ADMIN: the secret code opens a menu of cheats, only for playing alone. Your real game is put away when it goes on (admin.real) and comes back when it goes off.
-// Only a scrambled copy of the code is kept here. To pick a new one, run scramble("your 6 numbers") in the browser console and paste the answer below
-const ADMIN_CODE = 2866237938;
+// Only a scrambled copy of the code is kept here. To pick a new one, run scramble("your numbers") in the browser console and paste the answer below
+const ADMIN_CODE = 507174254, CODE_LONG = 4; // how many numbers it has
 function scramble(s) {
   let h = 2166136261; for (let i = 0; i < 20000; i++) { for (const c of s) h = Math.imul(h ^ (c.charCodeAt(0) + i % 251), 16777619); h ^= h >>> 13; }
   return h >>> 0;
@@ -5972,7 +5972,7 @@ let secret = "", codeMsg = "", wrong = 0, codeWait = 0; // codeWait = no guessin
 function openCode() { secret = ""; codeMsg = ""; state = bank.admin ? "admin" : "code"; }
 function typeCode(n) {
   if (time < codeWait) { codeMsg = "Too many tries! Wait a little"; return sfx.nope(); }
-  secret += n; codeMsg = ""; beep(500 + n * 40, 600 + n * 40, 0.06, "square", 0.04); if (secret.length < 6) return;
+  secret += n; codeMsg = ""; beep(500 + n * 40, 600 + n * 40, 0.06, "square", 0.04); if (secret.length < CODE_LONG) return;
   if (scramble(secret) === ADMIN_CODE) startAdmin();
   else { codeMsg = "Nope, wrong code!"; sfx.nope(); if (++wrong % 5 === 0) { codeWait = time + 15; codeMsg = "Too many tries! Wait a little"; } }
   secret = "";
@@ -5982,11 +5982,11 @@ function stopAdmin() { bank = readBank(bank.admin.real); saveBank(); newItems = 
 function drawCode() {
   write("Secret code", VW / 2, 62, 44, { bold: true });
   button(20, 18, 110, 42, "Back", () => { state = "title"; }, { size: 20, fill: "#fffaf0" });
-  for (let i = 0; i < 6; i++) { // the code box
-    const x = VW / 2 - 171 + i * 58; pencil([[x, 90], [x + 50, 88], [x + 50, 146], [x, 147]], { close: true, fill: "#fffaf0", w: 3, seed: 800 + i });
+  for (let i = 0; i < CODE_LONG; i++) { // the code box
+    const x = VW / 2 + 4 + (i - CODE_LONG / 2) * 58; pencil([[x, 90], [x + 50, 88], [x + 50, 146], [x, 147]], { close: true, fill: "#fffaf0", w: 3, seed: 800 + i });
     if (secret[i]) write(secret[i], x + 25, 131, 38, { bold: true });
   }
-  write(codeMsg || "Type the 6 numbers", VW / 2, 184, 24, { bold: true, col: codeMsg ? RED : SOFT });
+  write(codeMsg || `Type the ${CODE_LONG} numbers`, VW / 2, 184, 24, { bold: true, col: codeMsg ? RED : SOFT });
   ["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "<"].forEach((n, i) => { if (n) button(VW / 2 - 171 + i % 3 * 118, 204 + Math.floor(i / 3) * 80, 106, 70, n, () => n === "<" ? secret = secret.slice(0, -1) : typeCode(n), { size: 34, fill: n === "<" ? "#e9b4a8" : "#fffaf0" }); });
 }
 function drawAdmin() {
