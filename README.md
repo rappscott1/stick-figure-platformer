@@ -19,6 +19,7 @@ A hand-drawn stick-figure platformer with 17 levels in four themes (castle, wate
 | T | Dragon Power (fire breath, speed and big jumps) |
 | L | Pick a level (from the title screen) |
 | B | Shop (from the title screen) |
+| C | Type the secret admin code (from the title screen) |
 
 You start without weapons and buy them in the shop. On phones and tablets, touch buttons appear on screen.
 Progress is saved in the browser.
