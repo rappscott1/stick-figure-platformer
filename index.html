@@ -86,7 +86,8 @@ const SHOP = {
   // from 2 hearts up to 20. Each one also has to be unlocked by playing rounds (see heartLimit)
   hearts: { name: "Hearts", values: Array.from({ length: 19 }, (_, i) => 2 + i), cost: [25, 30, 35, ...Array.from({ length: 15 }, (_, i) => 50 + i * 10)], level: [0, 4, 8, ...Array(15).fill(13)], text: ["1 more heart"] },  // hits per life
   lives:  { name: "Lives",  values: [2, 3, 4],             cost: [40, 70],      level: [3, 11],      text: ["1 more life"] },    // tries per level
-  potion: { name: "Potion", values: [0, 3, 99],            cost: [50, 90],      level: [4, 10],      text: ["Press H: 3 hearts back", "Fills ALL your hearts"] }   // hearts it gives back. One drink per round
+  potion: { name: "Potion", values: [0, 3, 99],            cost: [50, 90],      level: [4, 10],      text: ["Press H: 3 hearts back", "Fills ALL your hearts"] },  // hearts it gives back. One drink per round
+  armor:  { name: "Armor",  values: [0, 1],                 cost: [150],         level: [9],         text: ["Big hits take 1 heart"] }   // dragon armor, from beating Dragon Tower (see hurt)
 };
 const SAVE = "battleRoyaleSave";
 // done = levels beaten, open = levels reached, got = coins already picked up. All three go by level id, so levels can move around
@@ -1010,7 +1011,7 @@ addEventListener("keydown", e => {
   if (state === "ad") { if (e.code === "Escape" || e.code === "KeyX") closeAd(false); return; }
   if (ADS_ON && state === "shop" && e.code === "KeyA") return watchAd();
   if (state === "shop") { const k = Object.keys(SHOP)[(+e.code.slice(5) || 10) - 1]; // 0 = the tenth card
-    if (e.code.startsWith("Digit") && k) buy(k); }
+    if (e.code.startsWith("Digit") && k) buy(k); else if (e.code === "Minus") buy("armor"); }
   const menu = state === "title" || state === "levels";
   if (menu && e.code === "Digit0" && LEVELS[9]) return pickLevel(9); // 0 = level 10
   if (state === "title" && e.code === "KeyL") state = "levels"; else if (state === "levels" && (e.code === "Escape" || e.code === "KeyL")) state = "title";
@@ -1484,7 +1485,7 @@ function buy(k) {
   if (cost === undefined) { shop.msg = `${SHOP[k].name}: you already have the most you can get!`; return sfx.nope(); }
   if (bank.coins < cost) { shop.msg = `You need ${cost - bank.coins} more coin${cost - bank.coins === 1 ? "" : "s"} for that`; return sfx.nope(); }
   bank.coins -= cost; bank.up[k] = n + 1; saveBank(); sfx.buy(); if (shop.fresh) shop.fresh = shop.fresh.filter(q => q !== k);
-  shop.msg = k === "sword" && !n ? "You got a sword! Click to swing it" : k === "bow" && !n ? "You got a bow! Press E to shoot" : k === "bomb" && !n ? "You got bombs! Press Q to throw one" : k === "shield" && !n ? "You got a shield! Press F to block" : k === "wings" ? "You got dragon wings! Press R to fly" : k === "potion" && !n ? "You got a potion! Press H to heal, once per round" : `${SHOP[k].name} upgraded!`;
+  shop.msg = k === "sword" && !n ? "You got a sword! Click to swing it" : k === "bow" && !n ? "You got a bow! Press E to shoot" : k === "bomb" && !n ? "You got bombs! Press Q to throw one" : k === "shield" && !n ? "You got a shield! Press F to block" : k === "wings" ? "You got dragon wings! Press R to fly" : k === "potion" && !n ? "You got a potion! Press H to heal, once per round" : k === "armor" ? "You got dragon armor! Big hits only take 1 heart" : `${SHOP[k].name} upgraded!`;
   if (gear(k, shop.next) <= n) shop.msg += ` (for level ${SHOP[k].level[n] + 1} and up)`;
 }
 // ---- pretend ads: watch the whole thing, get coins
@@ -2494,6 +2495,7 @@ function hurt(fromX, hearts = 1, erase = false) { // the big attacks take more t
     if (!p.shield) notice = { big: "", small: "Your shield broke!", t: 1.4 };
     return;
   }
+  if (hearts > 1 && stat("armor")) { hearts = 1; floats.push({ x: p.x, y: p.y - 95, t: 1, text: "Armor! Just -1" }); puff(p.x, p.y - 40, 8, GREEN); beep(900, 500, 0.12, "triangle", 0.08); } // dragon armor softens the big attacks
   if (hearts > 1) floats.push({ x: p.x, y: p.y - 95, t: 1, text: `-${hearts} hearts!` });
   p.hp = Math.max(0, p.hp - hearts); p.safe = TUNE.safeTime; p.stun = 0.2; shake = 0.2; sfx.hurt();
   p.vx = (p.x < fromX ? -1 : 1) * 300; p.vy = -380; p.ground = false;
@@ -3177,7 +3179,12 @@ function hero(x, y, dir, o = {}) {
   pencil([hip, air ? [12, -12] : [7 + a * 13, 0]], { seed: 3 + b, w: 3 });
   pencil([hip, neck], { seed: 4 + b, w: 3 });
   pencil([[1, -44], [-13, -36 + a * 5 - (air ? 14 : 0)]], { seed: 5 + b, w: 3 });
+  if (o.armor) armorShape(1 + run, -38, 0.82);
   ring(neck[0] + 1, -62, 10, { seed: 6 + b, fill: o.dark ? "#4a4540" : PAPER, w: 2.8 });
+  if (o.armor) { // a helmet with a horn on each side
+    const nx = neck[0] + 1; for (const d of [-1, 1]) pencil([[nx + d * 7, -69], [nx + d * 15, -80], [nx + d * 2, -73]], { close: true, fill: "#fffaf0", w: 2, seed: 633 + d, amp: 0.4 });
+    pencil([[nx - 11, -65], [nx - 8, -72], [nx, -75], [nx + 8, -72], [nx + 11, -65]], { close: true, fill: "#8fc27f", col: "#3f7a45", w: 2.4, seed: 632, amp: 0.4 });
+  }
   g.fillStyle = o.dark ? "#f6c945" : INK; g.fillRect(6, -65, 2.4, 4.5); g.fillRect(0, -65, 2.4, 4.5);
   // sword arm: swings from overhead down to the front
   const armed = !o.unarmed && (o.armed || stat("sword") > 0), big = Math.max(1, stat("sword") / 66);
@@ -3452,6 +3459,11 @@ function wing(x, y, d, k, flap) { // one dragon wing. d = which side, flap = fro
   pencil([[0, 0], [16, -22], [46, -28], [40, -10], [42, 8], [29, 1], [22, 15], [13, 5], [2, 9]], { close: true, fill: "#8fc27f", col: "#3f7a45", w: 2.8, seed: 270, amp: 0.8 });
   for (const q of [[40, -10], [29, 1], [13, 5]]) pencil([[16, -22], q], { col: "#3f7a45", w: 1.8, seed: 271, amp: 0.4 });
   g.restore();
+}
+function armorShape(x, y, k) { // a breastplate made of green dragon scales
+  const at = q => q.map(a => [x + a[0] * k, y + a[1] * k]);
+  pencil(at([[-13, -13], [-5, -10], [5, -10], [13, -13], [11, 3], [6, 14], [-6, 14], [-11, 3]]), { close: true, fill: "#8fc27f", col: "#3f7a45", w: 2.4, seed: 630, amp: 0.5 });
+  for (const [a, b] of [[-5, -3], [5, -3], [0, 3], [-4, 9], [4, 9]]) pencil(at([[a - 3.5, b - 2], [a, b + 2], [a + 3.5, b - 2]]), { col: "#3f7a45", w: 1.6, seed: 631, amp: 0.3 });
 }
 function potionShape(x, y, k, empty) { // a round bottle with a cork
   const at = q => q.map(a => [x + a[0] * k, y + a[1] * k]);
@@ -4031,31 +4043,32 @@ function drawShop() {
   pencil([[-10, 92], [VW + 10, 88]], { col: SOFT, w: 2, seed: 60 });
   write(shop.title || "Shop", VW / 2, 62, 46, { bold: true, col: shop.title ? RED : INK });
   coin(48, 46, 1.6); write(String(bank.coins), 76, 60, 38, { bold: true, align: "left" });
-  const ids = Object.keys(SHOP), gap = 12, w = Math.min(230, (VW - 28 - gap * 4) / 5), h = 158;
-  ids.forEach((k, i) => { // five cards, then the rest underneath
-    const q = SHOP[k], n = owned(k), cost = q.cost[n], row = Math.floor(i / 5), many = row ? ids.length - 5 : 5, x = VW / 2 + (i % 5 - many / 2) * (w + gap) + gap / 2, y = 98 + row * (h + 12), ix = x + 44, iy = y + 48, tx = x + 78 + (w - 86) / 2, tw = w - 88;
+  const ids = Object.keys(SHOP), gap = 8, w = Math.min(230, (VW - 28 - gap * 5) / 6), h = 158;
+  ids.forEach((k, i) => { // six cards, then the rest underneath
+    const q = SHOP[k], n = owned(k), cost = q.cost[n], row = Math.floor(i / 6), many = row ? ids.length - 6 : 6, x = VW / 2 + (i % 6 - many / 2) * (w + gap) + gap / 2, y = 98 + row * (h + 12), ix = x + 35, iy = y + 50, tx = x + 64 + (w - 70) / 2, tw = w - 72;
     pencil([[x, y + 3], [x + w, y], [x + w - 3, y + h - 2], [x + 3, y + h]], { close: true, fill: "#fbf6ea", w: 3, seed: i + 120 });
     if (k === "sword") sword(ix - 18, iy + 18, -0.8, 1.05, 61);
     else if (k === "bow") { bowShape(ix - 6, iy, 1.2, 0.5); arrowShape(ix + 1, iy, 1.15); }
-    else if (k === "bomb") bombShape(ix, iy + 4, 1.35, true);
+    else if (k === "bomb") bombShape(ix - 4, iy + 6, 1.1, true);
     else if (k === "shield") shieldShape(ix, iy, 1.35);
-    else if (k === "wings") wingsIcon(ix, iy + 4, 1.15);
+    else if (k === "wings") wingsIcon(ix, iy + 4, 0.9);
     else if (k === "potion") potionShape(ix, iy, 1.35);
+    else if (k === "armor") armorShape(ix, iy + 2, 1.45);
     else if (k === "hearts") heart(ix, iy, 2.1);
     else if (k === "lives") { const o = { w: 3.6, amp: 1, seed: 62 }; ring(ix, iy - 20, 10, o); pencil([[ix, iy - 10], [ix, iy + 9]], o); pencil([[ix - 14, iy - 3], [ix + 14, iy - 3]], o); pencil([[ix - 11, iy + 27], [ix, iy + 9], [ix + 11, iy + 27]], o); }
-    else if (k === "speed") powerIcon(ix, iy, "boost", 1.25);
+    else if (k === "speed") powerIcon(ix - 3, iy + 4, "boost", 1);
     else { pencil([[ix, iy + 26], [ix, iy - 24]], { w: 5, col: RED, seed: 63 }); pencil([[ix - 15, iy - 7], [ix, iy - 26], [ix + 15, iy - 7]], { w: 5, col: RED, seed: 64 }); }
     write(q.name, tx, y + 32, 24, { bold: true, max: tw });
     const shut = cost !== undefined && !unlocked(k, n), hidden = shut && n === 0 && k !== "hearts";
     write(cost === undefined ? "Fully upgraded" : q.text[Math.min(n, q.text.length - 1)], x + w / 2, y + 95, 15, { max: w - 20 });
     if (q.cost.length > 5) write(`${q.values[n]} of ${Math.max(q.values[n], heartLimit())}`, tx, y + 62, 18, { bold: true, col: RED, max: tw });
     else for (let j = 0; j < q.cost.length; j++) { // one box per upgrade
-      const bx = tx + (j - (q.cost.length - 1) / 2) * 25 - 9;
+      const bx = tx + (j - (q.cost.length - 1) / 2) * 22 - 9;
       pencil([[bx, y + 48], [bx + 18, y + 48], [bx + 18, y + 64], [bx, y + 64]], { close: true, fill: j < n ? "#f6c945" : PAPER, w: 2.2, seed: j + i * 5 });
     }
     const can = cost !== undefined && bank.coins >= cost && !shut;
     button(x + 14, y + 104, w - 28, 40, cost === undefined ? "MAX" : shut ? "    " + whyLocked(k, n).replace(/ levels?$/, "") : `${cost} coins`, () => buy(k), { fill: can ? "#f6c945" : "#e6decd", text: can ? INK : SOFT, col: can ? INK : SOFT, size: 19 });
-    write(String((i + 1) % 10), x + 16, y + 24, 14, { col: SOFT });
+    write(i > 9 ? "-" : String((i + 1) % 10), x + 16, y + 24, 14, { col: SOFT });
     if (hidden) { g.globalAlpha = 0.62; g.fillStyle = "#ece4d4"; g.fillRect(x + 5, y + 6, w - 10, 92); g.globalAlpha = 1; } // not here yet
     if (shut) { const c = x + 29, q = y + 124; pencil([[c - 6, q - 3], [c - 6, q - 10], [c, q - 14], [c + 6, q - 10], [c + 6, q - 3]], { col: SOFT, w: 2.4, seed: i, amp: 0.5 }); pencil([[c - 9, q - 3], [c + 9, q - 3], [c + 9, q + 10], [c - 9, q + 10]], { close: true, fill: "#a9a29a", col: SOFT, w: 2, seed: i + 250, amp: 0.5 }); }
     if (shop.fresh && shop.fresh.includes(k) && !shut) { g.save(); g.translate(x + w - 18, y + 1); g.rotate(0.2); pencil([[-26, -12], [26, -12], [26, 12], [-26, 12]], { close: true, fill: "#dd6a5f", col: RED, w: 2.4, seed: 252 }); write("NEW!", 0, 6, 17, { bold: true, col: "#fffaf0" }); g.restore(); }
@@ -4420,7 +4433,7 @@ function drawWorld() {
     g.save(); g.translate(p.x, p.y); g.scale(k, k);
     if (p.wet && !p.ground) { g.translate(0, -33); g.rotate(p.dir * Math.min(0.85, Math.abs(p.vx) / 260)); g.translate(0, 33); } // lean into the swim
     if (p.fly > 0 && (p.fly > 3 || Math.floor(p.fly * 8) % 2)) { const f = p.ground ? 0.7 : Math.sin(time * (JUMP.some(k => keys[k]) ? 17 : 7)); for (const d of [-1, 1]) wing(d * 3, -44, d, 1, f); } // blinking = nearly tired
-    hero(0, 0, p.dir, { step: p.step, run: Math.min(1, Math.abs(p.vx) / 200), air: !p.ground && !(p.wet && Math.sin(time * 9) > 0), swing: p.swing, unarmed: p.bowTime > 0 });
+    hero(0, 0, p.dir, { step: p.step, run: Math.min(1, Math.abs(p.vx) / 200), air: !p.ground && !(p.wet && Math.sin(time * 9) > 0), swing: p.swing, unarmed: p.bowTime > 0, armor: stat("armor") });
     if (L.space) { g.globalAlpha = 0.3; ring(p.dir, -62, 17, { fill: "#bfe3f2", col: BLUE, w: 1, seed: 308 }); g.globalAlpha = 1; ring(p.dir, -62, 17, { col: BLUE, w: 2.2, seed: 308 }); } // space helmet
     g.restore();
   }
