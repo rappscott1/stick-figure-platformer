@@ -49,6 +49,8 @@ const TUNE = {
   freezeTime: 5,      // seconds enemies, shots and traps stand still
   bubbleTime: 6,      // seconds you can float by holding jump
   bubbleFall: 90,     // how fast you drift down in the bubble (normal falling goes up to 1000)
+  wingRest: 50,       // seconds the dragon wings rest after a flight (how long you fly is in the SHOP list)
+  wingUp: 300,        // how fast they lift you while you hold jump
   enemyCoins: 2,      // coins for beating an enemy
   bossCoins: 10,
   bigBossCoins: 30,
@@ -67,7 +69,7 @@ const TUNE = {
 // all the coins found up to then (not counting ads or replays). If you change coins or prices, check this again:
 //   after level     1    2    3    4    5    6    7    8    9    10   11
 //   coins so far    50   109  172  268  351  462  557  624  699  732  791
-//   shop so far     50   105  170  240  350  430  430  465  525  595  665
+//   shop so far     50   105  170  240  350  430  530  565  625  695  765
 // The bow waits until after level 5, because it makes the Big Boss too easy.
 // Beating 12 levels opens the champion upgrades, which take replays to afford.
 const SHOP = {
@@ -76,6 +78,7 @@ const SHOP = {
   bow:    { name: "Bow",    values: [0, 10, 6],            cost: [65, 70],      level: [5, 11],     text: ["Press E to shoot!", "Shoot faster"] },   // seconds between arrows
   bomb:   { name: "Bomb",   values: [0, 6, 3.5],           cost: [45, 120],     level: [6, 12],     text: ["Press Q to throw", "Stronger, faster"] },  // seconds between bombs
   shield: { name: "Shield", values: [0, 8, 6],             cost: [45, 120],     level: [5, 12],     text: ["Press F to block", "Lasts longer"] },       // seconds to recharge
+  wings:  { name: "Wings",  values: [0, 15],                cost: [100],         level: [7],         text: ["Dragon wings! Press R"] },   // seconds of flying
   jump:   { name: "Jump",   values: [130, 138, 146, 160],  cost: [25, 35, 100], level: [3, 6, 12],  text: ["Jump higher"] },   // height
   speed:  { name: "Speed",  values: [210, 250, 290, 330],  cost: [25, 40, 100], level: [0, 4, 12],  text: ["Run faster"] },
   // from 2 hearts up to 20. Each one also has to be unlocked by playing rounds (see heartLimit)
@@ -106,7 +109,7 @@ const owned = k => Math.min(bank.up[k] || 0, SHOP[k].cost.length); // what you'v
 const allowed = (k, i) => UNLOCK_ALL ? SHOP[k].cost.length : SHOP[k].level.filter(n => n <= i).length;
 const gear = (k, i = level) => Math.min(owned(k), allowed(k, i)); // what you can use on level i (counting from 0)
 const trimmed = i => Object.keys(SHOP).some(k => gear(k, i) < owned(k)); // is anything put away on level i?
-const notYet = (k, text) => owned(k) ? `Your ${k === "bomb" ? "bombs work" : k + " works"} from level ${SHOP[k].level[0] + 1} on` : text;
+const notYet = (k, text) => owned(k) ? `Your ${k === "bomb" ? "bombs work" : k === "wings" ? "wings work" : k + " works"} from level ${SHOP[k].level[0] + 1} on` : text;
 let megaSword = false; // the power-up sword in the boss level
 const FX = { // the timed power-ups: how long each lasts, and what it says
   giant: { time: TUNE.giantTime, big: "GIANT!", small: "Squash the little ones" },
@@ -780,7 +783,7 @@ const LEVELS = [{
   powers: [{ x: 310, y: -772, type: "sword" }, { x: 410, y: 395, type: "mystery" }, { x: 3990, y: 395, type: "mystery" }],
   checkpoints: [{ x: 2060, y: 40 }, { x: 150, y: -700 }],
   hearts: [{ x: 3260, y: -15 }, { x: 4770, y: 395 }, { x: 430, y: -750 }],
-  gates: [{ x: 1340, y: 440, h: 1060, beat: [0, 1, 2, 7, 8, 9] }, { x: 4720, y: 440, beat: [3, 4, 10, 11] }, { x: 1690, y: -700, beat: [6] }],
+  gates: [{ x: 1340, y: 440, h: 1060, beat: [0, 1, 2, 7, 8, 9] }, { x: 4720, y: 440, beat: [3, 4, 10, 11] }, { x: 1690, y: -700, beat: [6] }, { x: 2370, y: -700, beat: [6] }], // the last one stops wings from skipping the boss
   // snowmen throw snowballs. They lose a ball each time a third of their hearts are gone
   enemies: [
     { x: 520, y: 440, min: 520, max: 520, snowman: 1, hp: 5 }, { x: 880, y: 440, min: 880, max: 880, snowman: 1, hp: 5 }, { x: 1275, y: 440, min: 1275, max: 1275, snowman: 1, hp: 5 },
@@ -930,8 +933,8 @@ function pads() { // the buttons on screen right now: x, y, size, key
   if (L.guard) return [{ k: "KeyA", x: 62, y: 470, r: 44 }, { k: "KeyD", x: 168, y: 470, r: 44 }, { k: "Space", x: VW - 62, y: 470, r: 46 }, { k: "KeyP", x: 40, y: 92, r: 22 }];
   const a = [{ k: "KeyA", x: 62, y: 470, r: 44 }, { k: "KeyD", x: 168, y: 470, r: 44 }, { k: "Space", x: VW - 66, y: 462, r: 52 }, { k: "KeyP", x: VW - 112, y: 40, r: 22 }];
   if (stat("sword") || L.zips) a.push({ k: "sword", x: VW - 178, y: 482, r: 42 });
-  if (L.canDrop || L.tubes || L.water) a.push({ k: "KeyS", x: 262, y: 482, r: 36 });
-  let x = VW - 58, y = 356; for (const [k, item] of [["KeyE", "bow"], ["KeyQ", "bomb"], ["KeyF", "shield"]]) if (stat(item)) { a.push({ k, x, y, r: 36, item }); x -= 84; y += 12; }
+  if (L.canDrop || L.tubes || L.water || p.fly > 0) a.push({ k: "KeyS", x: 262, y: 482, r: 36 });
+  let x = VW - 58, y = 356; for (const [k, item] of [["KeyE", "bow"], ["KeyQ", "bomb"], ["KeyF", "shield"], ["KeyR", "wings"]]) if (stat(item)) { a.push({ k, x, y, r: 36, item }); x -= 84; y += 12; }
   return a;
 }
 const spot = t => { const q = cv.getBoundingClientRect(); return [(t.clientX - q.left) / q.width * VW, (t.clientY - q.top) / q.height * VH]; };
@@ -939,7 +942,7 @@ function padAt(x, y) { // closest button, if any is close enough
   let best = null, d = 26; for (const b of pads()) { const q = Math.hypot(x - b.x, y - b.y) - b.r; if (q < d) { d = q; best = b.k; } } return best;
 }
 function holdKeys() { // turn held buttons into held keys
-  const held = [...fingers.values()]; for (const k of ["KeyA", "KeyD", "KeyS", "Space", "KeyE", "KeyQ", "KeyF"]) keys[k] = held.includes(k);
+  const held = [...fingers.values()]; for (const k of ["KeyA", "KeyD", "KeyS", "Space", "KeyE", "KeyQ", "KeyF", "KeyR"]) keys[k] = held.includes(k);
   aim.down = state === "play" && held.includes("aim");
 }
 function touchStart(e) {
@@ -973,21 +976,22 @@ for (const [n, f] of [["touchstart", touchStart], ["touchmove", touchMove], ["to
 for (const n of ["gesturestart", "dblclick", "contextmenu"]) addEventListener(n, e => { if (touch) e.preventDefault(); }, { passive: false });
 function drawPads() {
   for (const b of pads()) {
-    const down = [...fingers.values()].includes(b.k), wait = b.item === "bow" ? p.bowWait || 0 : b.item === "bomb" ? p.bombWait || 0 : b.item ? (p.guard > 0 ? 0 : p.guardWait || 0) : 0, { x, y } = b;
+    const down = [...fingers.values()].includes(b.k), wait = b.item === "bow" ? p.bowWait || 0 : b.item === "bomb" ? p.bombWait || 0 : b.item === "wings" ? wingsRest() : b.item ? (p.guard > 0 ? 0 : p.guardWait || 0) : 0, { x, y } = b;
     g.globalAlpha = down ? 0.95 : 0.72;
-    ring(x, y, b.r, { fill: down ? "#f6c945" : b.item === "shield" && p.guard > 0 ? "#a9c1e6" : wait > 0 ? "#e0d8c8" : "#fffaf0", col: wait > 0 ? SOFT : INK, w: 3, seed: 260 + b.r });
+    ring(x, y, b.r, { fill: down ? "#f6c945" : b.item === "shield" && p.guard > 0 ? "#a9c1e6" : b.item === "wings" && p.fly > 0 ? "#b4d4a3" : wait > 0 ? "#e0d8c8" : "#fffaf0", col: wait > 0 ? SOFT : INK, w: 3, seed: 260 + b.r });
     if (wait > 0) g.globalAlpha = 0.35;
     const arrow = a => { g.save(); g.translate(x, y); g.rotate(a); pencil([[-17, 0], [17, 0]], { w: 5, seed: 261, amp: 0.8 }); pencil([[5, -13], [18, 0], [5, 13]], { w: 5, seed: 262, amp: 0.8 }); g.restore(); };
     if (b.k === "KeyA") arrow(Math.PI); else if (b.k === "KeyD") arrow(0); else if (b.k === "KeyS") arrow(Math.PI / 2);
     else if (b.k === "Space") { if (L.guard) write("YELL!", x, y + 8, 23, { bold: true, max: 78 }); else write("JUMP", x, y + 9, 26, { bold: true }); }
     else if (b.k === "KeyP") { pencil([[x - 6, y - 9], [x - 6, y + 9]], { w: 5, seed: 263, amp: 0.4 }); pencil([[x + 6, y - 9], [x + 6, y + 9]], { w: 5, seed: 264, amp: 0.4 }); }
     else if (b.k === "sword") { if (stat("sword")) sword(x - 13, y + 13, -0.8, 1.05, 265); else write("GRAB", x, y + 8, 22, { bold: true }); }
-    else if (b.item === "bow") { bowShape(x - 5, y, 0.85, 0.3); arrowShape(x + 1, y, 0.85); } else if (b.item === "bomb") bombShape(x - 2, y + 4, 1.1); else shieldShape(x, y, 1.05);
+    else if (b.item === "bow") { bowShape(x - 5, y, 0.85, 0.3); arrowShape(x + 1, y, 0.85); } else if (b.item === "bomb") bombShape(x - 2, y + 4, 1.1); else if (b.item === "wings") wingsIcon(x, y, 0.95); else shieldShape(x, y, 1.05);
     g.globalAlpha = 1; if (wait > 0.05) write(String(Math.ceil(wait)), x, y + 11, 30, { bold: true });
   }
 }
 // the same hints, in touch words
-const TOUCH_WORDS = [["Click to swing it", "Tap the sword button"], ["Press E to shoot", "Tap the bow button"], ["Press Q to throw", "Tap the bomb button"], ["Press F to block", "Tap the shield button"],
+const TOUCH_WORDS = [["Click to swing it", "Tap the sword button"], ["Press E to shoot", "Tap the bow button"], ["Press Q to throw", "Tap the bomb button"], ["Press F to block", "Tap the shield button"], ["Press R to fly", "Tap the wings button"], ["Press R", "Tap to fly"],
+  ["Hold SPACE to go up, S to go down", "Hold JUMP to go up, DOWN to go down"],
   ["A  and  D", "the arrows"], ["SPACE: YELL!", "Ready to yell!"], ["Press SPACE", "Tap JUMP"], ["SPACE", "JUMP"], ["press S", "tap DOWN"], ["PRESS S", "TAP DOWN"], ["HOLD S", "HOLD DOWN"], ["CLICK", "SWORD"], ["Keep clicking", "Keep tapping"], ["Click again", "Tap again"], ["Click to", "Tap to"], ["Shop  (B)", "Shop"], ["Skip  X", "Skip"]];
 const inTouchWords = t => { for (const [a, b] of TOUCH_WORDS) if (t.includes(a)) return t.replace(a, b); return t; };
 function letGo() { aim.down = false; fingers.clear(); for (const k in keys) keys[k] = false; if (state === "play") state = "pause"; }
@@ -1339,7 +1343,7 @@ function buy(k) {
   if (cost === undefined) { shop.msg = `${SHOP[k].name}: you already have the most you can get!`; return sfx.nope(); }
   if (bank.coins < cost) { shop.msg = `You need ${cost - bank.coins} more coin${cost - bank.coins === 1 ? "" : "s"} for that`; return sfx.nope(); }
   bank.coins -= cost; bank.up[k] = n + 1; saveBank(); sfx.buy(); if (shop.fresh) shop.fresh = shop.fresh.filter(q => q !== k);
-  shop.msg = k === "sword" && !n ? "You got a sword! Click to swing it" : k === "bow" && !n ? "You got a bow! Press E to shoot" : k === "bomb" && !n ? "You got bombs! Press Q to throw one" : k === "shield" && !n ? "You got a shield! Press F to block" : `${SHOP[k].name} upgraded!`;
+  shop.msg = k === "sword" && !n ? "You got a sword! Click to swing it" : k === "bow" && !n ? "You got a bow! Press E to shoot" : k === "bomb" && !n ? "You got bombs! Press Q to throw one" : k === "shield" && !n ? "You got a shield! Press F to block" : k === "wings" ? "You got dragon wings! Press R to fly" : `${SHOP[k].name} upgraded!`;
   if (gear(k, shop.next) <= n) shop.msg += ` (for level ${SHOP[k].level[n] + 1} and up)`;
 }
 // ---- pretend ads: watch the whole thing, get coins
@@ -1476,6 +1480,15 @@ function throwBomb() {
   if (!stat("bomb")) { if (!notice) notice = { big: "", small: notYet("bomb", "No bombs yet! Buy them in the shop"), t: 1.6 }; return; }
   if (p.bombWait > 0) return;
   p.bombWait = stat("bomb"); bombs.push({ x: p.x + p.dir * 14, y: p.y - 50, vx: p.dir * 330 + p.vx * 0.4, vy: -430, t: 1.25 }); sfx.jump();
+}
+// dragon wings: fly for a while, then they rest. wingWait counts down the flight and the rest together
+const wingsRest = () => p.fly > 0 ? 0 : p.wingWait || 0;
+function openWings() {
+  if (!stat("wings")) { if (!notice) notice = { big: "", small: notYet("wings", "No wings yet! Buy them in the shop"), t: 1.6 }; return; }
+  if (p.wingWait > 0 || p.fly > 0 || p.caged) return;
+  if (p.wet) { if (!notice) notice = { big: "", small: "Wings don't work underwater", t: 1.6 }; return; }
+  p.fly = stat("wings"); p.wingWait = p.fly + TUNE.wingRest; p.vy = -420; p.ground = false; p.on = null; p.coyote = 0; p.jumping = false;
+  notice = { big: "Dragon wings!", small: "Hold SPACE to go up, S to go down", t: 2.2 }; sfx.power(); puff(p.x, p.y - 30, 12, GREEN);
 }
 function raiseShield() {
   if (!stat("shield")) { if (!notice) notice = { big: "", small: notYet("shield", "No shield yet! Buy one in the shop"), t: 1.6 }; return; }
@@ -2258,6 +2271,7 @@ function update(dt) {
   cam += (want - cam) * Math.min(1, dt * 5);
   if (L.space && p.y < p.floorY - 210) p.floorY = p.y + 210; // moon jumps go so high that the view has to follow
   if (L.water && isWet()) p.floorY = p.y + 40; // the view swims with you
+  else if (p.fly > 0 && p.y < p.floorY - 135) p.floorY = p.y + 135; // and it follows you when you fly
   else if (p.ground || p.y > p.floorY) p.floorY = p.y; // so the view doesn't bob on every jump
   const wantY = Math.max(L.top || 0, Math.min(L.deep || L.dig || 0, p.floorY - (L.space ? 390 : 310)));
   const c = L.cave, inCave = c && p.x > c.x && p.x < c.x + c.w && p.y > c.y + 40;
@@ -2559,7 +2573,7 @@ function updatePlayer(dt) {
   // jump
   for (const z of L.zips || []) { // zip line
     z.wait = Math.max(0, (z.wait || 0) - dt);
-    if (alive && !p.zip && !z.wait && Math.abs(p.x - z.x1) < 40 && Math.abs(p.y - 82 - z.y1) < 48) { p.zip = z; p.grip = 1; p.dir = Math.sign(z.x2 - z.x1); sfx.swing(); jumpPressed = 0; }
+    if (alive && !p.zip && !(p.fly > 0) && !z.wait && Math.abs(p.x - z.x1) < 40 && Math.abs(p.y - 82 - z.y1) < 48) { p.zip = z; p.grip = 1; p.dir = Math.sign(z.x2 - z.x1); sfx.swing(); jumpPressed = 0; }
   }
   if (p.zip && alive) {
     const z = p.zip, d = Math.sign(z.x2 - z.x1); p.x += d * (z.speed || 400) * dt; p.vx = d * 200; p.vy = 0; p.ground = false; p.on = null; p.coyote = 0;
@@ -2584,7 +2598,8 @@ function updatePlayer(dt) {
       p.vy = p.y - 62 < L.water ? -Math.sqrt(2 * TUNE.gravity * stat("jump") * (boost > 0 ? TUNE.boostJump : 1)) : -330;
       p.stroke = 0.4; p.jumping = false; p.coyote = 0; p.ground = false; jumpPressed = 0; beep(180, 320, 0.1, "sine", 0.06);
     }
-  } else if (alive && jumpPressed > 0 && (p.coyote > 0 || again)) {
+  } else if (p.fly > 0) jumpPressed = 0; // holding jump flaps the wings (see below)
+  else if (alive && jumpPressed > 0 && (p.coyote > 0 || again)) {
     if (again) { p.usedDouble = true; puff(p.x, p.y, 6, SOFT); }
     // height grows with the square of speed, so 30% higher needs the square root of 1.3
     p.vy = -Math.sqrt(2 * TUNE.gravity * stat("jump") * (boost > 0 ? TUNE.boostJump : 1)); p.jumping = true; p.coyote = 0; jumpPressed = 0; p.ground = false; sfx.jump();
@@ -2598,6 +2613,13 @@ function updatePlayer(dt) {
   p.bombWait = Math.max(0, (p.bombWait || 0) - dt); p.guardWait = Math.max(0, (p.guardWait || 0) - dt); p.guard = Math.max(0, (p.guard || 0) - dt);
   if (keys.KeyQ && alive) throwBomb();
   if (keys.KeyF && alive) raiseShield();
+  p.wingWait = Math.max(0, (p.wingWait || 0) - dt);
+  if (p.fly > 0) {
+    const was = p.fly; p.fly = Math.max(0, p.fly - dt);
+    if (was > 3 && p.fly <= 3 && alive) { notice = { big: "", small: "Your wings are getting tired. Land soon!", t: 2 }; beep(700, 400, 0.2, "triangle", 0.08); }
+    if (!p.fly) { beep(500, 200, 0.25, "triangle", 0.08); puff(p.x, p.y - 40, 8, GREEN); }
+  }
+  if (keys.KeyR && alive && p.stun <= 0) openWings();
   if (attackPressed && alive && !stat("sword")) { if (!notice) notice = { big: "", small: notYet("sword", "No sword yet! Buy one in the shop"), t: 1.6 }; }
   else if (attackPressed && alive && p.swing > TUNE.swingCooldown) { p.swing = 0; p.swingId++; sfx.swing(); }
   attackPressed = false;
@@ -2617,8 +2639,12 @@ function updatePlayer(dt) {
     p.x = q.x + (p.x < q.x ? -1 : 1) * ((q.w || 22) / 2 + p.w / 2); p.vx = 0; b = box(p);
   }
   p.x = Math.max((L.minX || 0) + 20, Math.min(L.width - 20, p.x));
+  if (boat && enemies[0].mode !== "ko") p.x = Math.min(p.x, enemies[0].x - 150); // no flying around the Angry Twin
   const oldY = p.y; let landed = null, bumped = null;
-  p.vy = Math.min(1000, p.vy + TUNE.gravity * (wet ? 0.28 : L.gravity || 1) * dt);
+  if (p.fly > 0 && !wet && alive && !p.caged) { // flying: up, down, or a slow glide
+    const goal = JUMP.some(k => keys[k]) ? -TUNE.wingUp : keys.KeyS || keys.ArrowDown ? 380 : 40;
+    p.vy += (goal - p.vy) * Math.min(1, dt * 7); if (p.vy < 0 && p.y < (L.top || 0) + 170) p.vy = 0; // never behind the hearts at the top of the screen
+  } else p.vy = Math.min(1000, p.vy + TUNE.gravity * (wet ? 0.28 : L.gravity || 1) * dt);
   if (wet) { // sink slowly, dive with S
     const dive = alive && (keys.KeyS || keys.ArrowDown), sink = dive ? 340 : 150; if (dive) p.vy += 900 * dt;
     if (p.vy > sink) p.vy += (sink - p.vy) * Math.min(1, dt * 9);
@@ -2655,7 +2681,7 @@ function updatePlayer(dt) {
     if (p.safe <= 0 && !(boat && enemies[0].mode === "ko")) p.hp--; // being knocked into a pit only costs the one heart
     sfx.hurt(); shake = 0.2;
     if (p.hp <= 0) { p.dead = 0.8; return; }
-    const hp = p.hp; makePlayer(hp); p.safe = TUNE.safeTime; return;
+    const { hp, wingWait } = p; makePlayer(hp); p.wingWait = wingWait; /* a fall doesn't wake up tired wings */ p.safe = TUNE.safeTime; return;
   }
   for (const f of L.fires || []) if (fireOn(f) === 1 && overlap(b, { x: f.x + 8, y: f.y - 80, w: f.w - 16, h: 80 })) hurt(f.x + f.w / 2);
   for (const h of L.hangers || []) if (overlap(b, { x: h.x - 15, y: hangY(h) - 42, w: 30, h: 42 })) hurt(h.x);
@@ -3107,14 +3133,21 @@ function kingBlob(e) {
   if (still) for (let i = 0; i < 3; i++) star(e.x + Math.cos(time * 6 + i * 2.1) * 48, e.y - 122 + Math.sin(time * 6 + i * 2.1) * 9, 0);
 }
 function gearIcons() { // little buttons that show what's ready
-  let x = 34; const items = [["bow", "E", p.bowWait || 0], ["bomb", "Q", p.bombWait || 0], ["shield", "F", p.guard > 0 ? 0 : p.guardWait || 0]];
+  let x = 34; const items = [["bow", "E", p.bowWait || 0], ["bomb", "Q", p.bombWait || 0], ["shield", "F", p.guard > 0 ? 0 : p.guardWait || 0], ["wings", "R", wingsRest()]];
   for (const [k, key, wait] of items) if (stat(k)) {
-    const full = stat(k), on = k === "shield" && p.guard > 0; ring(x, 504, 21, { fill: on ? "#a9c1e6" : wait > 0 ? "#e0d8c8" : "#fff3cf", col: wait > 0 ? SOFT : GOLD, w: 2.6, seed: 232 });
+    const full = stat(k), on = k === "shield" && p.guard > 0 || k === "wings" && p.fly > 0; ring(x, 504, 21, { fill: on ? "#a9c1e6" : wait > 0 ? "#e0d8c8" : "#fff3cf", col: wait > 0 ? SOFT : GOLD, w: 2.6, seed: 232 });
     if (wait > 0) g.globalAlpha = 0.4;
-    if (k === "bow") { bowShape(x - 3, 504, 0.55, 0.3); arrowShape(x + 1, 504, 0.55); } else if (k === "bomb") bombShape(x - 1, 507, 0.75); else shieldShape(x, 504, 0.72);
+    if (k === "bow") { bowShape(x - 3, 504, 0.55, 0.3); arrowShape(x + 1, 504, 0.55); } else if (k === "bomb") bombShape(x - 1, 507, 0.75); else if (k === "wings") wingsIcon(x, 504, 0.62); else shieldShape(x, 504, 0.72);
     g.globalAlpha = 1; write(wait > 0.05 ? String(Math.ceil(wait)) : key, x + (wait > 9 ? 30 : 25), 526, 17, { bold: true, col: wait > 0.05 ? SOFT : RED }); x += 62;
   }
 }
+function wing(x, y, d, k, flap) { // one dragon wing. d = which side, flap = from -1 (down) to 1 (up)
+  g.save(); g.translate(x, y); g.scale(d * k, k); g.rotate(-flap * 0.55);
+  pencil([[0, 0], [16, -22], [46, -28], [40, -10], [42, 8], [29, 1], [22, 15], [13, 5], [2, 9]], { close: true, fill: "#8fc27f", col: "#3f7a45", w: 2.8, seed: 270, amp: 0.8 });
+  for (const q of [[40, -10], [29, 1], [13, 5]]) pencil([[16, -22], q], { col: "#3f7a45", w: 1.8, seed: 271, amp: 0.4 });
+  g.restore();
+}
+function wingsIcon(x, y, k) { for (const d of [-1, 1]) wing(x + d * 2 * k, y + 6 * k, d, k * 0.62, 0); }
 function arrowShape(x, y, k = 1, d = 1, col = "#7a5c3e") {
   g.save(); g.translate(x, y); g.scale(d * k, k);
   pencil([[-18, 0], [13, 0]], { w: 3, col, seed: 200, amp: 0.5 }); pencil([[11, -5], [22, 0], [11, 5]], { close: true, fill: "#d8d2c6", w: 2, seed: 201, amp: 0.5 });
@@ -3330,6 +3363,7 @@ function powerIcon(x, y, type, s = 1) {
   else if (type === "magnet") { pencil([[-9, -11], [-9, 2], [-5, 9], [0, 11], [5, 9], [9, 2], [9, -11]], { col: RED, w: 6.5, seed: 81, amp: 0.4 }); for (const x of [-9, 9]) pencil([[x, -12], [x, -7]], { col: "#a9a29a", w: 6.5, seed: 82, amp: 0.2 }); }
   else if (type === "freeze") for (let i = 0; i < 3; i++) { const a = i * 1.047 + 0.52, cx = Math.cos(a) * 14, cy = Math.sin(a) * 14; pencil([[-cx, -cy], [cx, cy]], { col: BLUE, w: 3.4, seed: 83 + i, amp: 0.4 }); }
   else if (type === "bubble") { ring(0, 0, 12, { fill: "#d6eef8", col: BLUE, w: 2.6, seed: 86 }); pencil([[-6, -2], [-2, -7]], { col: "#fbfdff", w: 3, seed: 87, amp: 0.3 }); }
+  else if (type === "wings") wingsIcon(0, 0, 0.55);
   else if (type === "mystery") write("?", 0, 10, 30, { bold: true, col: RED });
   else for (const dy of [-3, 8]) pencil([[-9, dy], [0, dy - 9], [9, dy]], { w: 4, seed: 72 + dy, amp: 0.8 });
   g.restore();
@@ -3573,28 +3607,29 @@ function drawShop() {
   pencil([[-10, 92], [VW + 10, 88]], { col: SOFT, w: 2, seed: 60 });
   write(shop.title || "Shop", VW / 2, 62, 46, { bold: true, col: shop.title ? RED : INK });
   coin(48, 46, 1.6); write(String(bank.coins), 76, 60, 38, { bold: true, align: "left" });
-  const ids = Object.keys(SHOP), gap = 14, w = Math.min(240, (VW - 36 - gap * 3) / 4), h = 158, x0 = VW / 2 - (4 * w + 3 * gap) / 2;
-  ids.forEach((k, i) => { // two rows of four cards
-    const q = SHOP[k], n = owned(k), cost = q.cost[n], x = x0 + (i % 4) * (w + gap), y = 98 + Math.floor(i / 4) * (h + 12), ix = x + 44, iy = y + 58, tx = x + 80 + (w - 88) / 2, tw = w - 92;
+  const ids = Object.keys(SHOP), gap = 12, w = Math.min(230, (VW - 28 - gap * 4) / 5), h = 158;
+  ids.forEach((k, i) => { // five cards, then the rest underneath
+    const q = SHOP[k], n = owned(k), cost = q.cost[n], row = Math.floor(i / 5), many = row ? ids.length - 5 : 5, x = VW / 2 + (i % 5 - many / 2) * (w + gap) + gap / 2, y = 98 + row * (h + 12), ix = x + 44, iy = y + 48, tx = x + 78 + (w - 86) / 2, tw = w - 88;
     pencil([[x, y + 3], [x + w, y], [x + w - 3, y + h - 2], [x + 3, y + h]], { close: true, fill: "#fbf6ea", w: 3, seed: i + 120 });
     if (k === "sword") sword(ix - 18, iy + 18, -0.8, 1.05, 61);
     else if (k === "bow") { bowShape(ix - 6, iy, 1.2, 0.5); arrowShape(ix + 1, iy, 1.15); }
     else if (k === "bomb") bombShape(ix, iy + 4, 1.35, true);
-    else if (k === "shield") shieldShape(ix, iy, 1.5);
+    else if (k === "shield") shieldShape(ix, iy, 1.35);
+    else if (k === "wings") wingsIcon(ix, iy + 4, 1.15);
     else if (k === "hearts") heart(ix, iy, 2.1);
     else if (k === "lives") { const o = { w: 3.6, amp: 1, seed: 62 }; ring(ix, iy - 20, 10, o); pencil([[ix, iy - 10], [ix, iy + 9]], o); pencil([[ix - 14, iy - 3], [ix + 14, iy - 3]], o); pencil([[ix - 11, iy + 27], [ix, iy + 9], [ix + 11, iy + 27]], o); }
     else if (k === "speed") powerIcon(ix, iy, "boost", 1.25);
     else { pencil([[ix, iy + 26], [ix, iy - 24]], { w: 5, col: RED, seed: 63 }); pencil([[ix - 15, iy - 7], [ix, iy - 26], [ix + 15, iy - 7]], { w: 5, col: RED, seed: 64 }); }
     write(q.name, tx, y + 32, 24, { bold: true, max: tw });
     const shut = cost !== undefined && !unlocked(k, n), hidden = shut && n === 0 && k !== "hearts";
-    write(cost === undefined ? "Fully upgraded" : q.text[Math.min(n, q.text.length - 1)], tx, y + 56, 15, { max: tw });
-    if (q.cost.length > 5) write(`${q.values[n]} of ${Math.max(q.values[n], heartLimit())}`, tx, y + 83, 18, { bold: true, col: RED });
+    write(cost === undefined ? "Fully upgraded" : q.text[Math.min(n, q.text.length - 1)], x + w / 2, y + 95, 15, { max: w - 20 });
+    if (q.cost.length > 5) write(`${q.values[n]} of ${Math.max(q.values[n], heartLimit())}`, tx, y + 62, 18, { bold: true, col: RED, max: tw });
     else for (let j = 0; j < q.cost.length; j++) { // one box per upgrade
-      const bx = tx + (j - (q.cost.length - 1) / 2) * 27 - 9;
-      pencil([[bx, y + 68], [bx + 18, y + 68], [bx + 18, y + 84], [bx, y + 84]], { close: true, fill: j < n ? "#f6c945" : PAPER, w: 2.2, seed: j + i * 5 });
+      const bx = tx + (j - (q.cost.length - 1) / 2) * 25 - 9;
+      pencil([[bx, y + 48], [bx + 18, y + 48], [bx + 18, y + 64], [bx, y + 64]], { close: true, fill: j < n ? "#f6c945" : PAPER, w: 2.2, seed: j + i * 5 });
     }
     const can = cost !== undefined && bank.coins >= cost && !shut;
-    button(x + 14, y + 104, w - 28, 40, cost === undefined ? "MAX" : shut ? whyLocked(k, n).replace(/ levels?$/, "") : `${cost} coins`, () => buy(k), { fill: can ? "#f6c945" : "#e6decd", text: can ? INK : SOFT, col: can ? INK : SOFT, size: 19 });
+    button(x + 14, y + 104, w - 28, 40, cost === undefined ? "MAX" : shut ? "    " + whyLocked(k, n).replace(/ levels?$/, "") : `${cost} coins`, () => buy(k), { fill: can ? "#f6c945" : "#e6decd", text: can ? INK : SOFT, col: can ? INK : SOFT, size: 19 });
     write(String(i + 1), x + 16, y + 24, 14, { col: SOFT });
     if (hidden) { g.globalAlpha = 0.62; g.fillStyle = "#ece4d4"; g.fillRect(x + 5, y + 6, w - 10, 92); g.globalAlpha = 1; } // not here yet
     if (shut) { const c = x + 29, q = y + 124; pencil([[c - 6, q - 3], [c - 6, q - 10], [c, q - 14], [c + 6, q - 10], [c + 6, q - 3]], { col: SOFT, w: 2.4, seed: i, amp: 0.5 }); pencil([[c - 9, q - 3], [c + 9, q - 3], [c + 9, q + 10], [c - 9, q + 10]], { close: true, fill: "#a9a29a", col: SOFT, w: 2, seed: i + 250, amp: 0.5 }); }
@@ -3949,6 +3984,7 @@ function drawWorld() {
     const k = fx.giant > 0 ? 1 + 0.85 * Math.min(1, fx.giant * 3, (TUNE.giantTime - fx.giant) * 4 + 0.1) : 1; // grow, then shrink back
     g.save(); g.translate(p.x, p.y); g.scale(k, k);
     if (p.wet && !p.ground) { g.translate(0, -33); g.rotate(p.dir * Math.min(0.85, Math.abs(p.vx) / 260)); g.translate(0, 33); } // lean into the swim
+    if (p.fly > 0 && (p.fly > 3 || Math.floor(p.fly * 8) % 2)) { const f = p.ground ? 0.7 : Math.sin(time * (JUMP.some(k => keys[k]) ? 17 : 7)); for (const d of [-1, 1]) wing(d * 3, -44, d, 1, f); } // blinking = nearly tired
     hero(0, 0, p.dir, { step: p.step, run: Math.min(1, Math.abs(p.vx) / 200), air: !p.ground && !(p.wet && Math.sin(time * 9) > 0), swing: p.swing, unarmed: p.bowTime > 0 });
     if (L.space) { g.globalAlpha = 0.3; ring(p.dir, -62, 17, { fill: "#bfe3f2", col: BLUE, w: 1, seed: 308 }); g.globalAlpha = 1; ring(p.dir, -62, 17, { col: BLUE, w: 2.2, seed: 308 }); } // space helmet
     g.restore();
@@ -3984,7 +4020,7 @@ function drawTitle() {
   knockedOut(tx + 330, ty + 34, 1.2);
   levelBadge(x + w - 92, y + 18, 1.2);
   if (Math.sin(time * 4) > -0.6) write(furthest() ? `Click to play level ${furthest() + 1}` : "Click to play", VW * 0.31, 368, 32, { bold: true, col: RED });
-  write(touch ? "Tap to play.  Turn on your sound!" : "A D move    SPACE jump    CLICK sword    E bow    Q bomb    F shield", VW / 2, 487, 15, { max: VW - 40, bold: true });
+  write(touch ? "Tap to play.  Turn on your sound!" : "A D move    SPACE jump    CLICK sword    E bow    Q bomb    F shield    R wings", VW / 2, 487, 15, { max: VW - 40, bold: true });
   button(VW / 2 - 190, 495, 180, 40, "Levels  (L)", () => { state = "levels"; }, { size: 20 });
   button(VW / 2 + 10, 495, 180, 40, "Shop  (B)", () => openShop(furthest(), `Play level ${furthest() + 1}`), { size: 20 });
 }
@@ -4036,7 +4072,7 @@ function draw() {
     q.addColorStop(0, "rgba(45,41,38,0)"); q.addColorStop(1, `rgba(45,41,38,${0.8 * dark})`);
     g.fillStyle = q; g.fillRect(0, 0, VW, VH);
   }
-  if (dark > 0.02) { g.fillStyle = `rgba(243,237,225,${0.9 * dark})`; g.fillRect(10, 6, 44 + (stat("hearts") > 4 ? Math.min(10, stat("hearts")) * 20 : stat("hearts") * 36) + stat("lives") * 28, canDouble || boost > 0 || Object.values(fx).some(t => t > 0) ? 98 : 50); } // keeps hearts readable
+  if (dark > 0.02) { g.fillStyle = `rgba(243,237,225,${0.9 * dark})`; g.fillRect(10, 6, 44 + (stat("hearts") > 4 ? Math.min(10, stat("hearts")) * 20 : stat("hearts") * 36) + stat("lives") * 28, canDouble || boost > 0 || p.fly > 0 || Object.values(fx).some(t => t > 0) ? 98 : 50); } // keeps hearts readable
   if (inked > 0 && state === "play") { // ink all over the screen
     g.globalAlpha = 0.75 * Math.min(1, inked); for (let i = 0; i < 7; i++) ring(VW * (0.12 + 0.76 * (rnd(i + 390) + 0.5)), VH * (0.2 + 0.55 * (rnd(i + 397) + 0.5)), 34 + (rnd(i + 401) + 0.5) * 50, { fill: INKBLUE, col: INK, w: 3, seed: 390 + i }); g.globalAlpha = 1;
   }
@@ -4069,7 +4105,7 @@ function draw() {
   let px = 40;
   if (canDouble) { powerIcon(px, 82, "double", 0.8); px += 48; }
   for (let i = 0; i < p.shield; i++) { shieldShape(px, 82, 0.85); px += 32; }
-  const timers = [["boost", boost, TUNE.boostTime], ["trySword", trySword, TUNE.trySwordTime], ...Object.keys(fx).map(k => [k, fx[k], FX[k].time])].filter(q => q[1] > 0), long = timers.length > 1 ? 45 : 110;
+  const timers = [["boost", boost, TUNE.boostTime], ["trySword", trySword, TUNE.trySwordTime], ["wings", p.fly || 0, stat("wings")], ...Object.keys(fx).map(k => [k, fx[k], FX[k].time])].filter(q => q[1] > 0), long = timers.length > 1 ? 45 : 110;
   for (const [type, t, full] of timers) { // countdown, blinking for the last 3 seconds
     powerIcon(px, 82, type, 0.8);
     if (t > 3 || Math.floor(t * 5) % 2) {

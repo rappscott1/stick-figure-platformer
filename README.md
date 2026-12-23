@@ -1,6 +1,6 @@
 # Battle Royale
 
-A hand-drawn stick-figure platformer with 13 levels in four themes (castle, water, snow and moon), bosses, secret tunnels and a coin shop.
+A hand-drawn stick-figure platformer with 14 levels in four themes (castle, water, snow and moon), bosses, secret tunnels and a coin shop.
 
 ## Play
 
@@ -14,6 +14,7 @@ A hand-drawn stick-figure platformer with 13 levels in four themes (castle, wate
 | E | Shoot bow |
 | Q | Throw bomb |
 | F | Shield |
+| R | Dragon wings (hold Space to go up, S to go down) |
 | L | Pick a level (from the title screen) |
 | B | Shop (from the title screen) |
 
