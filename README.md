@@ -15,6 +15,7 @@ A hand-drawn stick-figure platformer with 16 levels in four themes (castle, wate
 | Q | Throw bomb |
 | F | Shield |
 | R | Dragon wings (hold Space to go up, S to go down) |
+| H | Drink your healing potion (once per round) |
 | L | Pick a level (from the title screen) |
 | B | Shop (from the title screen) |
 

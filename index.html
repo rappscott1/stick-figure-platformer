@@ -85,7 +85,8 @@ const SHOP = {
   speed:  { name: "Speed",  values: [210, 250, 290, 330],  cost: [25, 40, 100], level: [0, 4, 13],  text: ["Run faster"] },
   // from 2 hearts up to 20. Each one also has to be unlocked by playing rounds (see heartLimit)
   hearts: { name: "Hearts", values: Array.from({ length: 19 }, (_, i) => 2 + i), cost: [25, 30, 35, ...Array.from({ length: 15 }, (_, i) => 50 + i * 10)], level: [0, 4, 8, ...Array(15).fill(13)], text: ["1 more heart"] },  // hits per life
-  lives:  { name: "Lives",  values: [2, 3, 4],             cost: [40, 70],      level: [3, 11],      text: ["1 more life"] }    // tries per level
+  lives:  { name: "Lives",  values: [2, 3, 4],             cost: [40, 70],      level: [3, 11],      text: ["1 more life"] },    // tries per level
+  potion: { name: "Potion", values: [0, 3, 99],            cost: [50, 90],      level: [4, 10],      text: ["Press H: 3 hearts back", "Fills ALL your hearts"] }   // hearts it gives back. One drink per round
 };
 const SAVE = "battleRoyaleSave";
 // done = levels beaten, open = levels reached, got = coins already picked up. All three go by level id, so levels can move around
@@ -1008,7 +1009,8 @@ addEventListener("keydown", e => {
   } else if (e.code === "Space" || e.code === "Enter" || (state === "pause" && (e.code === "KeyP" || e.code === "Escape"))) advance();
   if (state === "ad") { if (e.code === "Escape" || e.code === "KeyX") closeAd(false); return; }
   if (ADS_ON && state === "shop" && e.code === "KeyA") return watchAd();
-  if (state === "shop") { const k = Object.keys(SHOP)[e.code.slice(5) - 1]; if (e.code.startsWith("Digit") && k) buy(k); }
+  if (state === "shop") { const k = Object.keys(SHOP)[(+e.code.slice(5) || 10) - 1]; // 0 = the tenth card
+    if (e.code.startsWith("Digit") && k) buy(k); }
   const menu = state === "title" || state === "levels";
   if (menu && e.code === "Digit0" && LEVELS[9]) return pickLevel(9); // 0 = level 10
   if (state === "title" && e.code === "KeyL") state = "levels"; else if (state === "levels" && (e.code === "Escape" || e.code === "KeyL")) state = "title";
@@ -1041,7 +1043,7 @@ function pads() { // the buttons on screen right now: x, y, size, key
   const a = [{ k: "KeyA", x: 62, y: 470, r: 44 }, { k: "KeyD", x: 168, y: 470, r: 44 }, { k: "Space", x: VW - 66, y: 462, r: 52 }, { k: "KeyP", x: VW - 112, y: 40, r: 22 }];
   if (stat("sword") || L.zips) a.push({ k: "sword", x: VW - 178, y: 482, r: 42 });
   if (L.canDrop || L.tubes || L.water || p.fly > 0) a.push({ k: "KeyS", x: 262, y: 482, r: 36 });
-  let x = VW - 58, y = 356; for (const [k, item] of [["KeyE", "bow"], ["KeyQ", "bomb"], ["KeyF", "shield"], ["KeyR", "wings"]]) if (stat(item)) { a.push({ k, x, y, r: 36, item }); x -= 84; y += 12; }
+  let x = VW - 58, y = 356; for (const [k, item] of [["KeyE", "bow"], ["KeyQ", "bomb"], ["KeyF", "shield"], ["KeyR", "wings"], ["KeyH", "potion"]]) if (stat(item)) { a.push({ k, x, y, r: 36, item }); x -= 84; y += 12; }
   return a;
 }
 const spot = t => { const q = cv.getBoundingClientRect(); return [(t.clientX - q.left) / q.width * VW, (t.clientY - q.top) / q.height * VH]; };
@@ -1049,7 +1051,7 @@ function padAt(x, y) { // closest button, if any is close enough
   let best = null, d = 26; for (const b of pads()) { const q = Math.hypot(x - b.x, y - b.y) - b.r; if (q < d) { d = q; best = b.k; } } return best;
 }
 function holdKeys() { // turn held buttons into held keys
-  const held = [...fingers.values()]; for (const k of ["KeyA", "KeyD", "KeyS", "Space", "KeyE", "KeyQ", "KeyF", "KeyR"]) keys[k] = held.includes(k);
+  const held = [...fingers.values()]; for (const k of ["KeyA", "KeyD", "KeyS", "Space", "KeyE", "KeyQ", "KeyF", "KeyR", "KeyH"]) keys[k] = held.includes(k);
   aim.down = state === "play" && held.includes("aim");
 }
 function touchStart(e) {
@@ -1083,7 +1085,7 @@ for (const [n, f] of [["touchstart", touchStart], ["touchmove", touchMove], ["to
 for (const n of ["gesturestart", "dblclick", "contextmenu"]) addEventListener(n, e => { if (touch) e.preventDefault(); }, { passive: false });
 function drawPads() {
   for (const b of pads()) {
-    const down = [...fingers.values()].includes(b.k), wait = b.item === "bow" ? p.bowWait || 0 : b.item === "bomb" ? p.bombWait || 0 : b.item === "wings" ? wingsRest() : b.item ? (p.guard > 0 ? 0 : p.guardWait || 0) : 0, { x, y } = b;
+    const down = [...fingers.values()].includes(b.k), wait = b.item === "bow" ? p.bowWait || 0 : b.item === "bomb" ? p.bombWait || 0 : b.item === "wings" ? wingsRest() : b.item === "potion" ? (drank ? 0.01 : 0) : b.item ? (p.guard > 0 ? 0 : p.guardWait || 0) : 0, { x, y } = b;
     g.globalAlpha = down ? 0.95 : 0.72;
     ring(x, y, b.r, { fill: down ? "#f6c945" : b.item === "shield" && p.guard > 0 ? "#a9c1e6" : b.item === "wings" && p.fly > 0 ? "#b4d4a3" : wait > 0 ? "#e0d8c8" : "#fffaf0", col: wait > 0 ? SOFT : INK, w: 3, seed: 260 + b.r });
     if (wait > 0) g.globalAlpha = 0.35;
@@ -1092,12 +1094,12 @@ function drawPads() {
     else if (b.k === "Space") { if (L.guard) write("YELL!", x, y + 8, 23, { bold: true, max: 78 }); else write("JUMP", x, y + 9, 26, { bold: true }); }
     else if (b.k === "KeyP") { pencil([[x - 6, y - 9], [x - 6, y + 9]], { w: 5, seed: 263, amp: 0.4 }); pencil([[x + 6, y - 9], [x + 6, y + 9]], { w: 5, seed: 264, amp: 0.4 }); }
     else if (b.k === "sword") { if (stat("sword")) sword(x - 13, y + 13, -0.8, 1.05, 265); else write("GRAB", x, y + 8, 22, { bold: true }); }
-    else if (b.item === "bow") { bowShape(x - 5, y, 0.85, 0.3); arrowShape(x + 1, y, 0.85); } else if (b.item === "bomb") bombShape(x - 2, y + 4, 1.1); else if (b.item === "wings") wingsIcon(x, y, 0.95); else shieldShape(x, y, 1.05);
+    else if (b.item === "bow") { bowShape(x - 5, y, 0.85, 0.3); arrowShape(x + 1, y, 0.85); } else if (b.item === "bomb") bombShape(x - 2, y + 4, 1.1); else if (b.item === "wings") wingsIcon(x, y, 0.95); else if (b.item === "potion") potionShape(x, y, 1.05, drank); else shieldShape(x, y, 1.05);
     g.globalAlpha = 1; if (wait > 0.05) write(String(Math.ceil(wait)), x, y + 11, 30, { bold: true });
   }
 }
 // the same hints, in touch words
-const TOUCH_WORDS = [["Click to swing it", "Tap the sword button"], ["Press E to shoot", "Tap the bow button"], ["Press Q to throw", "Tap the bomb button"], ["Press F to block", "Tap the shield button"], ["Press R to fly", "Tap the wings button"], ["Press R", "Tap to fly"],
+const TOUCH_WORDS = [["Click to swing it", "Tap the sword button"], ["Press E to shoot", "Tap the bow button"], ["Press Q to throw", "Tap the bomb button"], ["Press F to block", "Tap the shield button"], ["Press R to fly", "Tap the wings button"], ["Press R", "Tap to fly"], ["Press H to heal", "Tap the potion button"], ["Press H", "Tap it"], ["Press F", "Tap it"],
   ["Hold SPACE to go up, S to go down", "Hold JUMP to go up, DOWN to go down"],
   ["A  and  D", "the arrows"], ["SPACE: YELL!", "Ready to yell!"], ["Press SPACE", "Tap JUMP"], ["SPACE", "JUMP"], ["press S", "tap DOWN"], ["PRESS S", "TAP DOWN"], ["HOLD S", "HOLD DOWN"], ["CLICK", "SWORD"], ["Keep clicking", "Keep tapping"], ["Click again", "Tap again"], ["Click to", "Tap to"], ["Shop  (B)", "Shop"], ["Skip  X", "Skip"]];
 const inTouchWords = t => { for (const [a, b] of TOUCH_WORDS) if (t.includes(a)) return t.replace(a, b); return t; };
@@ -1482,7 +1484,7 @@ function buy(k) {
   if (cost === undefined) { shop.msg = `${SHOP[k].name}: you already have the most you can get!`; return sfx.nope(); }
   if (bank.coins < cost) { shop.msg = `You need ${cost - bank.coins} more coin${cost - bank.coins === 1 ? "" : "s"} for that`; return sfx.nope(); }
   bank.coins -= cost; bank.up[k] = n + 1; saveBank(); sfx.buy(); if (shop.fresh) shop.fresh = shop.fresh.filter(q => q !== k);
-  shop.msg = k === "sword" && !n ? "You got a sword! Click to swing it" : k === "bow" && !n ? "You got a bow! Press E to shoot" : k === "bomb" && !n ? "You got bombs! Press Q to throw one" : k === "shield" && !n ? "You got a shield! Press F to block" : k === "wings" ? "You got dragon wings! Press R to fly" : `${SHOP[k].name} upgraded!`;
+  shop.msg = k === "sword" && !n ? "You got a sword! Click to swing it" : k === "bow" && !n ? "You got a bow! Press E to shoot" : k === "bomb" && !n ? "You got bombs! Press Q to throw one" : k === "shield" && !n ? "You got a shield! Press F to block" : k === "wings" ? "You got dragon wings! Press R to fly" : k === "potion" && !n ? "You got a potion! Press H to heal, once per round" : `${SHOP[k].name} upgraded!`;
   if (gear(k, shop.next) <= n) shop.msg += ` (for level ${SHOP[k].level[n] + 1} and up)`;
 }
 // ---- pretend ads: watch the whole thing, get coins
@@ -1619,6 +1621,15 @@ function throwBomb() {
   if (!stat("bomb")) { if (!notice) notice = { big: "", small: notYet("bomb", "No bombs yet! Buy them in the shop"), t: 1.6 }; return; }
   if (p.bombWait > 0) return;
   p.bombWait = stat("bomb"); bombs.push({ x: p.x + p.dir * 14, y: p.y - 50, vx: p.dir * 330 + p.vx * 0.4, vy: -430, t: 1.25 }); sfx.jump();
+}
+// the healing potion: one drink per round. A new life doesn't fill it up again, but starting the level over does
+let drank = false;
+function drinkPotion() {
+  const heal = stat("potion"), full = maxHearts(); if (drank) return;
+  if (!heal) { if (!notice) notice = { big: "", small: notYet("potion", "No potion yet! Buy one in the shop"), t: 1.6 }; return; }
+  if (p.hp >= full) { if (!notice) notice = { big: "", small: "Your hearts are full. Save it!", t: 1.4 }; return; }
+  const got = Math.min(heal, full - p.hp); p.hp += got; drank = true; sfx.power(); puff(p.x, p.y - 40, 18, RED);
+  floats.push({ x: p.x, y: p.y - 100, t: 1.4, text: `+${got} heart${got === 1 ? "" : "s"}` }); notice = { big: "Glug glug!", small: "One potion per round", t: 1.6 };
 }
 // dragon wings: fly for a while, then they rest. wingWait counts down the flight and the rest together
 const wingsRest = () => p.fly > 0 ? 0 : p.wingWait || 0;
@@ -2403,7 +2414,7 @@ function load(i) {
   pickups = L.hearts.map(h => ({ ...h, got: false }));
   spawn = { ...L.start };
   bits = []; playTime = trapTime = 0; tries = 0; winT = 0;
-  erased = 0; resetEnemies(); makePlayer(stat("hearts")); cam = 0; camY = 0; pickSong(L.song);
+  erased = 0; drank = false; resetEnemies(); makePlayer(stat("hearts")); cam = 0; camY = 0; pickSong(L.song);
 }
 function resetEnemies() {
   enemies = L.enemies.map(e => ({
@@ -2882,6 +2893,7 @@ function updatePlayer(dt) {
   p.bombWait = Math.max(0, (p.bombWait || 0) - dt); p.guardWait = Math.max(0, (p.guardWait || 0) - dt); p.guard = Math.max(0, (p.guard || 0) - dt);
   if (keys.KeyQ && alive) throwBomb();
   if (keys.KeyF && alive) raiseShield();
+  if (keys.KeyH && alive) drinkPotion();
   p.wingWait = Math.max(0, (p.wingWait || 0) - dt);
   if (p.fly > 0) {
     const was = p.fly; p.fly = Math.max(0, p.fly - dt);
@@ -3427,12 +3439,12 @@ function kingBlob(e) {
   if (still) for (let i = 0; i < 3; i++) star(e.x + Math.cos(time * 6 + i * 2.1) * 48, e.y - 122 + Math.sin(time * 6 + i * 2.1) * 9, 0);
 }
 function gearIcons() { // little buttons that show what's ready
-  let x = 34; const items = [["bow", "E", p.bowWait || 0], ["bomb", "Q", p.bombWait || 0], ["shield", "F", p.guard > 0 ? 0 : p.guardWait || 0], ["wings", "R", wingsRest()]];
+  let x = 34; const items = [["bow", "E", p.bowWait || 0], ["bomb", "Q", p.bombWait || 0], ["shield", "F", p.guard > 0 ? 0 : p.guardWait || 0], ["wings", "R", wingsRest()], ["potion", "H", drank ? 0.01 : 0]];
   for (const [k, key, wait] of items) if (stat(k)) {
     const full = stat(k), on = k === "shield" && p.guard > 0 || k === "wings" && p.fly > 0; ring(x, 504, 21, { fill: on ? "#a9c1e6" : wait > 0 ? "#e0d8c8" : "#fff3cf", col: wait > 0 ? SOFT : GOLD, w: 2.6, seed: 232 });
     if (wait > 0) g.globalAlpha = 0.4;
-    if (k === "bow") { bowShape(x - 3, 504, 0.55, 0.3); arrowShape(x + 1, 504, 0.55); } else if (k === "bomb") bombShape(x - 1, 507, 0.75); else if (k === "wings") wingsIcon(x, 504, 0.62); else shieldShape(x, 504, 0.72);
-    g.globalAlpha = 1; write(wait > 0.05 ? String(Math.ceil(wait)) : key, x + (wait > 9 ? 30 : 25), 526, 17, { bold: true, col: wait > 0.05 ? SOFT : RED }); x += 62;
+    if (k === "bow") { bowShape(x - 3, 504, 0.55, 0.3); arrowShape(x + 1, 504, 0.55); } else if (k === "bomb") bombShape(x - 1, 507, 0.75); else if (k === "wings") wingsIcon(x, 504, 0.62); else if (k === "potion") potionShape(x, 504, 0.72, drank); else shieldShape(x, 504, 0.72);
+    g.globalAlpha = 1; write(wait > 0.05 ? String(Math.ceil(wait)) : wait ? "" : key, x + (wait > 9 ? 30 : 25), 526, 17, { bold: true, col: wait > 0.05 ? SOFT : RED }); x += 62;
   }
 }
 function wing(x, y, d, k, flap) { // one dragon wing. d = which side, flap = from -1 (down) to 1 (up)
@@ -3440,6 +3452,11 @@ function wing(x, y, d, k, flap) { // one dragon wing. d = which side, flap = fro
   pencil([[0, 0], [16, -22], [46, -28], [40, -10], [42, 8], [29, 1], [22, 15], [13, 5], [2, 9]], { close: true, fill: "#8fc27f", col: "#3f7a45", w: 2.8, seed: 270, amp: 0.8 });
   for (const q of [[40, -10], [29, 1], [13, 5]]) pencil([[16, -22], q], { col: "#3f7a45", w: 1.8, seed: 271, amp: 0.4 });
   g.restore();
+}
+function potionShape(x, y, k, empty) { // a round bottle with a cork
+  const at = q => q.map(a => [x + a[0] * k, y + a[1] * k]);
+  pencil(at([[-5, -16], [-5, -7], [-13, 1], [-13, 11], [-6, 17], [6, 17], [13, 11], [13, 1], [5, -7], [5, -16]]), { close: true, fill: "#fffaf0", w: 2.6, seed: 620, amp: 0.6 });
+  if (!empty) { pencil(at([[-11, 3], [-4, 1], [4, 4], [11, 2], [11, 10], [5, 15], [-5, 15], [-11, 10]]), { close: true, fill: "#e0607f", col: "#b03f5c", w: 1.8, seed: 621, amp: 0.5 }); pencil(at([[-6, -16], [6, -16], [5, -21], [-5, -21]]), { close: true, fill: "#c9a36a", w: 2.2, seed: 622, amp: 0.4 }); }
 }
 function wingsIcon(x, y, k) { for (const d of [-1, 1]) wing(x + d * 2 * k, y + 6 * k, d, k * 0.62, 0); }
 function arrowShape(x, y, k = 1, d = 1, col = "#7a5c3e") {
@@ -4023,6 +4040,7 @@ function drawShop() {
     else if (k === "bomb") bombShape(ix, iy + 4, 1.35, true);
     else if (k === "shield") shieldShape(ix, iy, 1.35);
     else if (k === "wings") wingsIcon(ix, iy + 4, 1.15);
+    else if (k === "potion") potionShape(ix, iy, 1.35);
     else if (k === "hearts") heart(ix, iy, 2.1);
     else if (k === "lives") { const o = { w: 3.6, amp: 1, seed: 62 }; ring(ix, iy - 20, 10, o); pencil([[ix, iy - 10], [ix, iy + 9]], o); pencil([[ix - 14, iy - 3], [ix + 14, iy - 3]], o); pencil([[ix - 11, iy + 27], [ix, iy + 9], [ix + 11, iy + 27]], o); }
     else if (k === "speed") powerIcon(ix, iy, "boost", 1.25);
@@ -4037,7 +4055,7 @@ function drawShop() {
     }
     const can = cost !== undefined && bank.coins >= cost && !shut;
     button(x + 14, y + 104, w - 28, 40, cost === undefined ? "MAX" : shut ? "    " + whyLocked(k, n).replace(/ levels?$/, "") : `${cost} coins`, () => buy(k), { fill: can ? "#f6c945" : "#e6decd", text: can ? INK : SOFT, col: can ? INK : SOFT, size: 19 });
-    write(String(i + 1), x + 16, y + 24, 14, { col: SOFT });
+    write(String((i + 1) % 10), x + 16, y + 24, 14, { col: SOFT });
     if (hidden) { g.globalAlpha = 0.62; g.fillStyle = "#ece4d4"; g.fillRect(x + 5, y + 6, w - 10, 92); g.globalAlpha = 1; } // not here yet
     if (shut) { const c = x + 29, q = y + 124; pencil([[c - 6, q - 3], [c - 6, q - 10], [c, q - 14], [c + 6, q - 10], [c + 6, q - 3]], { col: SOFT, w: 2.4, seed: i, amp: 0.5 }); pencil([[c - 9, q - 3], [c + 9, q - 3], [c + 9, q + 10], [c - 9, q + 10]], { close: true, fill: "#a9a29a", col: SOFT, w: 2, seed: i + 250, amp: 0.5 }); }
     if (shop.fresh && shop.fresh.includes(k) && !shut) { g.save(); g.translate(x + w - 18, y + 1); g.rotate(0.2); pencil([[-26, -12], [26, -12], [26, 12], [-26, 12]], { close: true, fill: "#dd6a5f", col: RED, w: 2.4, seed: 252 }); write("NEW!", 0, 6, 17, { bold: true, col: "#fffaf0" }); g.restore(); }
@@ -4438,7 +4456,7 @@ function drawTitle() {
   knockedOut(tx + 330, ty + 34, 1.2);
   levelBadge(x + w - 92, y + 18, 1.2);
   if (Math.sin(time * 4) > -0.6) write(furthest() ? `Click to play level ${furthest() + 1}` : "Click to play", VW * 0.31, 368, 32, { bold: true, col: RED });
-  write(touch ? "Tap to play.  Turn on your sound!" : "A D move    SPACE jump    CLICK sword    E bow    Q bomb    F shield    R wings", VW / 2, 487, 15, { max: VW - 40, bold: true });
+  write(touch ? "Tap to play.  Turn on your sound!" : "A D move    SPACE jump    CLICK sword    E bow    Q bomb    F shield    R wings    H potion", VW / 2, 487, 15, { max: VW - 40, bold: true });
   button(VW / 2 - 190, 495, 180, 40, "Levels  (L)", () => { state = "levels"; }, { size: 20 });
   button(VW / 2 + 10, 495, 180, 40, "Shop  (B)", () => openShop(furthest(), `Play level ${furthest() + 1}`), { size: 20 });
 }
