@@ -108,8 +108,8 @@ try { bank = readBank(JSON.parse(localStorage.getItem(SAVE))); } catch (e) { /* 
 function saveBank() { try { localStorage.setItem(SAVE, JSON.stringify(bank)); } catch (e) { /* can't save here */ } }
 const owned = k => Math.min(bank.up[k] || 0, SHOP[k].cost.length); // what you've bought
 // On each level you only use upgrades you could have had the first time you got there (level 5 = 4 levels beaten).
-// So nobody can bring a pile of hearts back to an early level. Everything you bought is still yours on the later ones.
-const allowed = (k, i) => UNLOCK_ALL ? SHOP[k].cost.length : SHOP[k].level.filter(n => n <= i).length;
+// Hearts are different: you get all of them on every level. Everything else you bought is still yours on the later ones.
+const allowed = (k, i) => UNLOCK_ALL || k === "hearts" ? SHOP[k].cost.length : SHOP[k].level.filter(n => n <= i).length;
 const gear = (k, i = level) => Math.min(owned(k), allowed(k, i)); // what you can use on level i (counting from 0)
 const trimmed = i => Object.keys(SHOP).some(k => gear(k, i) < owned(k)); // is anything put away on level i?
 const notYet = (k, text) => owned(k) ? `Your ${k === "bomb" ? "bombs work" : k === "wings" ? "wings work" : k + " works"} from level ${SHOP[k].level[0] + 1} on` : text;
