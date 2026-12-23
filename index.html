@@ -631,7 +631,7 @@ const LEVELS = [{
   powers: [{ x: 1185, y: -405, type: "mystery" }],
   gates: [
     { x: 2235, y: -1560, beat: [6], trap: true, back: true, say: { big: "THE DRAGON!", small: "Hit him when he's out of puff", t: 2.8 } }, { x: 1140, y: -1560, beat: [6] },
-    { x: 915, y: -1560, beat: [6] } // stops wings from skipping the boss
+    { x: 915, y: -1560, beat: [6], hint: "Go in at the bottom and climb up!" } // stops wings from skipping the boss
   ],
   enemies: [
     { x: 420, y: 440, min: 340, max: 510 }, { x: 660, y: 440, min: 580, max: 730 },
@@ -2520,9 +2520,10 @@ function update(dt) {
   }
   if (burrows.length) updateMonsters(slow);
   for (const q of gates) {
+    if (q.trap && q.sprung && !q.open && (q.back ? p.x > q.x + 12 : p.x < q.x - 12)) q.sprung = false; // never locked out of the boss fight
     if (q.trap && !q.sprung) {
       q.open = true; q.lift = 1;
-      if ((q.back ? p.x < q.x - 75 : p.x > q.x + 75) && Math.abs(p.y - q.y) < (L.water ? 900 : 250) && p.dead <= 0) { q.sprung = true; q.open = false; q.lift = 0; shake = 0.3; beep(200, 60, 0.4, "square", 0.08); notice = q.say || { big: "Mama Monster!", small: "Jump over her charge", t: 2 }; notice = { ...notice }; }
+      if ((q.back ? p.x < q.x - 75 && p.x > L.tower.x + 250 && p.y < q.y + 5 : p.x > q.x + 75) && Math.abs(p.y - q.y) < (L.water ? 900 : 250) && p.dead <= 0) { q.sprung = true; q.open = false; q.lift = 0; shake = 0.3; beep(200, 60, 0.4, "square", 0.08); notice = q.say || { big: "Mama Monster!", small: "Jump over her charge", t: 2 }; notice = { ...notice }; }
     }
     q.bump = Math.max(0, q.bump - dt);
     if (!q.open && left(q) === 0) { q.open = true; sfx.gate(); shake = 0.12; puff(q.x, q.y - 120, 12, RED); }
@@ -2903,6 +2904,7 @@ function updatePlayer(dt) {
   }
   for (const q of gates) if (!q.open && overlap(b, gateBox(q))) {
     if (Math.abs(p.vx) > 150) q.bump = 0.3;
+    if (q.hint && p.x < q.x && !notice) notice = { big: "", small: q.hint, t: 2 };
     p.x = q.x + (p.x < q.x ? -1 : 1) * ((q.w || 22) / 2 + p.w / 2); p.vx = 0; b = box(p);
   }
   p.x = Math.max((L.minX || 0) + 20, Math.min(L.width - 20, p.x));
