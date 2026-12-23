@@ -536,44 +536,49 @@ const LEVELS = [{
     { x: 3600, y: 440, text: ["GOLD KEY", "a guard has it"] }
   ]
 }, {
-  dig: 160,
-  tunnels: [{ x: 1480, y: 462, w: 240, h: 94 }, { x: 1630, y: 440, w: 70, h: 24, part: true }, { x: 5300, y: 462, w: 260, h: 94 }, { x: 5460, y: 440, w: 70, h: 24, part: true }],
+  dig: 160, moved: [3700, 1500], // everything past x 3700 used to be 1500 further left (keeps old coins remembered)
+  tunnels: [{ x: 1480, y: 462, w: 240, h: 94 }, { x: 1630, y: 440, w: 70, h: 24, part: true }, { x: 6800, y: 462, w: 260, h: 94 }, { x: 6960, y: 440, w: 70, h: 24, part: true }],
   id: "bridge", theme: "castle", title: "Drop the Bridge", song: 10,
   coins: [ // [x, floor, how many]
-    [330, 440, 2], [1150, 430, 1], [1335, 400, 1], [1900, 440, 1], [2600, 330, 1], [2900, 330, 1], [3650, 440, 1], [4560, 330, 1], [4950, 330, 1], [5700, 440, 1],
+    [330, 440, 2], [1150, 430, 1], [1335, 400, 1], [1900, 440, 1], [2520, 250, 1], [3435, 200, 1], [4100, 330, 1], [4400, 330, 1], [5150, 440, 1], [6060, 330, 1], [6450, 330, 1], [7200, 440, 1],
     // secret stashes
-    [1505, 556, 6], [2180, 45, 6], [5325, 556, 6]
+    [1505, 556, 6], [2180, 45, 6], [6825, 556, 6]
   ],
-  exit: 5830, exitY: 440,
+  exit: 7330, exitY: 440,
   start: { x: 90, y: 440 },
-  width: 6150,
+  width: 7650,
   top: -360,
-  ground: [{ x: -200, steps: [[1000, 440]] }, { x: 1480, steps: [[2300, 440]] }, { x: 3200, steps: [[4200, 440]] }, { x: 5300, steps: [[6800, 440]] }],
+  ground: [{ x: -200, steps: [[1000, 440]] }, { x: 1480, steps: [[2420, 440]] }, { x: 3600, steps: [[3800, 440]] }, { x: 4700, steps: [[5700, 440]] }, { x: 6800, steps: [[8300, 440]] }],
   platforms: [
     { x: 1110, y: 430, w: 85 }, { x: 1300, y: 400, w: 85 },
-    { x: 2300, y: 440, w: 900, bridge: true }, { x: 4200, y: 440, w: 1100, bridge: true },
-    { x: 1642, y: 522, w: 46 }, { x: 1630, y: 440, w: 70 }, { x: 5472, y: 522, w: 46 }, { x: 5460, y: 440, w: 70 }, // ways out of the secret tunnels
+    { x: 2470, y: 250, w: 130 }, { x: 2720, y: 250, w: 105, crumble: true }, { x: 2910, y: 250, w: 95, dx: 130, dy: 0, time: 3.4 }, { x: 3230, y: 420, w: 120 }, { x: 3400, y: 200, w: 90 }, // over the royal jelly
+    { x: 3800, y: 440, w: 900, bridge: true }, { x: 5700, y: 440, w: 1100, bridge: true },
+    { x: 1642, y: 522, w: 46 }, { x: 1630, y: 440, w: 70 }, { x: 6972, y: 522, w: 46 }, { x: 6960, y: 440, w: 70 }, // ways out of the secret tunnels
     { x: 1700, y: 335, w: 60 }, { x: 1860, y: 235, w: 65, crumble: true }, { x: 2020, y: 140, w: 65, crumble: true }, { x: 2160, y: 45, w: 230 } // hard climb
   ],
-  // each bridge: sx = where its switch stands, boss = who is standing on it (counted from 0 in the enemies list)
-  bridges: [{ x: 2300, y: 440, w: 900, sx: 3290, boss: 3 }, { x: 4200, y: 440, w: 1100, sx: 5395, boss: 4, last: true }],
+  pads: [{ x: 2375, y: 440, up: 250 }, { x: 3290, y: 420, up: 290 }], // bouncy royal jelly: up = how high it throws you
+  // each bridge: sx = where its switch stands, wall = the bricks in front of it, boss = who is standing on it (counted from 0 in the enemies list)
+  bridges: [{ x: 3800, y: 440, w: 900, sx: 4795, wall: 4740, boss: 3 }, { x: 5700, y: 440, w: 1100, sx: 6895, wall: 6840, boss: 4, last: true }],
   fires: [{ x: 1800, y: 440, w: 80, late: 0 }, { x: 2060, y: 440, w: 60, late: 1.2 }],
-  balls: [{ x: 1248, y: 150, len: 225, swing: 0.75, time: 2.8 }, { x: 3560, y: 180, len: 218, swing: 0.7, time: 2.6 }, { x: 3760, y: 180, len: 218, swing: 0.7, time: 2.6, late: 1.2 }],
-  spikes: [], pitSpikes: [[1000, 1480], [2300, 3200], [4200, 5300]],
-  checkpoints: [{ x: 2225, y: 440 }, { x: 4070, y: 440 }],
-  hearts: [{ x: 1560, y: 395 }, { x: 3480, y: 395 }, { x: 4140, y: 395 }],
+  balls: [{ x: 1248, y: 150, len: 225, swing: 0.75, time: 2.8 }, { x: 2660, y: 0, len: 220, swing: 0.7, time: 2.8 }, { x: 3548, y: 110, len: 215, swing: 0.6, time: 2.6 }, { x: 5060, y: 180, len: 218, swing: 0.7, time: 2.6 }, { x: 5260, y: 180, len: 218, swing: 0.7, time: 2.6, late: 1.2 }],
+  spikes: [], pitSpikes: [[1000, 1480], [2420, 3600], [3800, 4700], [5700, 6800]],
+  checkpoints: [{ x: 2225, y: 440 }, { x: 3725, y: 440 }, { x: 5570, y: 440 }],
+  hearts: [{ x: 1560, y: 395 }, { x: 3775, y: 395 }, { x: 4980, y: 395 }, { x: 5640, y: 395 }],
   powers: [{ x: 675, y: 395, type: "boost" }],
-  gates: [{ x: 2160, y: 440, h: 380, beat: [2] }, { x: 3410, y: 440, beat: [3] }, { x: 4010, y: 440, beat: [5, 6] }, { x: 5590, y: 440, beat: [4] }],
+  gates: [{ x: 2160, y: 440, h: 380, beat: [2] }, { x: 4910, y: 440, beat: [3] }, { x: 5510, y: 440, beat: [5, 6] }, { x: 7090, y: 440, beat: [4] }, { x: 4740, y: 440, w: 44, wall: true, beat: [] }, { x: 6840, y: 440, w: 44, wall: true, beat: [] }],
   enemies: [
     { x: 520, y: 440, min: 430, max: 620 }, { x: 830, y: 440, min: 730, max: 930 },
     { x: 1960, y: 440, min: 1900, max: 2040, big: true },
-    { x: 2980, y: 440, min: 2370, max: 3130, big: true, hp: 1, boss: "blob", name: "KING BLOB", arena: [2290, 3240] },
-    { x: 5050, y: 440, min: 4270, max: 5230, big: true, hp: 1, boss: "blob", name: "KING BLOB", arena: [4190, 5340], angry: true },
-    { x: 3680, y: 440, min: 3620, max: 3740 }, { x: 3900, y: 440, min: 3830, max: 3960 }
+    { x: 4480, y: 440, min: 3870, max: 4630, big: true, hp: 1, boss: "blob", name: "KING BLOB", arena: [3790, 4740] },
+    { x: 6550, y: 440, min: 5770, max: 6730, big: true, hp: 1, boss: "blob", name: "KING BLOB", arena: [5690, 6840], angry: true },
+    { x: 5180, y: 440, min: 5120, max: 5240 }, { x: 5400, y: 440, min: 5330, max: 5460 },
+    // baby blobs: one on its own, then the ones that pop out of King Blob when he slams (king = whose baby)
+    { x: 3690, y: 440, min: 3625, max: 3775, baby: true, hp: 1 },
+    ...[3, 3, 4, 4, 4].map(king => ({ x: king === 3 ? 4200 : 6200, y: 440, min: king === 3 ? 3820 : 5720, max: king === 3 ? 4695 : 6795, baby: true, hp: 1, king, helper: true }))
   ],
   signs: [
-    { x: 200, y: 440, text: ["ROYAL HALL", "keep out!"] },
-    { x: 3850, y: 440, text: ["NOT OVER!", "one more bridge"] }
+    { x: 200, y: 440, text: ["ROYAL HALL", "keep out!"] }, { x: 2300, y: 440, text: ["ROYAL JELLY", "bounce on it!"] },
+    { x: 5350, y: 440, text: ["NOT OVER!", "one more bridge"] }
   ]
 }, {
   darkBlocks: true,
@@ -1483,6 +1488,10 @@ function explode(b) {
   shots.forEach(q => { if (near(q.x, q.y)) q.gone = true; }); shots = shots.filter(q => !q.gone);
   sea.forEach(q => { if (near(q.x, q.y)) q.gone = true; }); sea = sea.filter(q => !q.gone);
   for (const c of crocs) { const q = crocAt(c); if (q && near(q.x, Math.max(q.y, Math.min(q.y + 86, b.y)))) bopCroc(c); }
+  for (const q of gates) if (q.wall && !q.open && Math.abs(b.x - q.x) < R + 10 && b.y > q.y - 300) { // your own little bombs only do half as much as King Blob's
+    q.hits = (q.hits || 0) + (b.royal ? 1 : 0.5); q.bump = 0.4; puff(q.x, q.y - 60, 16, "#b5735a"); const n = left(q);
+    notice = n ? { big: "BOOM!", small: b.royal ? `${n} more bomb${n > 1 ? "s" : ""} and the wall is down` : "Little bombs only chip it. Big ones work better!", t: 2 } : { big: "The wall is down!", small: "Pull the switch!", t: 2.6 };
+  }
   const vx = p.vx, stun = p.stun;
   for (const e of enemies) {
     if (["ko", "fall", "hidden", "hide", "rattle", "leap", "vanish"].includes(e.mode)) continue;
@@ -1495,8 +1504,12 @@ function explode(b) {
   }
   p.vx = vx; p.stun = stun;
 }
+// spiked balls knock arrows and bombs away, so you can't pick off whoever is behind them
+function ballHit(q, reach) { const b = (L.balls || []).map(ballAt).find(b => Math.hypot(b.x - q.x, b.y - q.y) < reach); if (b) { beep(1500, 1100, 0.08, "square", 0.05); puff(q.x, q.y, 6, GOLD); } return b; }
 function updateBombs(dt) {
   for (const b of bombs) {
+    b.clang = Math.max(0, (b.clang || 0) - dt); const spiky = !b.clang && ballHit(b, 46);
+    if (spiky) { b.vx = (Math.sign(b.x - spiky.x) || -1) * 260; b.vy = -160; b.clang = 0.3; }
     b.t -= dt; b.vy += 1300 * dt; b.x += b.vx * dt;
     const at = () => ({ x: b.x - 11, y: b.y - 11, w: 22, h: 22 });
     for (const q of solids) if (!(q.door && q.door.open) && overlap(at(), q)) { b.x -= b.vx * dt; b.vx *= -0.4; }
@@ -1509,15 +1522,30 @@ function updateBombs(dt) {
   }
   bombs = bombs.filter(b => !b.gone);
 }
-// ---- King Blob's bridges: pull the switch and the whole thing falls
+// ---- King Blob's bridges: pull the switch and the whole thing falls. But he has bricked up the switch!
+// Each ROYAL SLAM shakes a big bomb loose. Carry it to the wall (a hit makes you drop it). Three bombs break the wall
 let bridges = [];
+const wallOf = b => gates.find(q => q.wall && q.x === b.wall);
+const blobBabies = b => enemies.filter(q => q.baby && q.king === b.boss);
+function shakeBomb(b) { // at most two bombs at a time, always far from the wall
+  if (b.t || wallOf(b).open || b.loose.length + (p.carry === b ? 1 : 0) + (b.lit ? 1 : 0) >= 2) return false;
+  b.loose.push({ x: b.x + 110 + Math.random() * b.w * 0.45, y: b.y - 460, vy: 0, wait: 0 }); return true;
+}
+function dropBomb() { const b = p.carry; if (!b) return; p.carry = null; b.loose.push({ x: Math.max(b.x + 30, Math.min(b.x + b.w - 40, p.x)), y: p.y - 80, vy: -200, wait: 0.7 }); }
 function updateBridges(dt) {
   for (const b of bridges) {
-    const e = enemies[b.boss];
-    if (!b.t && p.dead <= 0 && Math.abs(p.x - b.sx) < 26 && Math.abs(p.y - b.y) < 60) {
-      const n = slamsLeft(e); if (n) { if (!notice) notice = { big: "It's stuck!", small: `Make King Blob slam the bridge ${n} more time${n > 1 ? "s" : ""}`, t: 2 }; continue; }
-      b.t = 0.001; shake = 0.4; sfx.gate(); beep(70, 30, 1.2, "sawtooth", 0.1); notice = { big: "CLUNK!", small: "There goes the bridge", t: 1.8 };
+    const e = enemies[b.boss], wall = wallOf(b);
+    for (const q of b.loose) {
+      q.wait -= dt; q.vy += 1100 * dt; q.y = Math.min(b.y - 13, q.y + q.vy * dt); if (q.y >= b.y - 13 && q.vy > 0) { if (q.vy > 300) beep(200, 90, 0.1, "square", 0.06); q.vy = q.vy > 300 ? -q.vy * 0.3 : 0; }
+      if (!p.carry && p.dead <= 0 && q.wait <= 0 && Math.abs(p.x - q.x) < 32 && p.y > q.y - 40 && p.y - 80 < q.y) { p.carry = b; q.gone = true; sfx.power(); if (!b.told) { b.told = true; notice = { big: "Got the bomb!", small: "Carry it to the brick wall", t: 1.8 }; } }
+    }
+    b.loose = b.loose.filter(q => !q.gone);
+    if (p.carry === b && !wall.open && !b.lit && Math.abs(p.x - wall.x) < 62) { p.carry = null; b.lit = { x: wall.x - 38, y: b.y - 13, t: 0.8 }; beep(500, 900, 0.5, "square", 0.04); }
+    if (b.lit && (b.lit.t -= dt) <= 0) { const q = b.lit; b.lit = null; explode({ x: q.x, y: q.y, royal: true }); }
+    if (!b.t && wall.open && p.dead <= 0 && Math.abs(p.x - b.sx) < 26 && Math.abs(p.y - b.y) < 60) {
+      b.t = 0.001; b.loose = []; p.carry = null; shake = 0.4; sfx.gate(); beep(70, 30, 1.2, "sawtooth", 0.1); notice = { big: "CLUNK!", small: "There goes the bridge", t: 1.8 };
       if (e.mode !== "fall" && e.mode !== "ko") { e.mode = "doomed"; e.t = 9; }
+      for (const q of blobBabies(b)) if (!["hidden", "ko", "fall"].includes(q.mode)) { q.mode = "fall"; q.vx = 0; q.vy = -200; payFor(q); }
     }
     if (b.t) {
       b.t += dt; b.plat.gone = b.t > 0.15; b.plat.fall = 9999;
@@ -1525,9 +1553,28 @@ function updateBridges(dt) {
     }
   }
 }
-// King Blob: nothing hurts him, and the bridge switch is stuck. After every 2 hops he does a ROYAL SLAM:
-// he flies up, his shadow follows you, then he crashes down. Enough slams crack the bridge and free the switch
-const slamsLeft = e => Math.max(0, (e.angry ? 4 : 3) - (e.slams || 0));
+// Baby blobs: little hops toward you. One sword hit or a bonk on the head pops them
+function babyThink(e, dx, dt) {
+  e.vx = 0;
+  if (e.mode === "ouch") { e.y = Math.min(e.floor, e.y + 500 * dt); return false; }
+  if (e.mode === "hop") {
+    const u = 1 - Math.max(0, e.t) / e.air; e.x = e.from + (e.to - e.from) * u; e.y = e.floor - Math.sin(u * 3.1416) * e.high;
+    if (e.t <= 0) { e.y = e.floor; e.mode = "walk"; e.t = 0.35 + Math.random() * 0.4; beep(240, 150, 0.07, "sine", 0.05); }
+    return true;
+  }
+  if (e.mode === "windup") { if (e.t <= 0) babyHop(e, e.x + e.dir * Math.min(120, Math.max(60, Math.abs(dx))), 62, 0.55); return true; }
+  if (e.t <= 0 && p.dead <= 0 && Math.abs(dx) < 520 && Math.abs(p.y - e.floor) < 260) { e.dir = Math.sign(dx) || 1; e.mode = "windup"; e.t = 0.35; }
+  return true;
+}
+function babyHop(e, to, high, air) { e.mode = "hop"; e.from = e.x; e.to = Math.max(e.min, Math.min(e.max, to)); e.high = high; e.air = e.t = air; }
+function popBabies(e, n) { // they pop out of King Blob, away from you
+  const me = enemies.indexOf(e);
+  for (const q of enemies) if (n > 0 && q.baby && q.king === me && ["hidden", "ko"].includes(q.mode)) {
+    const d = (Math.sign(e.x - p.x) || 1) * (n % 2 ? 1 : -1); n--; q.x = e.x; q.y = e.floor; q.hp = q.maxHp; q.inv = 0; q.dir = -d; babyHop(q, e.x + d * 150, 120, 0.75);
+  }
+}
+// King Blob: nothing hurts him. After every 2 hops he does a ROYAL SLAM:
+// he flies up, his shadow follows you, then he crashes down. A bomb falls from the ceiling and baby blobs pop out
 function blobThink(e, dx, dt, awake) {
   const k = e.angry; e.vx = 0; e.ball = (e.ball === undefined ? 1.5 : e.ball) - dt;
   if (e.mode === "doomed") return true;
@@ -1546,16 +1593,16 @@ function blobThink(e, dx, dt, awake) {
   if (e.mode === "drop") {
     e.y += 2600 * dt;
     if (e.y >= e.floor) {
-      e.y = e.floor; e.mode = "squish"; e.t = k ? 0.8 : 1.1; e.wob = 0.5; e.hops = 0; e.slams = (e.slams || 0) + 1; (e.cracks = e.cracks || []).push(e.x);
-      shake = 0.45; beep(110, 35, 0.4, "sawtooth", 0.14); puff(e.x, e.y, 22, "#c56fa8"); const n = slamsLeft(e);
+      e.y = e.floor; e.mode = "squish"; e.t = k ? 0.8 : 1.1; e.wob = 0.5; e.hops = 0; e.slams = (e.slams || 0) + 1; e.cracks = [...(e.cracks || []), e.x].slice(-4);
+      shake = 0.45; beep(110, 35, 0.4, "sawtooth", 0.14); puff(e.x, e.y, 22, "#c56fa8"); const bridge = bridges.find(b => enemies[b.boss] === e); popBabies(e, k ? 2 : 1);
       for (const d of [-1, 1]) shots.push({ x: e.x + d * 75, y: e.floor - 14, vx: d * (k ? 340 : 280), far: 0, back: false, snow: true, glob: true });
-      if (n) notice = { big: "CRACK!", small: `${n} more slam${n > 1 ? "s" : ""} to free the switch`, t: 1.8 }; else if (e.slams === (k ? 4 : 3)) { notice = { big: "The switch is free!", small: "Run for it!", t: 2.4 }; sfx.gate(); }
+      if (shakeBomb(bridge)) notice = { big: "BOMB!", small: "His slam shook one loose. Take it to the wall!", t: 2 };
     }
     return true;
   }
   if (e.mode === "squish") { if (e.t <= 0) { e.mode = "walk"; e.t = 0.2; } return true; }
   if (!awake) { e.mode = "walk"; e.t = 0.8; return true; }
-  if (!e.said) { e.said = true; notice = { big: k ? "I'm BAAACK!" : "King Blob!", small: k ? "Make me slam 4 times, if you dare" : "Make him slam the bridge 3 times", t: 2.8 }; }
+  if (!e.said) { e.said = true; notice = { big: k ? "I'm BAAACK!" : "King Blob!", small: k ? "Try to bomb THIS wall!" : "He bricked up the switch! Bomb the wall 3 times", t: 3.4 }; }
   e.dir = Math.sign(dx) || 1;
   if (e.mode === "walk" && e.t <= 0 && (e.hops || 0) >= 2) { e.mode = "crouch"; e.t = k ? 0.5 : 0.65; e.ball = Math.max(e.ball, 1.5); return true; }
   if (e.mode === "walk" && e.t <= 0) { e.mode = "windup"; e.t = k ? 0.38 : 0.5; e.hops = (e.hops || 0) + 1; }
@@ -1564,7 +1611,7 @@ function blobThink(e, dx, dt, awake) {
     e.mode = "hop"; e.air = 0.85; e.t = e.air; e.high = 175; e.from = e.x; e.to = Math.max(e.min, Math.min(e.max, e.x + Math.max(-1, Math.min(1, (aim - e.x) / 200)) * (k ? 235 : 190)));
   }
   if (e.ball <= 0 && Math.abs(dx) > 150) {
-    e.ball = k ? 2 : 2.8; const g = 900;
+    e.ball = k ? 2.7 : 3.4; const g = 900;
     for (const o of k ? [-90, 40] : [0]) { const T = 0.8 + Math.abs(dx) / 1200, x = e.x, y = e.y - 60; shots.push({ x, y, vx: (p.x + o - x) / T, vy: (p.y - 34 - y - g * T * T / 2) / T, g, far: 0, back: false, snow: true, glob: true }); }
     beep(260, 130, 0.12, "sine", 0.1);
   }
@@ -1580,6 +1627,8 @@ function updateArrows(dt) {
   for (const a of arrows) {
     a.vy += 260 * dt; a.x += a.vx * dt; a.y += a.vy * dt; a.far += Math.abs(a.vx * dt);
     const tip = { x: a.x - 14, y: a.y - 5, w: 28, h: 10 }, d = Math.sign(a.vx);
+    if (a.spent) { a.vy += 900 * dt; if (a.y > 800 + (L.deep || 0) || (a.vy > 0 && solids.some(q => overlap(tip, q)))) a.gone = true; continue; } // bounced off a spiked ball: harmless now
+    if (ballHit(a, 42)) { a.spent = true; a.vx *= -0.35; a.vy = -330; continue; }
     if (a.far > 760 || solids.some(q => !(q.door && q.door.open) && overlap(tip, q)) || gates.some(q => !q.open && overlap(tip, gateBox(q)))) { a.gone = true; puff(a.x, a.y, 4, INK); continue; }
     const m = monsters.find(m => overlap(tip, { x: m.x - m.w / 2, y: m.y - m.lift - m.h, w: m.w, h: m.h }));
     if (m) { a.gone = true; puff(a.x, a.y, 5, GOLD); beep(1500, 1100, 0.08, "square", 0.05); continue; }
@@ -2073,7 +2122,7 @@ function load(i) {
   dark = 0; blaze = null; floats = []; earned = 0; paid = [];
   coins = [];
   for (const [x, y, n] of L.coins || []) for (let k = 0; k < n; k++) {
-    const id = `${x + k * 36}:${y}`; coins.push({ x: x + k * 36, y: y - 34, id, old: (bank.got[L.id] || []).includes(id) });
+    const id = `${x + k * 36 - (L.moved && x >= L.moved[0] ? L.moved[1] : 0)}:${y}`; coins.push({ x: x + k * 36, y: y - 34, id, old: (bank.got[L.id] || []).includes(id) });
   }
   parts = (L.parts || []).map(q => ({ ...q, got: false })); (L.meteors || []).forEach(m => { m.n = 0; });
   dkeys = (L.keys || []).map(k => ({ ...k, got: false, who: k.from && k.from[Math.floor(Math.random() * k.from.length)] }));
@@ -2091,11 +2140,11 @@ function load(i) {
 }
 function resetEnemies() {
   enemies = L.enemies.map(e => ({
-    ...e, w: e.spitter ? 48 : e.swooper ? 46 : e.boss === "jail" ? 64 : e.boss === "squid" ? 50 : e.shark ? 86 : e.boss === "ufo" ? 160 : e.saucer ? 66 : e.boss === "blob" ? 84 : e.boss === "shadow" ? 30 : e.boss === "snow" ? 130 : e.boss === "face" ? 290 : e.boss === "mama" ? 92 : e.boss === "king" ? 100 : e.big ? 44 : 30, h: e.spitter ? 50 : e.swooper ? 32 : e.boss === "jail" ? 108 : e.boss === "squid" ? 4 : e.shark ? 40 : e.boss === "ufo" ? 84 : e.saucer ? 40 : e.boss === "blob" ? 50 : e.boss === "shadow" ? 74 : e.boss === "snow" ? 235 : e.boss === "face" ? 370 : e.boss === "mama" ? 68 : e.boss === "king" ? 175 : e.big ? 100 : 68, inv: 0, hp: e.hp || (e.snowman ? 3 : e.big ? 4 : 2), maxHp: e.hp || (e.snowman ? 3 : e.big ? 4 : 2),
+    ...e, w: e.baby ? 40 : e.spitter ? 48 : e.swooper ? 46 : e.boss === "jail" ? 64 : e.boss === "squid" ? 50 : e.shark ? 86 : e.boss === "ufo" ? 160 : e.saucer ? 66 : e.boss === "blob" ? 84 : e.boss === "shadow" ? 30 : e.boss === "snow" ? 130 : e.boss === "face" ? 290 : e.boss === "mama" ? 92 : e.boss === "king" ? 100 : e.big ? 44 : 30, h: e.baby ? 34 : e.spitter ? 50 : e.swooper ? 32 : e.boss === "jail" ? 108 : e.boss === "squid" ? 4 : e.shark ? 40 : e.boss === "ufo" ? 84 : e.saucer ? 40 : e.boss === "blob" ? 50 : e.boss === "shadow" ? 74 : e.boss === "snow" ? 235 : e.boss === "face" ? 370 : e.boss === "mama" ? 68 : e.boss === "king" ? 175 : e.big ? 100 : 68, inv: 0, hp: e.hp || (e.snowman ? 3 : e.big ? 4 : 2), maxHp: e.hp || (e.snowman ? 3 : e.big ? 4 : 2),
     dir: -1, mode: e.trap || e.after || e.helper ? "hidden" : ["mole", "squid"].includes(e.boss) ? "hide" : "walk", t: ["mole", "squid"].includes(e.boss) ? 1 : 0, floor: e.y, cool: 1, plan: [], round: 0, vx: 0, step: 0, lastSwing: -1
   }));
   bombs = []; blasts = [];
-  bridges = (L.bridges || []).map(b => ({ ...b, t: 0, plat: plats.find(q => q.x0 === b.x && q.bridge) })); bridges.forEach(b => { b.plat.gone = false; b.plat.fall = 0; });
+  bridges = (L.bridges || []).map(b => ({ ...b, t: 0, loose: [], lit: null, popped: 0, plat: plats.find(q => q.x0 === b.x && q.bridge) })); bridges.forEach(b => { b.plat.gone = false; b.plat.fall = 0; });
   arrows = []; falling = []; jellies = (L.jellies || []).map(q => ({ ...q, sleep: 0 })); inked = 0; crocs = (L.crocs || []).map(c => ({ ...c, sleep: 0 })); ices = []; resetBoat();
   monsters = []; burrows = (L.burrows || []).map(b => ({ ...b, clock: b.every - 0.7 }));
   cages = []; tossT = 3; dkeys.forEach(k => { if (!k.got) k.out = false; }); friends.forEach(q => { q.helped = false; }); pickups = pickups.filter(h => !h.toss);
@@ -2135,9 +2184,10 @@ function advance(i = furthest()) {
 }
 load(0);
 
-const gateBox = q => ({ x: q.x - 11, y: q.y - (q.h || 3000), w: 22, h: q.h || 3000 });
+const gateBox = q => ({ x: q.x - (q.w || 22) / 2, y: q.y - (q.h || 3000), w: q.w || 22, h: q.h || 3000 });
+const WALL_BOMBS = 3; // how many of King Blob's bombs it takes to knock down his brick wall
 const saved = () => people.filter(q => q.saved).length;
-const left = q => q.lock ? (hasKey(q.lock) && Math.abs(p.x - q.x) < 80 ? 0 : 1) : q.key ? (keyHit ? 0 : 1) : (parts[q.part] && !parts[q.part].got ? 1 : 0) + q.beat.filter(i => !["ko", "fall"].includes(enemies[i].mode)).length;
+const left = q => q.wall ? Math.max(0, Math.ceil(WALL_BOMBS - (q.hits || 0))) : q.lock ? (hasKey(q.lock) && Math.abs(p.x - q.x) < 80 ? 0 : 1) : q.key ? (keyHit ? 0 : 1) : (parts[q.part] && !parts[q.part].got ? 1 : 0) + q.beat.filter(i => !["ko", "fall"].includes(enemies[i].mode)).length;
 const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const box = o => ({ x: o.x - o.w / 2, y: o.y - o.h, w: o.w, h: o.h }); // x,y = middle of the feet
 
@@ -2153,7 +2203,7 @@ function hurt(fromX, hearts = 1) { // the big attacks take more than one heart (
   if (p.guard > 0) { // the F shield blocks everything while it's up
     p.safe = 0.35; beep(1300, 900, 0.1, "square", 0.05); puff(p.x + Math.sign(fromX - p.x) * 30, p.y - 40, 8, BLUE); return;
   }
-  p.zip = null;
+  p.zip = null; dropBomb();
   if (p.shield > 0) { // the shield takes the hit
     p.shield--; p.safe = 0.8; p.stun = 0.12; p.vx = (p.x < fromX ? -1 : 1) * 260; sfx.hit(); puff(p.x, p.y - 40, 10, BLUE);
     if (!p.shield) notice = { big: "", small: "Your shield broke!", t: 1.4 };
@@ -2564,7 +2614,7 @@ function updatePlayer(dt) {
   }
   for (const q of gates) if (!q.open && overlap(b, gateBox(q))) {
     if (Math.abs(p.vx) > 150) q.bump = 0.3;
-    p.x = q.x + (p.x < q.x ? -1 : 1) * (11 + p.w / 2); p.vx = 0; b = box(p);
+    p.x = q.x + (p.x < q.x ? -1 : 1) * ((q.w || 22) / 2 + p.w / 2); p.vx = 0; b = box(p);
   }
   p.x = Math.max((L.minX || 0) + 20, Math.min(L.width - 20, p.x));
   const oldY = p.y; let landed = null, bumped = null;
@@ -2580,7 +2630,7 @@ function updatePlayer(dt) {
   for (const q of L.pads || []) { // bounce pads throw you "up" pixels high
     q.squash = Math.max(0, (q.squash || 0) - dt * 4);
     if (alive && p.vy >= 0 && Math.abs(p.x - q.x) < 42 && p.y <= q.y + 1 && p.y + p.vy * dt >= q.y - 14) {
-      p.y = q.y - 14; p.vy = -Math.sqrt(2 * TUNE.gravity * (L.gravity || 1) * q.up); p.jumping = false; p.coyote = 0; p.usedDouble = false; jumpPressed = 0; q.squash = 1; beep(200, 900, 0.3, "sine", 0.12); puff(q.x, q.y - 10, 8, GREEN);
+      p.y = q.y - 14; p.vy = -Math.sqrt(2 * TUNE.gravity * (L.gravity || 1) * q.up); p.jumping = false; p.coyote = 0; p.usedDouble = false; jumpPressed = 0; q.squash = 1; beep(200, 900, 0.3, "sine", 0.12); puff(q.x, q.y - 10, 8, L.space ? GREEN : "#c56fa8");
     }
   }
   if (fx.bubble > 0 && alive && p.vy > TUNE.bubbleFall && JUMP.some(k => keys[k])) p.vy = TUNE.bubbleFall;
@@ -2645,7 +2695,7 @@ function updateEnemy(e, dt) {
     return;
   }
   const dx = p.x - e.x, near = Math.abs(dx) < (e.boss ? 130 : e.big ? 230 : 180) && Math.abs(p.y - e.y) < 70 && p.dead <= 0;
-  if ((e.spitter && spitThink(e, dx, dt)) || (e.swooper && swoopThink(e, dx, dt)) || (e.snowman && snowThink(e, dx, dt)) || (e.saucer && saucerThink(e, dx, dt)) || (e.boss && bossThink(e, dx, dt))) { /* busy */ }
+  if ((e.baby && babyThink(e, dx, dt)) || (e.spitter && spitThink(e, dx, dt)) || (e.swooper && swoopThink(e, dx, dt)) || (e.snowman && snowThink(e, dx, dt)) || (e.saucer && saucerThink(e, dx, dt)) || (e.boss && bossThink(e, dx, dt))) { /* busy */ }
   else if (e.mode === "walk") {
     e.vx = e.dir * (e.big ? 55 : 70);
     if (e.x <= e.min) e.dir = 1;
@@ -2678,7 +2728,7 @@ function updateEnemy(e, dt) {
   if (e.mode === "ouch" || !overlap(pb, eb)) return;
   if (e.boss === "blob") {
     if (e.mode === "doomed" || e.mode === "stunned" && p.vy <= 60) return;
-    if (p.vy > 60 && p.y < e.y - 14) { p.vy = -760; p.jumping = false; p.usedDouble = false; e.wob = 0.4; beep(180, 520, 0.2, "sine", 0.14); } else hurt(e.x, e.mode === "drop" ? (e.angry ? TUNE.furyHit : TUNE.bigHit) : e.mode === "hop" ? TUNE.bigHit : 1);
+    if (p.vy > 60 && p.y < e.y - 14) { p.vy = -760; p.jumping = false; p.usedDouble = false; e.wob = 0.4; beep(180, 520, 0.2, "sine", 0.14); } else hurt(e.x, e.mode === "drop" ? (e.angry ? TUNE.furyHit : TUNE.bigHit) : e.mode === "hop" && e.angry ? TUNE.bigHit : 1);
     return;
   }
   if (e.boss === "jail" && (e.mode === "burst" || e.mode === "stuck" && (p.vy <= 60 || p.y >= e.y - e.h * 0.55))) return;
@@ -2698,7 +2748,7 @@ function updateEnemy(e, dt) {
   // bonk on the head
   if (p.vy > 60 && p.y < e.y - e.h * 0.55) {
     p.vy = keys.Space ? -700 : -520; p.jumping = false; knock(e, 0);
-  } else hurt(e.x, e.mode === "hop" || (e.shark && e.mode === "chomp") ? TUNE.bigHit : 1);
+  } else hurt(e.x, (e.mode === "hop" && !e.baby) || (e.shark && e.mode === "chomp") ? TUNE.bigHit : 1);
 }
 function knock(e, dir, hit = 1) { // hit = how many hearts it takes off
   if (e.inv > 0) {
@@ -2708,13 +2758,14 @@ function knock(e, dir, hit = 1) { // hit = how many hearts it takes off
     }
     return;
   }
-  if (e.boss === "blob") { e.inv = 0.25; e.wob = 0.4; beep(180, 420, 0.15, "sine", 0.12); if (!notice) notice = { big: "", small: "Boing! Nothing hurts him. Get to the switch!", t: 1.8 }; return; }
+  if (e.boss === "blob") { e.inv = 0.25; e.wob = 0.4; beep(180, 420, 0.15, "sine", 0.12); if (!notice) notice = { big: "", small: "Boing! Nothing hurts him. Bomb the wall!", t: 1.8 }; return; }
   if (e.boss === "snow" && (e.shieldOn || e.mode === "rage")) { e.inv = 0.25; puff(e.x + e.dir * 80, e.y - 110, 7, BLUE); beep(1500, 1100, 0.08, "square", 0.05); p.vx = -(dir || p.dir) * 280; p.stun = 0.12; floats.push({ x: e.x, y: e.y - 250, t: 0.8, text: "Blocked!" }); return; }
   if (e.boss === "mama" && e.mode !== "dizzy") { puff(e.x, e.y - 70, 5, GOLD); beep(1500, 1100, 0.08, "square", 0.05); if (!notice) notice = { big: "", small: "Too spiky! Make her crash into a gate", t: 1.8 }; return; }
   if (e.boss === "squid" && e.mode !== "flop") return;
   if (e.boss === "jail" && e.mode !== "stuck") { e.inv = 0.25; puff(e.x, e.y - 70, 5, GOLD); beep(1500, 1100, 0.08, "square", 0.05); if (dir) { p.vx = -dir * 260; p.stun = 0.12; } if (!notice) notice = { big: "", small: "Clang! Get a cage to land on him", t: 1.8 }; return; }
   if (e.boss === "ufo" && e.mode !== "dizzy") { puff(e.x, e.y - 40, 5, GOLD); beep(1500, 1100, 0.08, "square", 0.05); if (!notice) notice = { big: "", small: "Clang! Wait for a meteor to knock him down", t: 1.8 }; return; }
   e.hp -= hit; puff(e.x, e.y - e.h * 0.7, 7, INK); shake = 0.08;
+  if (e.hp <= 0 && e.baby && e.king) { const b = bridges.find(b => b.boss === e.king); if (++b.popped % 2 === 0) pickups.push({ x: e.x, y: 395, got: false, toss: true, vx: 0, vy: 0 }); } // every second baby drops a heart
   if (e.hp <= 0) { e.mode = "ko"; e.t = 0.35; if (e.boss === "snow") { e.y = e.floor; sendHelpersAway("ko"); } sfx.ko(); payFor(e); return; }
   sfx.hit();
   if (e.boss === "snow") {
@@ -3017,12 +3068,24 @@ function drawBridge(b) { // planks, ropes, and a big lever
   }
   for (const x of [b.x - 8, b.x + b.w + 8]) if (seen(x - 10, 20)) pencil([[x, b.y + 4], [x, b.y - 62]], { w: 7, seed: x });
   if (!b.t) { const pts = []; for (let i = 0; i <= 20; i++) pts.push([b.x - 8 + (b.w + 16) * i / 20, b.y - 60 + Math.sin(i / 20 * 3.1416) * 22]); pencil(pts, { w: 2.6, col: "#8d7a5c", seed: 222 }); }
-  const boss = enemies[b.boss], stuck = slamsLeft(boss);
+  const boss = enemies[b.boss], stuck = !wallOf(b).open;
   if (!b.t) for (const c of boss.cracks || []) for (const d of [-1, 1]) pencil([[c, b.y], [c + d * 14, b.y + 7], [c + d * 22, b.y + 3], [c + d * 38, b.y + 14]], { col: RED, w: 3.4, seed: c + d });
   const x = b.sx, a = b.t ? 0.8 : -0.8; if (!seen(x - 40, 80)) return; // the switch
   pencil([[x, b.y - 10], [x + Math.sin(a) * 46, b.y - 10 - Math.cos(a) * 46]], { w: 6, seed: 223 }); ring(x + Math.sin(a) * 48, b.y - 10 - Math.cos(a) * 48, 9, { fill: stuck ? "#a9a29a" : "#dd6a5f", col: stuck ? SOFT : RED, w: 3, seed: 224 });
   pencil([[x - 24, b.y], [x - 18, b.y - 16], [x + 18, b.y - 16], [x + 24, b.y]], { close: true, fill: "#7d7468", w: 3, seed: 225 });
-  if (!b.t) { const y = b.y - 96 + Math.sin(time * 5) * 6; write(stuck ? `STUCK: ${stuck} slam${stuck > 1 ? "s" : ""}` : "SWITCH", x, y - 14, 20, { bold: true, col: stuck ? SOFT : RED }); if (!stuck) pencil([[x - 9, y - 6], [x, y + 6], [x + 9, y - 6]], { col: RED, w: 4 }); }
+  if (!b.t) { const y = b.y - 96 + Math.sin(time * 5) * 6; if (!stuck) write("SWITCH", x, y - 14, 20, { bold: true, col: RED }); if (!stuck) pencil([[x - 9, y - 6], [x, y + 6], [x + 9, y - 6]], { col: RED, w: 4 }); }
+}
+function bridgeBombs(b) {
+  for (const q of b.loose) { bombShape(q.x, q.y, 1.25, true); if (q.y > b.y - 60) { const y = q.y - 52 + Math.sin(time * 6) * 5; pencil([[q.x - 10, y], [q.x, y + 12], [q.x + 10, y]], { col: RED, w: 4 }); } }
+  if (b.lit) bombShape(b.lit.x, b.lit.y, 1.25 + Math.max(0, Math.sin(time * 30)) * 0.2, true);
+  if (p.carry === b && p.dead <= 0) bombShape(p.x, p.y - 92, 1.25, true);
+}
+function babyBlob(e) {
+  const sq = e.mode === "windup" ? 0.75 : e.mode === "hop" ? 1.15 : 1 + Math.sin(time * 6 + e.min) * 0.05, d = e.dir * 3, b = boil();
+  g.save(); g.translate(e.x, e.y); g.scale(1 / Math.sqrt(sq), sq);
+  pencil([[-22, 0], [-24, -10], [-17, -26], [0, -34], [17, -26], [24, -10], [22, 0]], { close: true, fill: "#f0aed3", w: 3, seed: 810 + b });
+  for (const x of [-7, 7]) { ring(x + d, -18, 5, { fill: "#fffdf6", w: 2, seed: x + 820 }); g.fillStyle = INK; g.fillRect(x + d - 1 + e.dir, -20, 3, 4); }
+  pencil([[-5 + d, -8], [0 + d, -5], [5 + d, -8]], { w: 2.4, seed: 830 }); g.restore();
 }
 function kingBlob(e) {
   if (e.mode === "ko") return;
@@ -3396,12 +3459,15 @@ function spaceSky() { // stars and planet Earth, far away
   const x = VW * 0.72 - cam * 0.03, y = 150 - camY * 0.05; ring(x, y, 62, { fill: "#a9c1e6", col: BLUE, w: 2.6, amp: 3, seed: 303 });
   for (const q of [[[-40, -28], [-12, -44], [4, -24], [-14, -4], [-34, -6]], [[8, 4], [36, -6], [44, 14], [22, 40], [8, 26]], [[-30, 22], [-12, 18], [-10, 38], [-22, 42]]]) pencil(q.map(a => [x + a[0], y + a[1]]), { close: true, fill: "#b8d6a2", col: GREEN, w: 1.8, seed: 304 });
 }
-function moonThings() { // bounce pads, beams, meteors, rocket and parts
+function bouncePads() {
   for (const q of L.pads || []) if (seen(q.x - 45, 90)) {
     const y = q.y - 16 + (q.squash || 0) * 9; for (const d of [-22, 0, 22]) pencil([[q.x + d - 6, q.y], [q.x + d + 6, (q.y + y) / 2 + 3], [q.x + d - 6, y + 4]], { col: SOFT, w: 3, seed: 320 + d });
-    pencil([[q.x - 40, y + 4], [q.x - 34, y - 6], [q.x + 34, y - 6], [q.x + 40, y + 4]], { close: true, fill: GOO, col: GREEN, w: 3.2, seed: 321 });
-    for (let i = 0; i < 2; i++) pencil([[q.x - 12, y - 24 - i * 15], [q.x, y - 34 - i * 15], [q.x + 12, y - 24 - i * 15]], { col: GREEN, w: 3.4, seed: 322 + i });
+    pencil([[q.x - 40, y + 4], [q.x - 34, y - 6], [q.x + 34, y - 6], [q.x + 40, y + 4]], { close: true, fill: L.space ? GOO : "#e08cc0", col: L.space ? GREEN : "#8f4f74", w: 3.2, seed: 321 });
+    for (let i = 0; i < 2; i++) pencil([[q.x - 12, y - 24 - i * 15], [q.x, y - 34 - i * 15], [q.x + 12, y - 24 - i * 15]], { col: L.space ? GREEN : "#8f4f74", w: 3.4, seed: 322 + i });
   }
+}
+function moonThings() { // bounce pads, beams, meteors, rocket and parts
+  bouncePads();
   for (const q of L.beams) if (seen(q.x - q.w / 2, q.w)) {
     const l = q.x - q.w / 2; g.globalAlpha = 0.3; g.fillStyle = GOO; g.fillRect(l, q.top, q.w, q.y - q.top); g.globalAlpha = 1;
     for (const x of [l, l + q.w]) pencil([[x, q.top], [x, q.y]], { col: GREEN, w: 2.4, seed: x });
@@ -3597,6 +3663,23 @@ function levelBadge(x, y, s) {
   pencil([[x, y + 4], [x + 62 * s, y], [x + 58 * s, y + 50 * s], [x + 6 * s, y + 52 * s]], { close: true, w: 3, seed: 12, fill: PAPER });
   write(L.name, x + 31 * s, y + 35 * s, 23 * s, { bold: true, max: 50 * s });
 }
+function brickWall(q) { // King Blob's bricks in front of the switch
+  const n = q.hits || 0, x = q.bump > 0 ? Math.sin(time * 70) * q.bump * 6 : 0, high = (L.top || 0) - q.y - 20, drop = q.lift * q.lift * 500;
+  g.save(); g.translate(q.x + x, q.y); g.globalAlpha = 1 - q.lift;
+  if (!q.open) pencil([[-22, 0], [-22, high], [22, high], [22, 0]], { close: true, fill: "#d3a08a", w: 3.4, seed: q.x });
+  for (let y = 0, i = 0; y > Math.max(high, -640); y -= 30, i++) {
+    if (q.open) { g.save(); g.translate((rnd(i) - 0.5) * 160 * q.lift, y + drop); g.rotate((rnd(i + 9) - 0.5) * 5 * q.lift); pencil([[-20, 0], [20, 0], [20, -26], [-20, -26]], { close: true, fill: "#d3a08a", w: 2.6, seed: i }); g.restore(); continue; }
+    pencil([[-22, y], [22, y]], { w: 2, seed: i + 700 }); pencil([[i % 2 ? -7 : 8, y], [i % 2 ? -7 : 8, y - 30]], { w: 2, seed: i + 740 });
+  }
+  if (!q.open) {
+    for (let i = 0; i < Math.ceil(n * 2); i++) { const y = -24 - i * 27, d = i % 2 ? 1 : -1; pencil([[-22, y], [-6, y - 12 * d], [4, y + 9], [22, y - 6 * d]], { w: 4.4, col: INK, seed: i + 780 }); }
+    if (n >= 1) pencil([[-23, -8], [-9, -16], [-5, -44], [-14, -56], [-23, -52]], { close: true, fill: PAPER, w: 3, seed: 790 }); // chunks missing
+    if (n >= 2) pencil([[-23, -70], [-4, -76], [2, -104], [-23, -112]], { close: true, fill: PAPER, w: 3, seed: 791 });
+    pencil([[-50, -236], [49, -239], [51, -160], [-48, -158]], { close: true, fill: "#fffaf0", w: 2.8, seed: q.x });
+    write("BOMB IT!", 0, -213, 18, { bold: true, max: 88 }); bombShape(-17, -178, 0.85); write("x" + left(q), 18, -170, 27, { bold: true, col: RED });
+  }
+  g.restore();
+}
 function gate(q) { // iron bars that slide up into the sky
   const shake = q.bump > 0 ? Math.sin(time * 70) * q.bump * 10 : 0, up = q.h ? 0 : q.lift * q.lift * (q.y - (L.top || 0) + 40);
   g.save(); if (q.h) g.globalAlpha = 1 - q.lift; g.translate(q.x + shake, q.y - up);
@@ -3768,6 +3851,7 @@ function drawWorld() {
   }
   if (!L.castle && !L.hotel && !L.dome && !L.boat && !L.rocket && !L.home && seen(L.exit - 200, 500)) exitDoor(L.exit, L.exitY || 440);
   for (const b of bridges) drawBridge(b);
+  if (L.pads && !L.space) bouncePads();
   for (const q of plats) if (seen(q.x, q.w) && !(q.boat && !q.off) && !q.bridge) {
     const wob = q.crumble && q.t > 0 && !q.gone ? Math.sin(time * 80) * 3 : 0, s = { x: q.x + wob, y: q.y + q.fall, w: q.w };
     if (q.crumble) { // cracked block
@@ -3804,7 +3888,7 @@ function drawWorld() {
     const f = c.on ? Math.sin(time * 6) * 4 : 0, top = c.on ? c.y - 94 : c.y - 44;
     pencil([[c.x, top], [c.x + 42, top + 13 + f], [c.x, top + 27]], { close: true, col: c.on ? RED : SOFT, fill: c.on ? "#dd6a5f" : PAPER, seed: 5 });
   }
-  for (const q of gates) if (q.lift < 1 && seen(q.x - 50, 100)) gate(q);
+  for (const q of gates) if (q.lift < 1 && seen(q.x - 100, 200)) (q.wall ? brickWall : gate)(q);
   for (const q of powerups) if (q.away <= 0 && !(q.type === "trySword" && gear("sword")) && seen(q.x - 25, 50)) powerIcon(q.x, q.y + Math.sin(time * 4) * 5, q.type, 1.1);
   coins.forEach(q => {
     if (!seen(q.x - 12, 24)) return;
@@ -3824,6 +3908,7 @@ function drawWorld() {
     if (e.shark) { if (e.mode !== "ko") shark(e); continue; }
     if (e.saucer) { if (e.mode !== "ko") { saucerShape(e.x, e.y, 1, { look: e.dir * 3 }); if (e.mode === "ready") write("!", e.x, e.y - 50, 30, { bold: true, col: RED }); } continue; }
     if (e.spitter || e.swooper) { if (e.mode !== "ko") (e.spitter ? spitter : swooper)(e); continue; }
+    if (e.baby) { if (e.mode !== "ko") babyBlob(e); continue; }
     if (e.snowman) { snowman(e); continue; }
     if (e.boss === "jail") { jailer(e); continue; }
     if (e.boss === "blob") { kingBlob(e); continue; }
@@ -3872,6 +3957,7 @@ function drawWorld() {
   if (fx.bubble > 0 && p.dead <= 0) { const k = fx.giant > 0 ? 1.85 : 1; g.globalAlpha = 0.25; ring(p.x, p.y - 36 * k, 48 * k, { fill: "#bfe3f2", col: BLUE, w: 1, seed: 236 }); g.globalAlpha = 0.8; ring(p.x, p.y - 36 * k, 48 * k, { col: BLUE, w: 2.4, seed: 236 }); pencil([[p.x - 26 * k, p.y - 54 * k], [p.x - 14 * k, p.y - 68 * k]], { col: "#fbfdff", w: 5, seed: 237 }); g.globalAlpha = 1; }
   if (p.bowTime > 0 && p.dead <= 0) bowShape(p.x + p.dir * 17, p.y - 42, 0.9, 0, p.dir);
   if (p.guard > 0 && p.dead <= 0) { const k = p.guard < 0.6 && Math.floor(time * 14) % 2; if (!k) { g.globalAlpha = 0.35; ring(p.x, p.y - 36, 50, { fill: "#a9c1e6", col: BLUE, w: 1, seed: 233 }); g.globalAlpha = 1; ring(p.x, p.y - 36, 50, { col: BLUE, w: 4, seed: 233 + boil() }); } }
+  for (const b of bridges) bridgeBombs(b);
   for (const b of bombs) bombShape(b.x, b.y, 0.95, true);
   for (const b of blasts) { const k = 1 - b.t / 0.35, pts = []; for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, q = (i % 2 ? 100 : 62) * (0.5 + k * 0.5); pts.push([b.x + Math.cos(a) * q, b.y + Math.sin(a) * q]); } g.globalAlpha = 1 - k * 0.8; pencil(pts, { close: true, fill: "#f7cf6b", col: RED, w: 4, seed: 234 }); g.globalAlpha = 1; }
   for (const a of arrows) { g.save(); g.translate(a.x, a.y); g.rotate(Math.atan2(a.vy, Math.abs(a.vx)) * Math.sign(a.vx)); arrowShape(0, 0, 1, Math.sign(a.vx)); g.restore(); }
