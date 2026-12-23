@@ -100,7 +100,13 @@ function readBank(q) {
 let bank = newBank();
 try { bank = readBank(JSON.parse(localStorage.getItem(SAVE))); } catch (e) { /* no saved game */ }
 function saveBank() { try { localStorage.setItem(SAVE, JSON.stringify(bank)); } catch (e) { /* can't save here */ } }
-const owned = k => Math.min(bank.up[k] || 0, SHOP[k].cost.length);
+const owned = k => Math.min(bank.up[k] || 0, SHOP[k].cost.length); // what you've bought
+// On each level you only use upgrades you could have had the first time you got there (level 5 = 4 levels beaten).
+// So nobody can bring a pile of hearts back to an early level. Everything you bought is still yours on the later ones.
+const allowed = (k, i) => UNLOCK_ALL ? SHOP[k].cost.length : SHOP[k].level.filter(n => n <= i).length;
+const gear = (k, i = level) => Math.min(owned(k), allowed(k, i)); // what you can use on level i (counting from 0)
+const trimmed = i => Object.keys(SHOP).some(k => gear(k, i) < owned(k)); // is anything put away on level i?
+const notYet = (k, text) => owned(k) ? `Your ${k === "bomb" ? "bombs work" : k + " works"} from level ${SHOP[k].level[0] + 1} on` : text;
 let megaSword = false; // the power-up sword in the boss level
 const FX = { // the timed power-ups: how long each lasts, and what it says
   giant: { time: TUNE.giantTime, big: "GIANT!", small: "Squash the little ones" },
@@ -111,7 +117,7 @@ const FX = { // the timed power-ups: how long each lasts, and what it says
 const fx = { giant: 0, magnet: 0, freeze: 0, bubble: 0 }; // seconds left on each
 let trapTime = 0; // the clock for fires, crocodiles and spiked balls (it stops during a freeze)
 let trySword = 0; // seconds left on the "try it" sword
-const stat = k => k === "sword" && megaSword ? Math.max(82, SHOP.sword.values[owned(k)]) : k === "sword" && trySword > 0 ? Math.max(66, SHOP.sword.values[owned(k)]) : SHOP[k].values[owned(k)];
+const stat = k => k === "sword" && megaSword ? Math.max(82, SHOP.sword.values[gear(k)]) : k === "sword" && trySword > 0 ? Math.max(66, SHOP.sword.values[gear(k)]) : SHOP[k].values[gear(k)];
 
 /* ============================================================
    2. LEVELS - add new levels to this list later, anywhere you like
@@ -1254,6 +1260,7 @@ function buy(k) {
   if (bank.coins < cost) { shop.msg = `You need ${cost - bank.coins} more coin${cost - bank.coins === 1 ? "" : "s"} for that`; return sfx.nope(); }
   bank.coins -= cost; bank.up[k] = n + 1; saveBank(); sfx.buy(); if (shop.fresh) shop.fresh = shop.fresh.filter(q => q !== k);
   shop.msg = k === "sword" && !n ? "You got a sword! Click to swing it" : k === "bow" && !n ? "You got a bow! Press E to shoot" : k === "bomb" && !n ? "You got bombs! Press Q to throw one" : k === "shield" && !n ? "You got a shield! Press F to block" : `${SHOP[k].name} upgraded!`;
+  if (gear(k, shop.next) <= n) shop.msg += ` (for level ${SHOP[k].level[n] + 1} and up)`;
 }
 // ---- pretend ads: watch the whole thing, get coins
 const AD_SECONDS = 10, AD_COINS = 40, ADS_PER_ROUND = 3; // a round ends when you beat a level or run out of lives
@@ -1264,7 +1271,7 @@ const beaten = () => UNLOCK_ALL ? 99 : LEVELS.filter(q => bank.done[q.id]).lengt
 // can upgrade number n (counting from 0) of item k be bought yet?
 const unlocked = (k, n) => SHOP[k].level[n] !== undefined && beaten() >= SHOP[k].level[n] && (k !== "hearts" || SHOP.hearts.values[n + 1] <= roundLimit());
 const heartLimit = () => { let n = 0; while (unlocked("hearts", n)) n++; return SHOP.hearts.values[n]; };
-const roundsToGo = () => (stat("hearts") + 1 - HEART_LIMIT) * ROUNDS_PER_HEART - (bank.rounds || 0); // until you can buy your next heart
+const roundsToGo = () => (SHOP.hearts.values[owned("hearts")] + 1 - HEART_LIMIT) * ROUNDS_PER_HEART - (bank.rounds || 0); // until you can buy your next heart
 function whyLocked(k, n) { // what to do to unlock it
   if (beaten() < SHOP[k].level[n]) { const m = SHOP[k].level[n] - beaten(); return `Beat ${m} more level${m === 1 ? "" : "s"}`; }
   return `${roundsToGo()} more round${roundsToGo() === 1 ? "" : "s"}`;
@@ -1386,17 +1393,17 @@ function faceThink(e, dx, dt, awake) {
 }
 let bombs = [], blasts = [];
 function throwBomb() {
-  if (!stat("bomb")) { if (!notice) notice = { big: "", small: "No bombs yet! Buy them in the shop", t: 1.6 }; return; }
+  if (!stat("bomb")) { if (!notice) notice = { big: "", small: notYet("bomb", "No bombs yet! Buy them in the shop"), t: 1.6 }; return; }
   if (p.bombWait > 0) return;
   p.bombWait = stat("bomb"); bombs.push({ x: p.x + p.dir * 14, y: p.y - 50, vx: p.dir * 330 + p.vx * 0.4, vy: -430, t: 1.25 }); sfx.jump();
 }
 function raiseShield() {
-  if (!stat("shield")) { if (!notice) notice = { big: "", small: "No shield yet! Buy one in the shop", t: 1.6 }; return; }
+  if (!stat("shield")) { if (!notice) notice = { big: "", small: notYet("shield", "No shield yet! Buy one in the shop"), t: 1.6 }; return; }
   if (p.guardWait > 0 || p.guard > 0) return;
-  p.guard = owned("shield") > 1 ? 3.2 : 2.2; p.guardWait = p.guard + stat("shield"); beep(300, 700, 0.2, "triangle", 0.1);
+  p.guard = gear("shield") > 1 ? 3.2 : 2.2; p.guardWait = p.guard + stat("shield"); beep(300, 700, 0.2, "triangle", 0.1);
 }
 function explode(b) {
-  const R = 100, near = (x, y) => Math.hypot(x - b.x, y - b.y) < R, hits = owned("bomb") > 1 ? 3 : 2;
+  const R = 100, near = (x, y) => Math.hypot(x - b.x, y - b.y) < R, hits = gear("bomb") > 1 ? 3 : 2;
   blasts.push({ x: b.x, y: b.y, t: 0.35 }); shake = 0.35; puff(b.x, b.y, 20, RED); beep(130, 35, 0.45, "sawtooth", 0.14); beep(90, 30, 0.5, "square", 0.08);
   shots.forEach(q => { if (near(q.x, q.y)) q.gone = true; }); shots = shots.filter(q => !q.gone);
   sea.forEach(q => { if (near(q.x, q.y)) q.gone = true; }); sea = sea.filter(q => !q.gone);
@@ -1490,7 +1497,7 @@ function blobThink(e, dx, dt, awake) {
 }
 let arrows = [];
 function shootBow() {
-  if (!stat("bow")) { if (!notice) notice = { big: "", small: "No bow yet! Buy one in the shop", t: 1.6 }; return; }
+  if (!stat("bow")) { if (!notice) notice = { big: "", small: notYet("bow", "No bow yet! Buy one in the shop"), t: 1.6 }; return; }
   if (p.bowWait > 0) return;
   p.bowWait = stat("bow"); p.bowTime = 0.28; arrows.push({ x: p.x + p.dir * 20, y: p.y - 42, vx: p.dir * 820, vy: -40, far: 0 }); beep(900, 300, 0.12, "triangle", 0.09);
 }
@@ -1634,7 +1641,7 @@ function startRound() {
 }
 const shieldUp = () => { const [every, up] = L.guard.shield; return G.ship.stun <= 0 && G.ship.clock % every > every - up; };
 // better gear helps here too: speed = faster throwing, sword = bigger rocks, jump = stronger yell
-const throwTime = () => 0.85 - owned("speed") * 0.08, rockSize = () => 17 + owned("sword") * 5;
+const throwTime = () => 0.85 - gear("speed") * 0.08, rockSize = () => 17 + gear("sword") * 5;
 function throwRock() {
   const x = G.you - 40, y = 300, T = 0.45 + Math.hypot(aim.x - x, aim.y - y) / 1700, g = 1300;
   G.rocks.push({ x, y, vx: (aim.x - x) / T, vy: (aim.y - y) / T - g * T / 2, g, spin: 0 }); G.reload = throwTime(); G.mouth = 0.25; sfx.swing();
@@ -1660,7 +1667,7 @@ function updateGuard(dt) {
     G.t += dt;
     if (aim.down && G.reload <= 0 && G.dizzy <= 0) throwRock();
     if (jumpPressed > 0 && G.yell <= 0 && G.dizzy <= 0) { G.yell = R.yellEvery; G.wind = 1; shake = 0.35; beep(110, 280, 0.9, "sawtooth", 0.1); }
-    if (G.wind > 0) { const k = (0.26 + owned("jump") * 0.03) * dt; S.q -= k; for (const f of G.rafts) f.q -= k; }
+    if (G.wind > 0) { const k = (0.26 + gear("jump") * 0.03) * dt; S.q -= k; for (const f of G.rafts) f.q -= k; }
     // the captain
     S.clock += dt; S.stun = Math.max(0, S.stun - dt); S.hop = Math.max(0, S.hop - dt);
     if (S.stun <= 0 && G.wind <= 0) S.q += (R.speed + R.faster * G.t / R.seconds) * dt;
@@ -2248,7 +2255,7 @@ function mystery() { // what's in the box?
 function collectThings(dt = 0) { // power-ups, hearts and coins
   for (const q of powerups) {
     q.away = Math.max(0, q.away - dt);
-    if (q.type === "trySword" && owned("sword")) continue; // you have your own
+    if (q.type === "trySword" && gear("sword")) continue; // you have your own
     if (q.away > 0 || Math.hypot(p.x - q.x, p.y - 35 - q.y) > 46) continue;
     const type = q.type === "mystery" ? mystery() : q.type;
     if (type === "duck") { q.away = 12; notice = { big: "A rubber duck!", small: "Quack. It does nothing.", t: 2 }; beep(700, 380, 0.16, "sawtooth", 0.07); beep(700, 380, 0.16, "sawtooth", 0.07, 0.24); puff(q.x, q.y, 14, GOLD); continue; }
@@ -2336,7 +2343,7 @@ function updatePlayer(dt) {
   p.bombWait = Math.max(0, (p.bombWait || 0) - dt); p.guardWait = Math.max(0, (p.guardWait || 0) - dt); p.guard = Math.max(0, (p.guard || 0) - dt);
   if (keys.KeyQ && alive) throwBomb();
   if (keys.KeyF && alive) raiseShield();
-  if (attackPressed && alive && !stat("sword")) { if (!notice) notice = { big: "", small: "No sword yet! Buy one in the shop", t: 1.6 }; }
+  if (attackPressed && alive && !stat("sword")) { if (!notice) notice = { big: "", small: notYet("sword", "No sword yet! Buy one in the shop"), t: 1.6 }; }
   else if (attackPressed && alive && p.swing > TUNE.swingCooldown) { p.swing = 0; p.swingId++; sfx.swing(); }
   attackPressed = false;
 
@@ -3290,7 +3297,7 @@ function drawShop() {
     write(q.name, tx, y + 32, 24, { bold: true, max: tw });
     const shut = cost !== undefined && !unlocked(k, n), hidden = shut && n === 0 && k !== "hearts";
     write(cost === undefined ? "Fully upgraded" : q.text[Math.min(n, q.text.length - 1)], tx, y + 56, 15, { max: tw });
-    if (q.cost.length > 5) write(`${stat(k)} of ${Math.max(stat(k), heartLimit())}`, tx, y + 83, 18, { bold: true, col: RED });
+    if (q.cost.length > 5) write(`${q.values[n]} of ${Math.max(q.values[n], heartLimit())}`, tx, y + 83, 18, { bold: true, col: RED });
     else for (let j = 0; j < q.cost.length; j++) { // one box per upgrade
       const bx = tx + (j - (q.cost.length - 1) / 2) * 27 - 9;
       pencil([[bx, y + 68], [bx + 18, y + 68], [bx + 18, y + 84], [bx, y + 84]], { close: true, fill: j < n ? "#f6c945" : PAPER, w: 2.2, seed: j + i * 5 });
@@ -3497,7 +3504,7 @@ function drawWorld() {
     pencil([[c.x, top], [c.x + 42, top + 13 + f], [c.x, top + 27]], { close: true, col: c.on ? RED : SOFT, fill: c.on ? "#dd6a5f" : PAPER, seed: 5 });
   }
   for (const q of gates) if (q.lift < 1 && seen(q.x - 50, 100)) gate(q);
-  for (const q of powerups) if (q.away <= 0 && !(q.type === "trySword" && owned("sword")) && seen(q.x - 25, 50)) powerIcon(q.x, q.y + Math.sin(time * 4) * 5, q.type, 1.1);
+  for (const q of powerups) if (q.away <= 0 && !(q.type === "trySword" && gear("sword")) && seen(q.x - 25, 50)) powerIcon(q.x, q.y + Math.sin(time * 4) * 5, q.type, 1.1);
   coins.forEach(q => {
     if (!seen(q.x - 12, 24)) return;
     const t = tunnels.find(t => inside(t, q.x, q.y)); if (t && t.show < 0.05) return;
@@ -3610,8 +3617,9 @@ function drawLevels() { // pick a level: one row for each theme, up to 10 in a r
       else if (bank.done[LEVELS[i].id]) pencil([[x + bw - 21, y + 23], [x + bw - 15, y + 30], [x + bw - 5, y + 14]], { col: GREEN, w: 4, seed: i + 420, amp: 0.5 }); // beaten
     });
   });
-  if (lockMsg.t > 0) write(lockMsg.text, VW / 2, 507, 25, { bold: true, col: RED });
-  else write(allDone() ? "You beat them all! Pick any level" : `Next: Level ${now + 1}, ${LEVELS[now].title}`, VW / 2, 507, 25, { bold: true });
+  if (trimmed(0)) write("On early levels you only use upgrades you could have had by then", VW / 2, 482, 17, { col: SOFT });
+  if (lockMsg.t > 0) write(lockMsg.text, VW / 2, 513, 25, { bold: true, col: RED });
+  else write(allDone() ? "You beat them all! Pick any level" : `Next: Level ${now + 1}, ${LEVELS[now].title}`, VW / 2, 513, 25, { bold: true });
 }
 function panel(title, lines, col) {
   g.fillStyle = "rgba(243,237,225,.72)"; g.fillRect(0, 0, VW, VH);
@@ -3685,7 +3693,7 @@ function draw() {
   }
   if (L.guard && state === "play" && (notice || playTime < 2.6)) { // backing, so words show up over the big face
     const big = playTime < 2.6, a = big ? Math.min(1, (2.6 - playTime) * 2) : Math.min(1, notice.t * 2), tall = big || (notice.big && notice.small);
-    g.globalAlpha = a * 0.94; pencil(big ? [[VW / 2 - 230, 80], [VW / 2 + 230, 78], [VW / 2 + 228, 188], [VW / 2 - 228, 186]] : [[VW / 2 - 250, 100], [VW / 2 + 250, 98], [VW / 2 + 248, tall ? 206 : 166], [VW / 2 - 248, tall ? 204 : 164]], { close: true, fill: "#fffaf0", w: 3, seed: 159 }); g.globalAlpha = 1;
+    g.globalAlpha = a * 0.94; pencil(big ? [[VW / 2 - 230, 80], [VW / 2 + 230, 78], [VW / 2 + 228, trimmed(level) ? 212 : 188], [VW / 2 - 228, trimmed(level) ? 210 : 186]] : [[VW / 2 - 250, 100], [VW / 2 + 250, 98], [VW / 2 + 248, tall ? 206 : 166], [VW / 2 - 248, tall ? 204 : 164]], { close: true, fill: "#fffaf0", w: 3, seed: 159 }); g.globalAlpha = 1;
   }
   if (notice && state === "play" && !(L.guard && playTime < 2.6)) {
     g.globalAlpha = Math.min(1, notice.t * 2);
@@ -3696,6 +3704,7 @@ function draw() {
   if (playTime < 2.6 && state === "play") {
     g.globalAlpha = Math.min(1, (2.6 - playTime) * 2);
     write(`Level ${level + 1}`, VW / 2, 110, 30); write(L.title, VW / 2, 164, 50, { bold: true });
+    if (trimmed(level)) write("Some of your upgrades are for later levels", VW / 2, 200, 20, { col: RED });
     g.globalAlpha = 1;
   }
   if (touch && state === "play") drawPads();
