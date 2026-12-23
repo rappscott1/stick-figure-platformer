@@ -211,7 +211,7 @@ const LEVELS = [{
   ],
   enemies: [
     { x: 880, y: 440, min: 770, max: 905 },
-    // carry = what he always drops when you beat him (it shows in a bubble over his head)
+    // carry = what he always drops when you beat him (it shows in a bubble over his head), also = a second thing he drops
     { x: 1400, y: 440, min: 1260, max: 1425, carry: "mystery" },
     { x: 2980, y: 440, min: 2850, max: 3080, carry: "heart" },
     { x: 3190, y: 440, min: 3100, max: 3215, carry: "trySword" },
@@ -471,11 +471,11 @@ const LEVELS = [{
   enemies: [
     { x: 420, y: 440, min: 340, max: 510 }, { x: 660, y: 440, min: 580, max: 730, carry: "boost" },
     { x: 1430, y: 440, min: 1330, max: 1520, carry: "shieldFix" },
-    { x: 1730, y: -360, min: 1730, max: 1730, spitter: true, fire: true, reach: 130, carry: "mystery" }, { x: 1380, y: -610, min: 1240, max: 1440, swooper: true, pup: true, reach: 280, carry: "heart" },
-    { x: 1740, y: -1160, min: 1650, max: 1830, big: true, hp: 3, carry: "tryWings" },
+    { x: 1730, y: -360, min: 1730, max: 1730, spitter: true, fire: true, reach: 130, carry: "mystery" }, { x: 1380, y: -610, min: 1240, max: 1440, swooper: true, pup: true, reach: 280, carry: "heart", also: "shieldFix" },
+    { x: 1740, y: -1160, min: 1650, max: 1830, big: true, hp: 3, carry: "tryWings", also: "shieldFix" },
     { x: 1250, y: -1560, min: 1250, max: 2140, big: true, hp: 10, boss: "dragon", name: "THE DRAGON", arena: [1150, 2225] },
     // egg = hatches into a baby dragon when you come close (you can bonk it before it does)
-    { x: 1865, y: 40, min: 1862, max: 1945, baby: true, pup: true, egg: true, hp: 0.5, carry: "heart" },
+    { x: 1865, y: 40, min: 1862, max: 1945, baby: true, pup: true, egg: true, hp: 0.5, carry: "heart", also: "shieldFix" },
     { x: 1865, y: -760, min: 1862, max: 1950, baby: true, pup: true, egg: true, hp: 0.5, carry: "shieldFix" },
     { x: 1555, y: -760, min: 1552, max: 1640, baby: true, pup: true, egg: true, hp: 0.5, carry: "heart" },
     { x: 1725, y: -1375, min: 1675, max: 1775, baby: true, pup: true, egg: true, hp: 0.5, carry: "goldHeart" },
@@ -502,7 +502,8 @@ const LEVELS = [{
   top: -1400,
   ground: [
     { x: -200, steps: [[300, -1000], ...stairs(300, -1000, 12), [1440, -520], ...stairs(1440, -520, 10), [2460, -120], ...stairs(2460, -120, 10), [3420, 280], ...stairs(3420, 280, 4), [3900, 440]] },
-    { x: 4000, steps: [[4130, 440], [4190, 400], [4250, 360], [4310, 320], [5000, 280], ...stairsUp(5000, 280, 12), [6260, -200]] },
+    // from here on some steps are so tall that you need your wings
+    { x: 4000, steps: [[4150, 440], [5120, 280], [5420, 110], [5700, -60], [6260, -200]] },
     // the broken stairs: every piece has a monster on it
     { x: 6370, steps: [[6610, -160]] }, { x: 6720, steps: [[6960, -80]] }, { x: 7070, steps: [[7310, 0]] },
     { x: 7420, steps: [[7560, 0], ...stairs(7560, 0, 11), [10200, 440]] }
@@ -514,8 +515,9 @@ const LEVELS = [{
     { from: 2095, to: 1390, speed: 120, every: 3.4, team: [["crawler", 0]] },
     { from: 2410, to: 3090, speed: 300, every: 3.6, team: [["roller", 0]] },
     { from: 3840, to: 3240, speed: 110, every: 8, team: [["big", 0], ["hopper", 4]] },
-    { from: 4940, to: 4350, speed: 135, every: 5, team: [["crawler", 0], ["big", 2.5]] },
-    { from: 5790, to: 5060, speed: 210, every: 3.4, team: [["roller", 0]] }, // rolling down at you
+    { from: 4930, to: 4480, speed: 125, every: 5.4, team: [["crawler", 0], ["big", 2.7]] }, // through the nursery
+    { from: 5385, to: 5215, speed: 80, every: 3.8, team: [["crawler", 0]] }, // the giant steps
+    { from: 5665, to: 5510, speed: 60, every: 3.6, team: [["hopper", 0]] },
     { from: 6575, to: 6405, speed: 80, every: 3.6, team: [["crawler", 0]] },
     { from: 6925, to: 6755, speed: 75, every: 4, team: [["crawler", 0]] },
     { from: 7275, to: 7105, speed: 80, every: 3.6, team: [["crawler", 0]] },
@@ -526,25 +528,34 @@ const LEVELS = [{
     { x: 3662, y: 522, w: 46 }, { x: 3650, y: 440, w: 70 }, { x: 6870, y: -80, w: 70 }, // ways out of the secret tunnels
     { x: 2180, y: -225, w: 70 }, { x: 2010, y: -320, w: 65, crumble: true }, { x: 1840, y: -415, w: 65, crumble: true }, { x: 1600, y: -500, w: 200 }, // hard climb
     { x: 5600, y: -310, w: 70 }, { x: 5430, y: -410, w: 65, crumble: true }, { x: 5180, y: -505, w: 210 }, // another one
+    { x: 4985, y: -745, w: 130 }, // a nest way up high: you need an extra pair of wings
     { x: 9385, y: 350, w: 50 }, { x: 9450, y: 305, w: 100 } // on top of the den
   ],
   dome: { x: 9500, y: 440, r: 135 },
   notInBox: ["giant"], // being a giant makes this level too easy, so the mystery box never gives it
-  powers: [{ x: 4220, y: 315, type: "mystery" }],
   spikes: [], pitSpikes: [[3900, 4000], [6260, 6370], [6610, 6720], [6960, 7070], [7310, 7420]],
-  checkpoints: [{ x: 1330, y: -520 }, { x: 2170, y: -120 }, { x: 4080, y: 440 }, { x: 4985, y: 280 }, { x: 6010, y: -200 }, { x: 7455, y: 0 }, { x: 8420, y: 440 }],
-  hearts: [{ x: 1290, y: -565 }, { x: 3180, y: 235 }, { x: 4900, y: 235 }, { x: 5900, y: -245 }, { x: 7480, y: -45 }, { x: 8350, y: 395 }, { x: 8470, y: 395 }],
+  checkpoints: [{ x: 1330, y: -520 }, { x: 2170, y: -120 }, { x: 4080, y: 440 }, { x: 5100, y: 280 }, { x: 6010, y: -200 }, { x: 7455, y: 0 }, { x: 8420, y: 440 }],
+  hearts: [{ x: 7480, y: -45 }], // nobody to beat around here
   // trap: this gate slams shut behind you when you walk into the boss's arena
-  gates: [{ x: 8560, y: 440, beat: [0], trap: true }, { x: 9350, y: 440, beat: [0] }],
+  gates: [{ x: 8560, y: 440, beat: [0], trap: true }, { x: 9350, y: 440, beat: [0] },
+    { x: 4345, y: 280, beat: [9, 10, 11, 12, 16], trap: true, wake: true, say: { big: "THE NURSERY!", small: "You woke the babies! Beat them all", t: 2.8 } }, { x: 4990, y: 280, beat: [9, 10, 11, 12, 16] }],
   enemies: [{ x: 9150, y: 440, min: 8640, max: 9270, big: true, hp: 4, boss: "mama", name: "MAMA MONSTER", arena: [8640, 9340] },
     // the soft ones: you can beat these. Spitters throw slime, swoopers dive at you
-    ...[[1230, -520], [3150, 280], [5880, -200], [8330, 440]].map(([x, y]) => ({ x, y, min: x, max: x, spitter: true })),
-    ...[[1590, -590], [3500, 120], [5400, -190], [7900, 30]].map(([x, y]) => ({ x, y, min: x - 90, max: x + 90, swooper: true, hp: 1 }))
+    ...[[1230, -520, "mystery"], [3150, 280, "shieldFix"], [5880, -200, "tryWings"], [8330, 440, "heart"]].map(([x, y, carry]) => ({ x, y, min: x, max: x, spitter: true, fire: x > 8000, carry })),
+    ...[[1590, -590, "heart"], [3500, 120, "heart"], [5400, -190], [7900, 30, "boost"]].map(([x, y, carry]) => ({ x, y, min: x - 90, max: x + 90, swooper: true, hp: 1, carry })),
+    // the nursery: bug = one of Mama's babies. They have no spikes yet
+    ...[[4540, "heart"], [4660, "trySword"], [4760], [4900, "heart"]].map(([x, carry]) => ({ x, y: 280, min: 4400, max: 4940, baby: true, bug: true, egg: true, hp: 0.5, carry })),
+    { x: 5050, y: -745, min: 5010, max: 5090, baby: true, bug: true, egg: true, hp: 0.5, carry: "goldHeart" },
+    // the ones Mama calls
+    { x: 8900, y: 440, min: 8660, max: 9250, mini: "mama", baby: true, bug: true, helper: true, hp: 0.3 },
+    { x: 9100, y: 440, min: 8660, max: 9250, mini: "mama", baby: true, bug: true, helper: true, hp: 0.3 },
+    { x: 4840, y: 280, min: 4430, max: 4930, big: true, hp: 3, carry: "shieldFix" } // the babysitter
   ],
   signs: [
     { x: 215, y: -1000, text: ["SPIKY? JUMP!", "soft? bop them!"] },
     { x: 2300, y: -120, text: ["BEHIND YOU!", "don't run, jump"] },
     { x: 3355, y: 280, text: ["HOPPERS!", "run under them"] },
+    { x: 4240, y: 280, text: ["NURSERY", "shh! sleeping"] }, { x: 5045, y: 280, text: ["GIANT STEPS!", "jump twice"] },
     { x: 6180, y: -200, text: ["BROKEN!", "time your jumps"] },
     { x: 8500, y: 440, text: ["MAMA!", "make her crash"] }
   ]
@@ -1853,6 +1864,7 @@ function dropLoot(e) {
   const under = (x, y) => { const tops = [...solids, ...plats.filter(s => !s.gone && !s.hill && !s.crumble && !s.time)].filter(s => x > s.x && x < s.x + s.w && s.y >= y - 30 && s.y < 640 + (L.deep || 0)).map(s => s.y); return tops.length ? Math.min(...tops) : null; };
   const here = pit ? null : under(x, e.y), at = here !== null ? { x, y: here } : { x: home.x, y: under(home.x, home.y) ?? home.y }; // never into a pit
   loot.push({ type, x: at.x, y: at.y - 70, land: at.y - 32, vy: -430, age: 0 });
+  if (e.also) { const x2 = [50, -50].map(d => at.x + d).find(x => under(x, at.y) === at.y) ?? at.x; loot.push({ type: e.also, x: x2, y: at.y - 70, land: at.y - 32, vy: -520, age: 0 }); }
 }
 function updateLoot(dt) {
   for (const q of loot) {
@@ -2035,7 +2047,7 @@ function updateBridges(dt) {
 // Baby blobs: little hops toward you. One sword hit or a bonk on the head pops them
 function babyThink(e, dx, dt) {
   e.vx = 0;
-  if (e.mode === "egg") { if (Math.abs(dx) < 200 && Math.abs(p.y - e.y) < 130 && p.dead <= 0) { e.mode = "hatch"; e.t = 0.9; beep(500, 900, 0.1, "square", 0.04); beep(500, 900, 0.1, "square", 0.04, 0.4); } return true; }
+  if (e.mode === "egg") { if (gates.some(q => q.wake && q.sprung && Math.abs(q.x - e.x) < 700) && Math.abs(p.y - e.y) < 260 || Math.abs(dx) < 200 && Math.abs(p.y - e.y) < 130 && p.dead <= 0) { e.mode = "hatch"; e.t = 0.9; beep(500, 900, 0.1, "square", 0.04); beep(500, 900, 0.1, "square", 0.04, 0.4); } return true; }
   if (e.mode === "hatch") { if (e.t <= 0) { puff(e.x, e.y - 18, 14, "#f3e6c0"); beep(700, 1500, 0.2, "square", 0.05); e.dir = Math.sign(dx) || 1; babyHop(e, e.x, 70, 0.6); } return true; }
   if (e.mode === "flutter") { e.y = Math.min(e.floor, e.y + 230 * dt); e.x += Math.sin(e.y / 28) * 60 * dt; e.dir = Math.sign(dx) || 1; if (e.y >= e.floor) { e.mode = "walk"; e.t = 0.5; } return true; }
   if (e.mini === "dragon" && e.mode === "walk" && enemies.some(q => q.boss === "dragon" && ["flame", "rise", "swoop"].includes(q.mode))) { e.t = Math.max(e.t, 0.4); return true; } // ducks while the big one is busy
@@ -2057,7 +2069,7 @@ function popBabies(e, n) { // they pop out of King Blob, away from you
 }
 // Half-beaten bosses call little helpers. One hit each, and they drop things in a fixed order, so luck can't spoil a fight.
 // spots = where they may pop up, most = how many at once. The next one comes 6 seconds later
-const LITTLE = { ninja: ["heart", "trySword"], mole: ["heart", "shieldFix"], dragon: ["tryBomb", "heart", "tryBomb", "shieldFix"] };
+const LITTLE = { ninja: ["heart", "trySword"], mole: ["heart", "shieldFix"], dragon: ["tryBomb", "heart", "tryBomb", "shieldFix"], mama: ["heart", "shieldFix"] };
 function callLittle(e, dt, spots, most = 1) {
   const crew = enemies.filter(q => q.mini), out = crew.filter(q => !["hidden", "ko"].includes(q.mode));
   if (out.length >= most || (e.callT = (e.callT === undefined ? 0.6 : e.callT) - dt) > 0) return;
@@ -3332,6 +3344,7 @@ function swoopThink(e, dx, dt) {
 // Mama Monster: too spiky to hit, until she charges into a gate and flips onto her back
 function mamaThink(e, dx, dt, awake) {
   const angry = e.hp <= 1; e.vx = 0;
+  if (awake && e.hp <= 3) callLittle(e, dt, [8720, 8850, 8980, 9110, 9220].filter(x => Math.abs(x - e.x) > 130), angry ? 2 : 1);
   if (e.mode === "walk") { // asleep, or waddling toward you
     if (!awake) { e.t = 0.8; return true; }
     e.dir = Math.sign(dx) || 1; e.vx = e.dir * 70; if (e.t <= 0) { e.mode = "windup"; e.t = angry ? 0.8 : 1; e.bounces = angry ? 1 : 0; beep(80, 140, 0.5, "sawtooth", 0.08); }
@@ -3772,7 +3785,7 @@ function updateEnemy(e, dt) {
   // bonk on the head
   if (p.vy > 60 && p.y < e.y - e.h * 0.55) {
     p.vy = keys.Space ? -700 : -520; p.jumping = false; knock(e, 0);
-  } else hurt(e.x, (e.mode === "hop" && !e.baby) || (e.shark && e.mode === "chomp") ? TUNE.bigHit : e.mini || e.pup && e.baby ? 0.5 : 1);
+  } else hurt(e.x, (e.mode === "hop" && !e.baby) || (e.shark && e.mode === "chomp") ? TUNE.bigHit : e.mini || (e.pup || e.bug) && e.baby ? 0.5 : 1);
 }
 const MOLE_DOOR = 1.8; // how much damage the mole's door can take
 function doorStops(e, dir, hit) { // did the mole's door stop you?
@@ -4637,12 +4650,23 @@ function dragonShape(x, y, d, o = {}) { // x, y = between his feet
   dragonHead(hx, hy, 1, o.open || 0, o);
   g.restore();
 }
+function babyBug(e) { // one of Mama's babies: round, soft and pink, with no spikes at all
+  const b = boil() + 980, hop = e.mode === "hop", sq = e.mode === "windup" ? 0.8 : 1, s = hop ? 3 : 0;
+  g.save(); g.translate(e.x, e.y); g.scale(e.dir, sq);
+  for (const x of [-11, 0, 11]) pencil([[x, -6], [x + (x < 0 ? -s : s), 0]], { w: 3.2, seed: b + x });
+  pencil([[-20, -5], [-21, -17], [-12, -29], [2, -33], [16, -28], [22, -15], [20, -5]], { close: true, fill: "#f0b8cc", w: 3, seed: b + 1 });
+  for (const x of [2, 12]) { pencil([[x, -31], [x + 3, -42 + s]], { w: 2, seed: b + x + 3 }); ring(x + 3, -44 + s, 3, { fill: "#b7a3cf", w: 1.6, seed: b + x + 4 }); }
+  for (const [x, y] of [[-12, -17], [-5, -25]]) ring(x, y, 3, { fill: "#e09ab5", w: 1.2, seed: b + y });
+  for (const x of [4, 15]) { ring(x, -20, 5.5, { fill: "#fffdf6", w: 1.8, seed: b + x + 5 }); g.fillStyle = INK; g.fillRect(x, -22, 3, 5); }
+  if (e.mode === "windup") pencil([[5, -11], [16, -11], [11, -5]], { close: true, fill: "#dd6a5f", w: 1.8, seed: b + 9 }); else pencil([[7, -10], [10, -8], [14, -10]], { w: 1.8, seed: b + 9, amp: 0.4 });
+  g.restore(); if (e.mode === "windup") write("!", e.x, e.y - 54, 28, { bold: true, col: RED });
+}
 function dragonEgg(e) {
   const w = e.mode === "hatch" ? Math.sin(time * 38) * 0.16 : Math.max(0, Math.sin(time * 1.3 + e.x)) ** 8 * Math.sin(time * 26) * 0.09;
   pencil([[e.x - 32, e.y - 9], [e.x - 14, e.y - 3], [e.x + 12, e.y - 5], [e.x + 31, e.y - 10], [e.x + 24, e.y], [e.x - 25, e.y]], { close: true, fill: "#c9a77c", col: "#7a5c3e", w: 2.6, seed: 870 }); // nest
   g.save(); g.translate(e.x, e.y - 4); g.rotate(w); const b = 872;
-  pencil([[-14, 0], [-19, -13], [-13, -32], [0, -42], [13, -32], [19, -13], [14, 0]], { close: true, fill: "#f3e6c0", col: SCALE2, w: 3, seed: b });
-  for (const [x, y, k] of [[-7, -13, 4], [7, -21, 5], [-2, -30, 3]]) ring(x, y, k, { fill: SCALE, col: SCALE2, w: 1.6, seed: b + k });
+  pencil([[-14, 0], [-19, -13], [-13, -32], [0, -42], [13, -32], [19, -13], [14, 0]], { close: true, fill: e.bug ? "#f3dfe8" : "#f3e6c0", col: e.bug ? "#8f5f96" : SCALE2, w: 3, seed: b });
+  for (const [x, y, k] of [[-7, -13, 4], [7, -21, 5], [-2, -30, 3]]) ring(x, y, k, { fill: e.bug ? "#b7a3cf" : SCALE, col: e.bug ? "#8f5f96" : SCALE2, w: 1.6, seed: b + k });
   if (e.mode === "hatch") pencil([[-17, -20], [-9, -14], [-3, -23], [4, -15], [10, -24], [17, -17]], { w: 2.6, seed: b + 8 });
   g.restore();
 }
@@ -5426,6 +5450,7 @@ function drawWorld() {
     if (e.spitter || e.swooper) { if (e.mode !== "ko") (e.spitter ? spitter : e.gull ? gull : e.owl ? owl : e.pup ? babyDragon : swooper)(e); continue; }
     if (e.ram || e.boss === "goat") { goatShape(e, e.ram ? 1 : 1.9, !e.ram); if (e.ram && e.hp < e.maxHp && e.hp > 0) for (let i = 0; i < e.maxHp; i++) heart(e.x + (i - 0.5) * 17, e.y - 84, 0.6, e.hp - i); continue; }
     if (e.pup) { if (e.mode !== "ko") (["egg", "hatch"].includes(e.mode) ? dragonEgg : babyDragon)(e); continue; }
+    if (e.bug) { if (e.mode !== "ko") (["egg", "hatch"].includes(e.mode) ? dragonEgg : babyBug)(e); continue; }
     if (e.mini) { if (e.mode !== "ko") { chomper(e.x, e.y, e.dir, { ninja: true, step: e.mode === "hop" ? 1.5 : 0, open: e.mode === "windup" ? 1 : 0.3, s: 0.62 }); if (e.mode === "windup") write("!", e.x + 24, e.y - 34, 24, { bold: true, col: RED }); } continue; }
     if (e.baby) { if (e.mode !== "ko") babyBlob(e); continue; }
     if (e.snowman) { snowman(e); continue; }
@@ -5461,7 +5486,8 @@ function drawWorld() {
   }
   for (const e of enemies) if (e.carry && !["ko", "fall", "hidden", "hide"].includes(e.mode) && seen(e.x - 40, 80)) { // what he's carrying
     const y = e.y - e.h - (e.mode === "ready" ? 78 : e.hp < e.maxHp || e.big ? 62 : 50) + Math.sin(time * 3 + e.x) * 3;
-    ring(e.x + 5, y + 32, 3, { fill: "#fbfdff", col: BLUE, w: 1.6, seed: 650 }); ring(e.x, y, 24, { fill: "#fbfdff", col: BLUE, w: 2, seed: 651 }); powerIcon(e.x, y, e.carry, 0.85);
+    ring(e.x + 5, y + 32, 3, { fill: "#fbfdff", col: BLUE, w: 1.6, seed: 650 });
+    [e.carry, e.also].forEach((k, i) => { if (!k) return; const x = e.x + (e.also ? i * 50 - 25 : 0); ring(x, y, 24, { fill: "#fbfdff", col: BLUE, w: 2, seed: 651 + i }); powerIcon(x, y, k, 0.85); });
   }
   for (const q of loot) {
     if (q.type === "smallHeart") { if (q.age < 7 || Math.floor(q.age * 8) % 2) heart(q.x, q.y + 6 + Math.sin(time * 4) * 3, 0.85); }
