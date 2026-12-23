@@ -65,22 +65,22 @@ const TUNE = {
 // "level" = how many levels you must have beaten before each upgrade shows up (0 = there from the start).
 // The prices are balanced: after each level, everything unlocked so far costs no more than
 // all the coins found up to then (not counting ads or replays). If you change coins or prices, check this again:
-//   after level     1    2    3    4    5    6    7    8    9    10
-//   coins so far    50   109  172  268  351  434  501  576  609  668
-//   shop so far     50   105  170  240  350  430  465  525  595  665
+//   after level     1    2    3    4    5    6    7    8    9    10   11
+//   coins so far    50   109  172  268  351  462  557  624  699  732  791
+//   shop so far     50   105  170  240  350  430  430  465  525  595  665
 // The bow waits until after level 5, because it makes the Big Boss too easy.
-// Beating 11 levels opens the champion upgrades, which take replays to afford.
+// Beating 12 levels opens the champion upgrades, which take replays to afford.
 const SHOP = {
-  sword:  { name: "Sword",  values: [0, 66, 82],           cost: [55, 60],      level: [2, 8],      text: ["Click to swing it!", "Longer reach"] },
+  sword:  { name: "Sword",  values: [0, 66, 82],           cost: [55, 60],      level: [2, 9],      text: ["Click to swing it!", "Longer reach"] },
   // arrows do half a heart of damage; the sword does a whole one (see bowHit)
-  bow:    { name: "Bow",    values: [0, 10, 6],            cost: [65, 70],      level: [5, 10],     text: ["Press E to shoot!", "Shoot faster"] },   // seconds between arrows
-  bomb:   { name: "Bomb",   values: [0, 6, 3.5],           cost: [45, 120],     level: [6, 11],     text: ["Press Q to throw", "Stronger, faster"] },  // seconds between bombs
-  shield: { name: "Shield", values: [0, 8, 6],             cost: [45, 120],     level: [5, 11],     text: ["Press F to block", "Lasts longer"] },       // seconds to recharge
-  jump:   { name: "Jump",   values: [130, 138, 146, 160],  cost: [25, 35, 100], level: [3, 6, 11],  text: ["Jump higher"] },   // height
-  speed:  { name: "Speed",  values: [210, 250, 290, 330],  cost: [25, 40, 100], level: [0, 4, 11],  text: ["Run faster"] },
+  bow:    { name: "Bow",    values: [0, 10, 6],            cost: [65, 70],      level: [5, 11],     text: ["Press E to shoot!", "Shoot faster"] },   // seconds between arrows
+  bomb:   { name: "Bomb",   values: [0, 6, 3.5],           cost: [45, 120],     level: [6, 12],     text: ["Press Q to throw", "Stronger, faster"] },  // seconds between bombs
+  shield: { name: "Shield", values: [0, 8, 6],             cost: [45, 120],     level: [5, 12],     text: ["Press F to block", "Lasts longer"] },       // seconds to recharge
+  jump:   { name: "Jump",   values: [130, 138, 146, 160],  cost: [25, 35, 100], level: [3, 6, 12],  text: ["Jump higher"] },   // height
+  speed:  { name: "Speed",  values: [210, 250, 290, 330],  cost: [25, 40, 100], level: [0, 4, 12],  text: ["Run faster"] },
   // from 2 hearts up to 20. Each one also has to be unlocked by playing rounds (see heartLimit)
-  hearts: { name: "Hearts", values: Array.from({ length: 19 }, (_, i) => 2 + i), cost: [25, 30, 35, ...Array.from({ length: 15 }, (_, i) => 50 + i * 10)], level: [0, 4, 7, ...Array(15).fill(11)], text: ["1 more heart"] },  // hits per life
-  lives:  { name: "Lives",  values: [2, 3, 4],             cost: [40, 70],      level: [3, 9],      text: ["1 more life"] }    // tries per level
+  hearts: { name: "Hearts", values: Array.from({ length: 19 }, (_, i) => 2 + i), cost: [25, 30, 35, ...Array.from({ length: 15 }, (_, i) => 50 + i * 10)], level: [0, 4, 8, ...Array(15).fill(12)], text: ["1 more heart"] },  // hits per life
+  lives:  { name: "Lives",  values: [2, 3, 4],             cost: [40, 70],      level: [3, 10],      text: ["1 more life"] }    // tries per level
 };
 const SAVE = "battleRoyaleSave";
 // done = levels beaten, open = levels reached, got = coins already picked up. All three go by level id, so levels can move around
@@ -461,19 +461,79 @@ const LEVELS = [{
     { x: 9385, y: 350, w: 50 }, { x: 9450, y: 305, w: 100 } // on top of the den
   ],
   dome: { x: 9500, y: 440, r: 135 },
-  powers: [{ x: 275, y: -1045, type: "giant" }, { x: 4220, y: 315, type: "mystery" }],
+  notInBox: ["giant"], // being a giant makes this level too easy, so the mystery box never gives it
+  powers: [{ x: 4220, y: 315, type: "mystery" }],
   spikes: [], pitSpikes: [[3900, 4030], [6260, 6370], [6610, 6720], [6960, 7070], [7310, 7420]],
   checkpoints: [{ x: 2170, y: -120 }, { x: 4080, y: 440 }, { x: 6010, y: -200 }, { x: 8420, y: 440 }],
   hearts: [{ x: 1290, y: -565 }, { x: 3180, y: 235 }, { x: 5900, y: -245 }, { x: 8350, y: 395 }],
   // trap: this gate slams shut behind you when you walk into the boss's arena
   gates: [{ x: 8560, y: 440, beat: [0], trap: true }, { x: 9350, y: 440, beat: [0] }],
-  enemies: [{ x: 9150, y: 440, min: 8640, max: 9270, big: true, hp: 5, boss: "mama", name: "MAMA MONSTER", arena: [8640, 9340] }],
+  enemies: [{ x: 9150, y: 440, min: 8640, max: 9270, big: true, hp: 5, boss: "mama", name: "MAMA MONSTER", arena: [8640, 9340] },
+    // the soft ones: you can beat these. Spitters throw slime, swoopers dive at you
+    ...[[1230, -520], [1770, -280], [3150, 280], [4780, 280], [5880, -200], [7530, 0], [8330, 440]].map(([x, y]) => ({ x, y, min: x, max: x, spitter: true })),
+    ...[[700, -900], [1590, -590], [3500, 120], [4560, 90], [5400, -190], [6840, -250], [7900, 30]].map(([x, y]) => ({ x, y, min: x - 90, max: x + 90, swooper: true, hp: 1 }))
+  ],
   signs: [
-    { x: 215, y: -1000, text: ["MONSTERS!", "jump over them"] },
+    { x: 215, y: -1000, text: ["SPIKY? JUMP!", "soft? bop them!"] },
     { x: 2300, y: -120, text: ["BEHIND YOU!", "don't run, jump"] },
     { x: 3355, y: 280, text: ["HOPPERS!", "run under them"] },
     { x: 6180, y: -200, text: ["BROKEN!", "time your jumps"] },
     { x: 8500, y: 440, text: ["MAMA!", "make her crash"] }
+  ]
+}, {
+  // Dungeon Break: colored keys open the matching doors. Friends you free from cages help in the boss fight
+  notInBox: ["freeze"], // too good here
+  dungeon: 5690, // the dungeon wall ends here, and it's daylight after that
+  dig: 160,
+  tunnels: [{ x: 3560, y: 462, w: 300, h: 138 }, { x: 3790, y: 440, w: 70, h: 24, part: true }],
+  id: "dungeon", theme: "castle", title: "Dungeon Break", song: 13,
+  coins: [ // [x, floor, how many]
+    [560, 440, 1], [665, 345, 1], [820, 255, 1], [1230, 440, 2], [1440, 440, 1], [1780, 440, 1], [1900, 100, 1], [2385, 345, 1], [2810, 430, 1], [3420, 400, 1], [3790, 345, 1], [3930, 255, 1],
+    // secret stashes
+    [1155, -170, 6], [3600, 600, 2]
+  ],
+  exit: 5850, exitY: 440,
+  start: { x: 90, y: 440 },
+  width: 6100,
+  top: -420,
+  ground: [
+    { x: -200, steps: [[1290, 440]] }, { x: 1395, steps: [[2060, 440]] }, { x: 2190, steps: [[2700, 440]] }, { x: 3560, steps: [[6800, 440]] }
+  ],
+  platforms: [
+    { x: 640, y: 345, w: 90 }, { x: 800, y: 255, w: 90 }, { x: 640, y: 165, w: 90 }, { x: 390, y: 165, w: 170 }, { x: 960, y: 165, w: 110 },
+    { x: 2080, y: 400, w: 90, dx: 0, dy: -300, time: 5 }, { x: 1560, y: 100, w: 440 }, // lift to the blue key
+    { x: 1455, y: 10, w: 65 }, { x: 1320, y: -80, w: 65, crumble: true }, { x: 1145, y: -170, w: 230 }, // hard climb
+    { x: 2350, y: 345, w: 80 }, { x: 2470, y: 250, w: 110 },
+    { x: 2780, y: 430, w: 80 }, { x: 2950, y: 400, w: 85, crumble: true }, { x: 3110, y: 370, w: 90, dx: 110, dy: 0, time: 3.4 }, { x: 3390, y: 400, w: 80 },
+    { x: 3802, y: 522, w: 46 }, { x: 3790, y: 440, w: 70 }, // way out of the secret cell
+    { x: 3760, y: 345, w: 80 }, { x: 3900, y: 255, w: 80 }, { x: 4040, y: 165, w: 120 }
+  ],
+  // x, y = the floor under the key. "from" = one of these guards is carrying it (counted from 0, a different one each game)
+  keys: [{ color: "red", x: 440, y: 165 }, { color: "blue", x: 1690, y: 100 }, { color: "gold", from: [5, 6, 7] }],
+  cages: [{ x: 330, y: 440 }, { x: 1015, y: 165 }, { x: 1605, y: 100 }, { x: 2530, y: 250 }, { x: 3720, y: 600 }, { x: 4105, y: 165 }],
+  balcony: [4720, 5400, 262], // where the friends you freed stand in the boss fight
+  hangers: [{ x: 1450, y: 170, dy: 255, time: 2.6 }, { x: 1525, y: 170, dy: 255, time: 3.1 }],
+  fires: [{ x: 1650, y: 440, w: 75, late: 0 }],
+  balls: [{ x: 1790, y: -145, len: 190, swing: 0.75, time: 2.8 }, { x: 2905, y: 150, len: 210, swing: 0.72, time: 2.7 }, { x: 3345, y: 130, len: 212, swing: 0.65, time: 2.7, late: 1.1 }],
+  spikes: [], pitSpikes: [[1290, 1395], [2060, 2190], [2700, 3560]],
+  checkpoints: [{ x: 1200, y: 440 }, { x: 2310, y: 440 }, { x: 3650, y: 440 }, { x: 4425, y: 440 }],
+  hearts: [{ x: 1960, y: 55 }, { x: 2650, y: 395 }, { x: 4385, y: 395 }],
+  powers: [{ x: 3705, y: 395, type: "mystery" }],
+  gates: [
+    { x: 1130, y: 440, lock: "red", beat: [] }, { x: 2250, y: 440, lock: "blue", beat: [] }, { x: 4330, y: 440, lock: "gold", beat: [] },
+    { x: 4510, y: 440, beat: [8], trap: true, say: { big: "The Jailer!", small: "Too much armor! Drop his own cages on him", t: 2.8 } }, { x: 5600, y: 440, beat: [8] }
+  ],
+  enemies: [
+    { x: 560, y: 440, min: 480, max: 660 }, { x: 890, y: 440, min: 790, max: 1000 },
+    { x: 1880, y: 100, min: 1760, max: 1960 }, { x: 1900, y: 440, min: 1790, max: 2020 },
+    { x: 2540, y: 440, min: 2440, max: 2640, big: true },
+    { x: 3920, y: 440, min: 3880, max: 3990 }, { x: 4060, y: 440, min: 4010, max: 4120 }, { x: 4210, y: 440, min: 4150, max: 4270, big: true },
+    { x: 5250, y: 440, min: 4560, max: 5550, big: true, hp: 10, boss: "jail", name: "THE JAILER", arena: [4515, 5595] }
+  ],
+  signs: [
+    { x: 190, y: 440, text: ["DUNGEON", "find the keys"] },
+    { x: 1840, y: 440, text: ["BLUE KEY", "ride the lift"] },
+    { x: 3600, y: 440, text: ["GOLD KEY", "a guard has it"] }
   ]
 }, {
   dig: 160,
@@ -502,7 +562,7 @@ const LEVELS = [{
   spikes: [], pitSpikes: [[1000, 1480], [2300, 3200], [4200, 5300]],
   checkpoints: [{ x: 2225, y: 440 }, { x: 4070, y: 440 }],
   hearts: [{ x: 1560, y: 395 }, { x: 3480, y: 395 }, { x: 4140, y: 395 }],
-  powers: [{ x: 675, y: 395, type: "mystery" }],
+  powers: [{ x: 675, y: 395, type: "boost" }],
   gates: [{ x: 2160, y: 440, h: 380, beat: [2] }, { x: 3410, y: 440, beat: [3] }, { x: 4010, y: 440, beat: [5, 6] }, { x: 5590, y: 440, beat: [4] }],
   enemies: [
     { x: 520, y: 440, min: 430, max: 620 }, { x: 830, y: 440, min: 730, max: 930 },
@@ -1163,6 +1223,21 @@ const SONGS = [{ // level 1
   chordsA: [[0, 3, 7], [5, 8, 12], [-2, 2, 5], [0, 3, 7]],
   chordsB: [[-4, 0, 3], [-2, 2, 5], [0, 3, 7], [-5, -1, 2]],
   song: ["build", "dropA", "chill", "dropB", "build", "dropB", "dropA"]
+}, { // Dungeon Break: creeping past the guards
+  bpm: 144, root: 155.56, volume: 0.5,
+  tuneA: [
+    "12 . . . 15 . 12 . . 11 . 12 . . 7 .",
+    "12 . . . 15 . 18 . . 17 . 15 . . 12 .",
+    "8 . . . 12 . 15 . . 14 . 12 . . 8 .",
+    "7 . . . 11 . 14 . . 17 . 14 . . 11 ."],
+  tuneB: [
+    "24 . 19 . 15 . 19 . 24 . . 23 . 24 . .",
+    "27 . 24 . 20 . 24 . 27 . . 26 . 24 . .",
+    "29 . 24 . 20 . 24 . 29 . . 27 . 24 . .",
+    "26 . 23 . 19 . 23 . 26 . . 29 . 26 . ."],
+  chordsA: [[0, 3, 7], [0, 3, 7], [-4, 0, 3], [-5, -1, 2]],
+  chordsB: [[0, 3, 7], [-4, 0, 3], [5, 8, 12], [-5, -1, 2]],
+  song: ["build", "dropA", "chill", "dropA", "build", "dropB", "dropB"]
 }];
 let MUSIC, TUNES, STEP;
 function pickSong(i) {
@@ -1328,7 +1403,7 @@ function startFresh() { // wipes coins and upgrades, but asks first
 function earn(n, x, y) { bank.coins += n; earned += n; floats.push({ x, y, t: 1, text: "+" + n }); saveBank(); sfx.coin(); }
 function payFor(e) { // each enemy pays once per try at the level
   const i = enemies.indexOf(e); if (paid[i]) return;
-  paid[i] = true; earn(["king", "mama", "face", "snow", "shadow", "ufo", "squid"].includes(e.boss) ? TUNE.bigBossCoins : e.boss || e.big ? TUNE.bossCoins : TUNE.enemyCoins, e.x, e.y - e.h);
+  paid[i] = true; earn(["king", "mama", "face", "snow", "shadow", "ufo", "squid", "jail"].includes(e.boss) ? TUNE.bigBossCoins : e.boss || e.big ? TUNE.bossCoins : TUNE.enemyCoins, e.x, e.y - e.h);
 }
 let boat = null, sea = [];
 const sailing = () => boat && boat.go;
@@ -1521,6 +1596,100 @@ function updateArrows(dt) {
     }
   }
   arrows = arrows.filter(a => !a.gone);
+}
+// ---- Dungeon Break: keys, caged friends, and the Jailer who drops cages
+let dkeys = [], friends = [], cages = [], tossT = 0;
+const KEY_COLORS = { red: "#d8493d", blue: "#4f7fc4", gold: "#f0b429" };
+const hasKey = c => dkeys.some(k => k.color === c && k.got);
+const CAGE_HANG = 215; // height of a cage before it falls
+function dropCage(x, track) { cages.push({ x: Math.max(4545, Math.min(5565, x)), y: CAGE_HANG, vy: 0, t: 0, track, mode: "hang" }); }
+function updateDungeon(dt) {
+  for (const k of dkeys) if (!k.got) {
+    if (k.from && !k.out) {
+      const e = enemies[k.who]; if (e.mode !== "ko") continue;
+      k.out = true; k.x = e.x; k.y = 440; sfx.power(); notice = { big: "He had the key!", small: "", t: 1.6 };
+    }
+    if (p.dead <= 0 && Math.abs(p.x - k.x) < 36 && Math.abs(p.y - k.y) < 56) {
+      k.got = true; sfx.power(); puff(k.x, k.y - 35, 14, GOLD); notice = { big: `${k.color[0].toUpperCase() + k.color.slice(1)} key!`, small: `Find the ${k.color} door`, t: 2 };
+    }
+  }
+  friends.forEach((q, i) => {
+    if (q.free) { q.t += dt; return; }
+    if (p.dead > 0 || Math.abs(p.x - q.x) > 44 || Math.abs(p.y - q.y) > 40) return;
+    q.free = true; q.t = 0; sfx.gate(); sfx.flag(); puff(q.x, q.y - 45, 16, GOLD);
+    const id = "friend" + i, got = bank.got[L.id] = bank.got[L.id] || []; if (!got.includes(id)) { got.push(id); earn(2, q.x, q.y - 110); } // pays the first time only
+    const n = friends.filter(f => f.free).length; notice = { big: "Friend free!", small: n === friends.length ? "That's everyone! They'll drop a cage on the boss" : `${n} of ${friends.length}. They will help you with the boss`, t: 2.2 };
+  });
+  for (const q of gates) if (q.lock && !q.open && q.bump > 0 && !notice) notice = { big: "Locked!", small: `Find the ${q.lock} key`, t: 1.5 };
+  for (const h of pickups) if (h.toss && !h.got) { h.vy += 700 * dt; h.y = Math.min(405, h.y + h.vy * dt); h.x += h.y < 405 ? h.vx * dt : 0; }
+  const e = enemies.find(q => q.boss === "jail");
+  if (e.awake && e.mode !== "ko") { // your friends help from the balcony, once each per fight
+    tossT -= dt;
+    if (tossT <= 0 && p.hp <= Math.ceil(stat("hearts") / 2) && p.dead <= 0) {
+      const f = friends.find(q => q.free && !q.helped);
+      if (f) { f.helped = true; f.wave = 1; tossT = 7; const x = friendSpot(f); pickups.push({ x, y: L.balcony[2] - 40, got: false, toss: true, vy: -120, vx: Math.max(-160, Math.min(160, (p.x - x) * 0.9)) }); sfx.heart(); notice = { big: "", small: "A friend threw you a heart!", t: 1.6 }; }
+    }
+    if (friends.every(q => q.free) && !e.gift && e.seen > 6 && e.mode === "walk") { e.gift = true; cages.push({ x: e.x, y: CAGE_HANG, vy: 0, t: 0.8, mode: "hang", gift: true }); notice = { big: "Friends to the rescue!", small: "They dropped a cage on him", t: 2 }; }
+  }
+  for (const c of cages) {
+    c.t += dt;
+    if (c.mode === "hang") {
+      if (c.gift) c.x = e.x; else if (c.track && c.t < 0.8 && p.dead <= 0) c.x += Math.max(-420 * dt, Math.min(420 * dt, Math.max(4545, Math.min(5565, p.x)) - c.x));
+      if (c.t > (e.raged ? 0.98 : 1.08)) { c.mode = "fall"; beep(700, 200, 0.35, "sine", 0.07); }
+    } else if (c.mode === "fall") {
+      c.vy += 2600 * dt; c.y = Math.min(440, c.y + c.vy * dt);
+      if (!c.gift && p.dead <= 0 && !p.caged && c.y > p.y - 50 && c.y - 120 < p.y && Math.abs(p.x - c.x) < 42 && p.safe <= 0) {
+        const block = p.guard > 0 || p.shield > 0; hurt(c.x - 1);
+        if (!block && p.dead <= 0) { p.caged = 4; p.cagedT = 2.6; p.x = c.x; p.vx = p.vy = 0; p.stun = 0; c.on = "you"; notice = { big: "Caught!", small: "", t: 1 }; }
+      }
+      if (c.y >= 440) {
+        c.mode = "down"; c.t = 0; shake = 0.25; beep(140, 50, 0.3, "square", 0.1); puff(c.x, 436, 12, INK);
+        if (!["ko", "burst", "stuck"].includes(e.mode) && Math.abs(e.x - c.x) < 62) {
+          e.mode = "stuck"; e.t = e.raged ? 2.1 : 2.6; e.taken = 0; e.inv = 0; e.chain = null; e.x = c.x; e.vx = 0; c.on = "him"; sfx.gate(); if (!c.gift && !e.caughtOnce) notice = { big: "Got him!", small: "Hit him now!", t: 1.5 }; e.caughtOnce = true;
+        }
+      }
+    }
+    if (e.mode === "ko" && c.on !== "you") c.gone = true; // the fight is over
+    if (c.on === "you") { c.y = p.y; if (!p.caged) c.gone = true; }
+    else if (c.on === "him") { if (e.mode !== "stuck") c.gone = true; }
+    else if (c.mode === "down" && c.t > 0.7) c.gone = true;
+    if (c.gone) puff(c.x, c.y - 60, 10, INK);
+  }
+  cages = cages.filter(c => !c.gone);
+}
+const friendSpot = f => { const [a, b] = L.balcony, i = friends.indexOf(f); return a + 60 + i * (b - a - 120) / (friends.length - 1); };
+// The Jailer: nothing gets through his armor until one of his own cages lands on him.
+// He swings a ball on a chain (jump it twice!) and calls cages down on you, so stand close and then run
+const chainX = e => e.x + e.chain.d * e.chain.far;
+function jailThink(e, dx, dt, awake) {
+  e.vx = 0;
+  if (e.mode === "stuck") { if (e.t <= 0 || e.taken >= 2) jailBurst(e); return true; }
+  if (e.mode === "burst") { if (e.t <= 0) { e.mode = "walk"; e.cool = 0.5; } return true; }
+  if (!awake) { e.mode = "walk"; e.cool = 1.2; e.chain = null; return true; }
+  e.seen = (e.seen || 0) + dt;
+  const walk = e.raged ? 175 : 140, ad = Math.abs(dx);
+  if (e.mode === "walk") {
+    e.dir = Math.sign(dx) || 1; if (ad > 30) e.vx = e.dir * walk;
+    if (e.cool <= 0) {
+      const plan = e.raged ? ["cage", "ball", "cage"] : ["cage", "ball"], move = plan[e.round++ % plan.length];
+      if (move === "cage") { e.cool = e.raged ? 1.9 : 2.3; e.called = 0.7; dropCage(p.x, true); if (e.raged) dropCage(p.x + (Math.sign(p.vx) || -e.dir) * 190, false); beep(1200, 1700, 0.18, "square", 0.05); }
+      else { e.mode = "windup"; e.t = e.raged ? 0.5 : 0.65; e.swings = e.raged ? 2 : 1; }
+    }
+  } else if (e.mode === "windup" && e.t <= 0) { // the ball starts slow, so there is time to jump even up close
+    e.mode = "chain"; e.chain = { d: e.dir, far: 40, back: false }; sfx.swing(); beep(160, 80, 0.25, "sawtooth", 0.07);
+  } else if (e.mode === "chain") {
+    const c = e.chain, v = c.v = Math.min(e.raged ? 640 : 540, (c.v || 130) + 1500 * dt); c.far += (c.back ? -v : v) * dt;
+    if (!c.back && c.far > 430) { c.back = true; beep(120, 220, 0.2, "sawtooth", 0.06); }
+    if (p.dead <= 0 && overlap({ x: chainX(e) - 19, y: e.floor - 40, w: 38, h: 38 }, box(p))) hurt(chainX(e), TUNE.bigHit);
+    if (c.back && c.far < 30) { e.chain = null; if (--e.swings > 0) { e.mode = "windup"; e.t = 0.35; e.dir = Math.sign(dx) || 1; } else { e.mode = "walk"; e.cool = e.raged ? 0.4 : 0.7; } }
+  }
+  e.called = Math.max(0, (e.called || 0) - dt);
+  return true;
+}
+function jailBurst(e) {
+  e.mode = "burst"; e.t = 0.55; e.inv = 0.6; shake = 0.3; beep(90, 260, 0.35, "sawtooth", 0.1); puff(e.x, e.y - 60, 20, INK);
+  if (Math.abs(p.x - e.x) < 130 && Math.abs(p.y - e.y) < 160 && p.dead <= 0) { p.vx = (Math.sign(p.x - e.x) || 1) * 420; p.vy = -260; p.ground = false; p.stun = 0.25; }
+  if (e.hp <= 6 && !e.raged) { e.raged = true; notice = { big: "The Jailer is angry!", small: "Two cages at once", t: 1.8 }; }
 }
 // ---- crocodiles that leap out of the water, and swinging spiked balls
 let crocs = [];
@@ -1907,6 +2076,8 @@ function load(i) {
     const id = `${x + k * 36}:${y}`; coins.push({ x: x + k * 36, y: y - 34, id, old: (bank.got[L.id] || []).includes(id) });
   }
   parts = (L.parts || []).map(q => ({ ...q, got: false })); (L.meteors || []).forEach(m => { m.n = 0; });
+  dkeys = (L.keys || []).map(k => ({ ...k, got: false, who: k.from && k.from[Math.floor(Math.random() * k.from.length)] }));
+  friends = (L.cages || []).map(q => ({ ...q, free: false, t: 0 }));
   people = (L.people || []).map(q => ({ ...q, saved: false, fly: 0 }));
   plats = L.platforms.map(s => ({ ...s, x0: s.x, y0: s.y, py: s.y, t: 0, fall: 0 }));
   if (L.boat) plats.push({ x: L.boat.x, y: L.boat.deck, w: L.boat.w, off: 0 }, { x: L.boat.x, y: 288, w: 66, off: 130 });
@@ -1920,13 +2091,14 @@ function load(i) {
 }
 function resetEnemies() {
   enemies = L.enemies.map(e => ({
-    ...e, w: e.boss === "squid" ? 50 : e.shark ? 86 : e.boss === "ufo" ? 160 : e.saucer ? 66 : e.boss === "blob" ? 84 : e.boss === "shadow" ? 30 : e.boss === "snow" ? 130 : e.boss === "face" ? 290 : e.boss === "mama" ? 92 : e.boss === "king" ? 100 : e.big ? 44 : 30, h: e.boss === "squid" ? 4 : e.shark ? 40 : e.boss === "ufo" ? 84 : e.saucer ? 40 : e.boss === "blob" ? 50 : e.boss === "shadow" ? 74 : e.boss === "snow" ? 235 : e.boss === "face" ? 370 : e.boss === "mama" ? 68 : e.boss === "king" ? 175 : e.big ? 100 : 68, inv: 0, hp: e.hp || (e.snowman ? 3 : e.big ? 4 : 2), maxHp: e.hp || (e.snowman ? 3 : e.big ? 4 : 2),
+    ...e, w: e.spitter ? 48 : e.swooper ? 46 : e.boss === "jail" ? 64 : e.boss === "squid" ? 50 : e.shark ? 86 : e.boss === "ufo" ? 160 : e.saucer ? 66 : e.boss === "blob" ? 84 : e.boss === "shadow" ? 30 : e.boss === "snow" ? 130 : e.boss === "face" ? 290 : e.boss === "mama" ? 92 : e.boss === "king" ? 100 : e.big ? 44 : 30, h: e.spitter ? 50 : e.swooper ? 32 : e.boss === "jail" ? 108 : e.boss === "squid" ? 4 : e.shark ? 40 : e.boss === "ufo" ? 84 : e.saucer ? 40 : e.boss === "blob" ? 50 : e.boss === "shadow" ? 74 : e.boss === "snow" ? 235 : e.boss === "face" ? 370 : e.boss === "mama" ? 68 : e.boss === "king" ? 175 : e.big ? 100 : 68, inv: 0, hp: e.hp || (e.snowman ? 3 : e.big ? 4 : 2), maxHp: e.hp || (e.snowman ? 3 : e.big ? 4 : 2),
     dir: -1, mode: e.trap || e.after || e.helper ? "hidden" : ["mole", "squid"].includes(e.boss) ? "hide" : "walk", t: ["mole", "squid"].includes(e.boss) ? 1 : 0, floor: e.y, cool: 1, plan: [], round: 0, vx: 0, step: 0, lastSwing: -1
   }));
   bombs = []; blasts = [];
   bridges = (L.bridges || []).map(b => ({ ...b, t: 0, plat: plats.find(q => q.x0 === b.x && q.bridge) })); bridges.forEach(b => { b.plat.gone = false; b.plat.fall = 0; });
   arrows = []; falling = []; jellies = (L.jellies || []).map(q => ({ ...q, sleep: 0 })); inked = 0; crocs = (L.crocs || []).map(c => ({ ...c, sleep: 0 })); ices = []; resetBoat();
   monsters = []; burrows = (L.burrows || []).map(b => ({ ...b, clock: b.every - 0.7 }));
+  cages = []; tossT = 3; dkeys.forEach(k => { if (!k.got) k.out = false; }); friends.forEach(q => { q.helped = false; }); pickups = pickups.filter(h => !h.toss);
   shots = []; doors.forEach(q => { if (!q.real) q.used = false; });
   // w and h make an invisible wall far taller than anyone can jump
   gates = L.gates.map(q => ({ ...q, open: false, lift: 0, bump: 0 }));
@@ -1965,7 +2137,7 @@ load(0);
 
 const gateBox = q => ({ x: q.x - 11, y: q.y - (q.h || 3000), w: 22, h: q.h || 3000 });
 const saved = () => people.filter(q => q.saved).length;
-const left = q => q.key ? (keyHit ? 0 : 1) : (parts[q.part] && !parts[q.part].got ? 1 : 0) + q.beat.filter(i => !["ko", "fall"].includes(enemies[i].mode)).length;
+const left = q => q.lock ? (hasKey(q.lock) && Math.abs(p.x - q.x) < 80 ? 0 : 1) : q.key ? (keyHit ? 0 : 1) : (parts[q.part] && !parts[q.part].got ? 1 : 0) + q.beat.filter(i => !["ko", "fall"].includes(enemies[i].mode)).length;
 const overlap = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
 const box = o => ({ x: o.x - o.w / 2, y: o.y - o.h, w: o.w, h: o.h }); // x,y = middle of the feet
 
@@ -2042,6 +2214,7 @@ function update(dt) {
   dark += ((inCave ? 1 : 0) - dark) * Math.min(1, dt * 3);
   updateShots(slow);
   if (L.space) updateMoon(slow);
+  if (L.dungeon) updateDungeon(slow);
   if (L.water) updateSea2(slow);
   if (ices.length) updateIces(slow);
   if (arrows.length) updateArrows(dt);
@@ -2139,6 +2312,33 @@ function updateShots(dt) {
   shots = shots.filter(s => !s.gone);
 }
 
+// Spitters sit still and lob slime at you. Swoopers hover, then dive down at you and back up
+function spitThink(e, dx, dt) {
+  e.vx = 0; e.dir = Math.sign(dx) || 1; e.cool -= dt;
+  if (e.mode === "ouch") { if (e.t <= 0) { e.mode = "walk"; e.cool = Math.max(e.cool, 0.4); } return true; }
+  if (e.mode === "walk") { if (e.cool <= 0 && Math.abs(dx) < 560 && Math.abs(p.y - e.y) < 420 && p.dead <= 0) { e.mode = "ready"; e.t = 0.55; } }
+  else if (e.t <= 0) {
+    const g = 900, T = 0.6 + Math.abs(dx) / 800, x = e.x + e.dir * 22, y = e.y - 40;
+    shots.push({ x, y, vx: (p.x - x) / T, vy: (p.y - 34 - y - g * T * T / 2) / T, g, far: 0, back: false, snow: true, slime: true });
+    beep(260, 130, 0.12, "sine", 0.1); e.mode = "walk"; e.cool = 1.7;
+  }
+  return true;
+}
+function swoopThink(e, dx, dt) {
+  e.vx = 0; e.cool -= dt; e.fly = (e.fly || 0) + dt;
+  if (e.mode === "ouch") { if (e.t <= 0) e.mode = "walk"; return true; }
+  if (e.mode === "walk") { // hover back and forth
+    if (e.x <= e.min) e.dir = 1; if (e.x >= e.max) e.dir = -1; e.x += e.dir * 75 * dt;
+    e.y += (e.floor + Math.sin(e.fly * 4) * 8 - e.y) * Math.min(1, dt * 4);
+    if (e.cool <= 0 && Math.abs(dx) < 240 && p.y > e.y + 20 && p.y - e.y < 330 && p.dead <= 0) { e.mode = "ready"; e.t = 0.5; e.dir = Math.sign(dx) || 1; beep(900, 1300, 0.12, "square", 0.04); }
+  } else if (e.mode === "ready" && e.t <= 0) { e.mode = "swoop"; e.t = 1; e.from = [e.x, e.y]; e.to = [p.x + Math.sign(dx) * 20, p.y - 16]; sfx.swing(); }
+  else if (e.mode === "swoop") {
+    const u = 1 - Math.max(0, e.t); e.x = e.from[0] + (e.to[0] - e.from[0]) * 2 * u; e.y = e.from[1] + (e.to[1] - e.from[1]) * Math.sin(u * 3.1416);
+    if (e.t <= 0) { e.mode = "walk"; e.cool = 1.5; }
+  }
+  return true;
+}
+
 // Mama Monster: too spiky to hit, until she charges into a gate and flips onto her back
 function mamaThink(e, dx, dt, awake) {
   const angry = e.hp <= 2; e.vx = 0;
@@ -2193,6 +2393,7 @@ function bossThink(e, dx, dt) {
   const angry = e.hp <= 2, awake = p.dead <= 0 && p.x > e.arena[0] && p.x < e.arena[1] && Math.abs(p.y - e.floor) < (L.space || L.water ? 900 : 260);
   e.cool -= dt; e.stunned = Math.max(0, (e.stunned || 0) - dt); e.awake = awake;
   e.inv = Math.max(0, e.inv - dt);
+  if (e.boss === "jail") return jailThink(e, dx, dt, awake);
   if (e.boss === "blob") return blobThink(e, dx, dt, awake);
   if (e.boss === "shadow") return shadowThink(e, dx, dt, awake);
   if (e.boss === "squid") return squidThink(e, dx, dt, awake);
@@ -2249,7 +2450,7 @@ function loseLife() {
 }
 
 function mystery() { // what's in the box?
-  const list = ["giant", "freeze", "bubble", "boost", "duck"]; if (coins.some(q => !q.old)) list.push("magnet");
+  const list = ["giant", "freeze", "bubble", "boost", "duck"].filter(k => !(L.notInBox || []).includes(k)); if (coins.some(q => !q.old)) list.push("magnet");
   return list[Math.floor(Math.random() * list.length)];
 }
 function collectThings(dt = 0) { // power-ups, hearts and coins
@@ -2297,6 +2498,10 @@ function updatePlayer(dt) {
   let move = 0;
   if (alive && p.stun <= 0) move = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
   if (move && p.swing > TUNE.swingTime) p.dir = move;
+  if (p.caged) { // stuck in a cage: mash jump to get out
+    if (jumpPressed > 0 || attackPressed) { p.caged--; jumpPressed = 0; attackPressed = false; shake = 0.08; beep(500, 800, 0.06, "square", 0.05); puff(p.x, p.y - 60, 4, INK); }
+    move = 0; p.vx = 0; if ((p.cagedT -= dt) <= 0 || p.caged <= 0 || !alive) { p.caged = 0; p.safe = Math.max(p.safe, 0.8); }
+  }
   if (p.stun <= 0) {
     const goal = move * stat("speed") * (boost > 0 ? TUNE.boostSpeed : 1) * (wet ? 0.9 : 1), d = goal - p.vx, m = TUNE.accel * dt;
     p.vx += Math.abs(d) < m ? d : Math.sign(d) * m;
@@ -2440,7 +2645,7 @@ function updateEnemy(e, dt) {
     return;
   }
   const dx = p.x - e.x, near = Math.abs(dx) < (e.boss ? 130 : e.big ? 230 : 180) && Math.abs(p.y - e.y) < 70 && p.dead <= 0;
-  if ((e.snowman && snowThink(e, dx, dt)) || (e.saucer && saucerThink(e, dx, dt)) || (e.boss && bossThink(e, dx, dt))) { /* busy */ }
+  if ((e.spitter && spitThink(e, dx, dt)) || (e.swooper && swoopThink(e, dx, dt)) || (e.snowman && snowThink(e, dx, dt)) || (e.saucer && saucerThink(e, dx, dt)) || (e.boss && bossThink(e, dx, dt))) { /* busy */ }
   else if (e.mode === "walk") {
     e.vx = e.dir * (e.big ? 55 : 70);
     if (e.x <= e.min) e.dir = 1;
@@ -2476,6 +2681,7 @@ function updateEnemy(e, dt) {
     if (p.vy > 60 && p.y < e.y - 14) { p.vy = -760; p.jumping = false; p.usedDouble = false; e.wob = 0.4; beep(180, 520, 0.2, "sine", 0.14); } else hurt(e.x, e.mode === "drop" ? (e.angry ? TUNE.furyHit : TUNE.bigHit) : e.mode === "hop" ? TUNE.bigHit : 1);
     return;
   }
+  if (e.boss === "jail" && (e.mode === "burst" || e.mode === "stuck" && (p.vy <= 60 || p.y >= e.y - e.h * 0.55))) return;
   if (e.boss === "mama") { // soft belly only when she is on her back
     if (e.mode !== "dizzy") { if (e.mode !== "getup") hurt(e.x); return; }
     if (p.vy <= 60) return;
@@ -2506,6 +2712,7 @@ function knock(e, dir, hit = 1) { // hit = how many hearts it takes off
   if (e.boss === "snow" && (e.shieldOn || e.mode === "rage")) { e.inv = 0.25; puff(e.x + e.dir * 80, e.y - 110, 7, BLUE); beep(1500, 1100, 0.08, "square", 0.05); p.vx = -(dir || p.dir) * 280; p.stun = 0.12; floats.push({ x: e.x, y: e.y - 250, t: 0.8, text: "Blocked!" }); return; }
   if (e.boss === "mama" && e.mode !== "dizzy") { puff(e.x, e.y - 70, 5, GOLD); beep(1500, 1100, 0.08, "square", 0.05); if (!notice) notice = { big: "", small: "Too spiky! Make her crash into a gate", t: 1.8 }; return; }
   if (e.boss === "squid" && e.mode !== "flop") return;
+  if (e.boss === "jail" && e.mode !== "stuck") { e.inv = 0.25; puff(e.x, e.y - 70, 5, GOLD); beep(1500, 1100, 0.08, "square", 0.05); if (dir) { p.vx = -dir * 260; p.stun = 0.12; } if (!notice) notice = { big: "", small: "Clang! Get a cage to land on him", t: 1.8 }; return; }
   if (e.boss === "ufo" && e.mode !== "dizzy") { puff(e.x, e.y - 40, 5, GOLD); beep(1500, 1100, 0.08, "square", 0.05); if (!notice) notice = { big: "", small: "Clang! Wait for a meteor to knock him down", t: 1.8 }; return; }
   e.hp -= hit; puff(e.x, e.y - e.h * 0.7, 7, INK); shake = 0.08;
   if (e.hp <= 0) { e.mode = "ko"; e.t = 0.35; if (e.boss === "snow") { e.y = e.floor; sendHelpersAway("ko"); } sfx.ko(); payFor(e); return; }
@@ -2514,6 +2721,7 @@ function knock(e, dir, hit = 1) { // hit = how many hearts it takes off
     e.inv = 0.5; e.combo = (e.combo || 0) + hit; if (e.combo >= SNOW_COMBO) { e.combo = 0; e.shieldOn = true; e.shieldT = e.hp <= 8 ? 2 : 1.7; beep(300, 500, 0.12, "triangle", 0.08); }
     p.vx = -(dir || p.dir) * 230; p.stun = 0.1; return;
   }
+  if (e.boss === "jail") { e.taken += hit; e.inv = 0.3; return; }
   if (e.boss === "mama") { getUp(e); return; }
   if (e.boss === "squid") { e.mode = "hide"; e.t = 0.8; e.ow = 0.5; return; }
   if (e.boss === "ufo") { e.mode = "rise"; e.t = 0.9; e.inv = 0.9; return; }
@@ -2975,6 +3183,23 @@ function mama(e) {
   if (e.mode === "windup") write("CHARGE!", e.x, e.y - 122, 30, { bold: true, col: RED });
   if (e.mode === "walk" && !e.awake) write("z z z", e.x + 30, e.y - 116 + Math.sin(time * 2) * 5, 22, { col: SOFT });
 }
+function spitter(e) { // round, soft, and full of slime
+  const b = boil() + 600, r = e.mode === "ready", k = r ? 1 + Math.sin(time * 40) * 0.05 : 1;
+  g.save(); g.translate(e.x, e.y); g.scale(e.dir * k, (r ? 1.12 : 1) * k);
+  pencil([[-24, 0], [-25, -20], [-15, -40], [2, -46], [18, -38], [24, -20], [24, 0]], { close: true, fill: "#f0d58a", w: 3, seed: 1 + b });
+  pencil([[14, -31], [32, -40], [36, -28], [19, -19]], { close: true, fill: "#e5b84f", w: 2.6, seed: 2 + b }); if (r) ring(38, -37, 8, { fill: "#f0c95a", col: GOLD, w: 2.4, seed: 3 });
+  for (const x of [-6, 9]) { ring(x, -34, 5, { fill: "#fffdf6", w: 2, seed: 4 + x }); g.fillStyle = INK; g.fillRect(x + 1, -36, 3, 4); }
+  for (const [x, y] of [[-14, -14], [-4, -9], [8, -12]]) ring(x, y, 2.4, { w: 1.6, col: GOLD, seed: 6 });
+  g.restore(); if (r) write("!", e.x, e.y - 64, 30, { bold: true, col: RED }); if (e.hp < e.maxHp) for (let i = 0; i < e.maxHp; i++) heart(e.x + (i - 0.5) * 17, e.y - 66, 0.6, e.hp - i);
+}
+function swooper(e) { // a bat with no spikes on its head
+  const b = boil() + 620, f = e.mode === "swoop" ? -14 : Math.sin((e.fly || 0) * 18) * 14;
+  g.save(); g.translate(e.x, e.y - 16); g.scale(e.dir, 1);
+  for (const d of [-1, 1]) pencil([[d * 9, -2], [d * 24, -10 - f], [d * 38, 2 - f], [d * 28, 4 - f * 0.5], [d * 20, 9], [d * 9, 7]], { close: true, fill: "#9db7d6", w: 2.6, seed: 5 + d + b });
+  ring(0, 0, 14, { fill: "#b9cde4", w: 2.8, seed: 8 + b }); for (const x of [-9, 7]) pencil([[x, -10], [x + 1, -20], [x + 7, -12]], { fill: "#9db7d6", w: 2.2, seed: x + 640 });
+  g.fillStyle = INK; g.fillRect(1, -5, 3, 5); g.fillRect(8, -5, 3, 5); pencil([[1, 5], [4, 9], [7, 5], [10, 8]], { w: 1.8, amp: 0.4 });
+  g.restore(); if (e.mode === "ready") write("!", e.x, e.y - 44, 30, { bold: true, col: RED });
+}
 function drawBurrows() {
   for (const b of burrows) for (const x of b.den ? [b.to] : [b.from, b.to]) if (seen(x - 45, 90)) {
     const y = floorAt(x), j = b.soon && x === b.from ? Math.sin(time * 60) * 2.5 : 0;
@@ -3382,10 +3607,84 @@ function gate(q) { // iron bars that slide up into the sky
   // sign showing how many enemies are left
   pencil([[-46, -218], [45, -221], [47, -152], [-44, -150]], { close: true, fill: "#fffaf0", w: 2.8, seed: q.x });
   if (q.open) write("OPEN", 0, -177, 25, { bold: true, col: RED, max: 80 });
+  else if (q.lock) { write("LOCKED", 0, -197, 17, { bold: true, max: 80 }); keyShape(-3, -175, KEY_COLORS[q.lock], 1.1); }
   else if (q.key) { write("HIT", 0, -193, 18, { max: 80 }); write("!", 0, -160, 30, { bold: true, col: RED }); }
   else if (parts[q.part] && !parts[q.part].got) { write("FIND", 0, -193, 18, { max: 80 }); rocketPart(0, -170, q.part, 0.8); }
   else { write("BEAT", 0, -193, 18, { max: 80 }); write(String(left(q) - q.beat.filter(i => enemies[i].mode === "hidden").length || left(q)), 0, -160, 30, { bold: true, col: RED }); }
   g.restore();
+}
+function keyShape(x, y, col, s = 1, gone) {
+  g.save(); g.translate(x, y); g.scale(s, s); if (gone) g.globalAlpha = 0.25;
+  pencil([[-2, 0], [19, 0]], { w: 8, seed: 500, amp: 0.5 }); pencil([[-2, 0], [19, 0]], { w: 4, col, seed: 500, amp: 0.5 });
+  for (const k of [11, 18]) { pencil([[k, 0], [k, 10]], { w: 7, seed: k, amp: 0.3 }); pencil([[k, 0], [k, 9]], { w: 3.4, col, seed: k, amp: 0.3 }); }
+  ring(-10, 0, 9, { w: 8, seed: 501, amp: 0.6 }); ring(-10, 0, 9, { w: 4, col, seed: 501, amp: 0.6 }); g.restore();
+}
+function cageShape(x, y, w, h, chain) { // y = bottom
+  if (chain) pencil([[x, y - h - 14], [x, y - h - 420]], { w: 3.4, col: SOFT, seed: 502 });
+  pencil([[x - w / 2, y - h], [x, y - h - 16], [x + w / 2, y - h]], { close: true, fill: "#8f887e", w: 3, seed: 503 });
+  for (let i = 0; i < 6; i++) pencil([[x - w / 2 + w * i / 5, y - h], [x - w / 2 + w * i / 5, y]], { w: 3, seed: 504 + i, amp: 0.8 });
+  pencil([[x - w / 2 - 3, y - 2], [x + w / 2 + 3, y - 2]], { w: 5, seed: 511 });
+}
+function buddy(x, y, i, o = {}) { // a friend
+  const b = boil() + i * 9, w = Math.sin(time * 9 + i) * 7, j = o.happy ? Math.abs(Math.sin(time * 7 + i)) * -9 : 0; y += j;
+  pencil([[x - 7, y], [x, y - 22], [x + 7, y]], { w: 2.8, seed: 512 + b }); pencil([[x, y - 22], [x, y - 43]], { w: 2.8, seed: 513 + b });
+  pencil(o.happy ? [[x - 14, y - 54 + w], [x, y - 37], [x + 14, y - 54 - w]] : [[x - 13, y - 42], [x, y - 36], [x + 13, y - 42]], { w: 2.8, seed: 514 + b });
+  ring(x, y - 52, 9, { fill: PAPER, w: 2.5, seed: 515 + b }); g.fillStyle = INK; g.fillRect(x - 4, y - 55, 2.4, 4); g.fillRect(x + 2, y - 55, 2.4, 4);
+  pencil(o.happy ? [[x - 4, y - 49], [x, y - 46], [x + 4, y - 49]] : [[x - 4, y - 46], [x, y - 49], [x + 4, y - 46]], { w: 1.6, amp: 0.4 });
+  pencil([[x - 9, y - 58], [x, y - 64], [x + 9, y - 58]], { w: 4.5, col: [RED, BLUE, GOLD, GREEN, "#8f4f74", "#7a5c3e"][i % 6], seed: 516 }); // everyone has their own hat
+}
+function dungeonBack() { // stone wall with torches and barred windows, then daylight
+  const end = L.dungeon, a = Math.max(cam - 60, -200), b = Math.min(cam + VW + 60, end); if (b <= a) return;
+  g.fillStyle = "#d9d0c1"; g.fillRect(a, camY - 40, b - a, VH + 80);
+  if (b === end) pencil([[end, -500], [end, 700]], { w: 5, seed: 520 });
+  for (let i = Math.floor(a / 160); i * 160 < b; i++) for (let j = Math.floor((camY - 60) / 110); j * 110 < camY + VH; j++) {
+    if ((i * 7 + j * 5) % 3 === 0) continue; const k = i * 31 + j * 17, x = i * 160 + 40 + rnd(k) * 60, y = j * 110 + 40 + rnd(k + 5) * 40; if (x + 60 > end) continue;
+    pencil([[x, y], [x + 52, y], [x + 52, y + 24], [x, y + 24]], { close: true, w: 1.8, col: "#bfb4a2", seed: k });
+    if (k % 2) pencil([[x + 26, y + 24], [x + 26, y + 46], [x + 74, y + 46], [x + 74, y + 24], [x + 52, y + 24]], { w: 1.8, col: "#bfb4a2", seed: k + 1 });
+  }
+  for (let x = Math.ceil((a - 60) / 420) * 420; x < b; x += 420) { // torches
+    if (x < 0 || x + 40 > end) continue; const y = 300, f = Math.sin(time * 11 + x) * 4;
+    g.globalAlpha = 0.22; g.fillStyle = "#ffdf8a"; g.beginPath(); g.arc(x, y - 22, 74 + f, 0, 7); g.fill(); g.globalAlpha = 1;
+    pencil([[x, y + 26], [x, y - 4]], { w: 7, col: "#7a5c3e", seed: x }); pencil([[x - 11, y - 6], [x - 8, y - 22], [x, y - 40 - f], [x + 8, y - 22], [x + 11, y - 6]], { close: true, fill: "#f0a03c", col: RED, w: 2.2, seed: x + boil() });
+  }
+}
+function dungeonThings() {
+  if (L.balcony && seen(L.balcony[0], L.balcony[1] - L.balcony[0])) {
+    const [a, b, y] = L.balcony; friends.forEach((q, i) => { if (q.free) { const x = friendSpot(q); buddy(x, y, i, { happy: true }); if (enemies.some(e => e.boss === "jail" && e.mode === "stuck") && i % 2 === 0) write("GET HIM!", x, y - 78, 15, { bold: true, col: RED }); } });
+    pencil([[a, y], [b, y], [b, y + 14], [a, y + 14]], { close: true, fill: "#a99f8f", w: 3, seed: 530 });
+    for (let x = a + 8; x <= b; x += 56) pencil([[x, y], [x, y - 24]], { w: 2.4, seed: x }); pencil([[a, y - 24], [b, y - 24]], { w: 3.4, seed: 531 });
+  }
+  friends.forEach((q, i) => {
+    if (!seen(q.x - 50, 100)) return; const t = tunnels.find(t => inside(t, q.x, q.y - 30)), hidden = t && t.show < 0.05;
+    if (hidden) { if (Math.sin(time * 2) > 0) write("help...?", q.x, q.y - 100, 15, { col: SOFT }); return; }
+    if (!q.free) { buddy(q.x, q.y - 4, i); cageShape(q.x, q.y, 62, 82); if (Math.sin(time * 2 + i * 2) > 0) write("HELP!", q.x, q.y - 108, 18, { bold: true, col: RED }); }
+    else if (q.t < 2.4) { g.globalAlpha = Math.min(1, 2.4 - q.t); buddy(q.x, q.y, i, { happy: true }); write("Thanks!", q.x, q.y - 84, 18, { bold: true }); g.globalAlpha = 1; }
+  });
+  for (const k of dkeys) if (!k.got && (!k.from || k.out) && seen(k.x - 30, 60)) keyShape(k.x - 4, k.y - 38 + Math.sin(time * 4) * 5, KEY_COLORS[k.color], 1.3);
+}
+function jailer(e) {
+  if (e.mode === "ko") { knockedOut(e.x, e.y, 1.5); return; }
+  const b = boil() + 540, a = Math.sin(e.step || 0) * 9, wild = e.mode === "stuck" ? Math.sin(time * 40) * 3 : 0;
+  if (e.chain) { const x = chainX(e), y = e.floor - 21; for (let k = 0.12; k < 0.95; k += 0.11) ring(e.x + (x - e.x) * k, e.y - 48 + (y - e.y + 48) * k, 5, { w: 2.4, seed: 541 }); ring(x, y, 19, { fill: "#5b5650", w: 3, seed: 542 }); }
+  g.save(); g.translate(e.x + wild, e.y); g.scale(e.dir, 1); if (e.inv > 0 && e.mode === "stuck" && Math.floor(time * 24) % 2) g.globalAlpha = 0.45;
+  pencil([[-12, -30], [-15 - a, 0]], { w: 6, seed: 1 + b }); pencil([[12, -30], [15 + a, 0]], { w: 6, seed: 2 + b });
+  pencil([[-24, -78], [24, -78], [31, -48], [23, -24], [-23, -24], [-31, -48]], { close: true, fill: e.raged ? "#c98b80" : "#a9a29a", w: 3.2, seed: 3 + b }); // armor
+  pencil([[-28, -42], [28, -42]], { w: 6, col: "#7a5c3e", seed: 4 }); for (const [x, y] of [[-14, -64], [14, -64], [0, -56]]) ring(x, y, 2.5, { fill: INK, w: 1.5, seed: 5 });
+  ring(-20, -32, 8, { w: 2.6, col: GOLD, seed: 6 }); keyShape(-22, -18, KEY_COLORS.gold, 0.45); // his ring of keys
+  const up = e.mode === "windup" ? -34 : e.called > 0 ? -44 : 6;
+  pencil([[-22, -72], [-40, -56 + a * 0.5], [-34, -40]], { w: 6, seed: 7 + b }); pencil([[22, -72], [40, -66 + up * 0.5], [46, -58 + up]], { w: 6, seed: 8 + b });
+  pencil([[-19, -76], [-20, -96], [-8, -112], [8, -112], [20, -96], [19, -76]], { close: true, fill: "#4a4540", w: 3, seed: 9 + b }); // hood
+  g.fillStyle = e.raged ? "#ff8a5c" : "#fffaf0"; g.fillRect(-4, -97, 7, 6); g.fillRect(9, -97, 7, 6);
+  if (e.mode === "windup") { const t = time * 14; ring(46 + Math.cos(t) * 30, -92 + Math.sin(t) * 16, 17, { fill: "#5b5650", w: 3, seed: 542 }); }
+  g.restore();
+  if (e.mode === "windup") write("SWING!", e.x, e.y - 134, 28, { bold: true, col: RED }); else if (e.called > 0) write("CAGE!", e.x, e.y - 134, 28, { bold: true, col: RED }); else if (e.mode === "stuck" && !notice) write("LET ME OUT!", e.x, e.y - 150, 24, { bold: true });
+}
+function fallingCages() {
+  for (const c of cages) {
+    if (c.mode === "hang") { const lock = c.t > 0.8 || !c.track; ring(c.x, 436, 40, { w: lock ? 4 : 2.4, col: RED, seed: 550, amp: 2 }); if (lock) { redX(c.x, 432); } }
+    cageShape(c.x + (c.mode === "hang" && c.t > 0.8 ? Math.sin(time * 70) * 3 : 0), c.y, c.on === "you" ? 64 : 96, c.on === "you" ? 84 : 122, c.mode !== "down" && !c.on);
+  }
+  if (p.caged) write("JUMP! JUMP!", p.x, p.y - 116, 24, { bold: true, col: RED });
 }
 const seen = (x, w) => x + w > cam - 60 && x < cam + VW + 60;
 
@@ -3402,6 +3701,7 @@ function drawWorld() {
   g.restore();
 
   g.save(); g.translate(-cam, -camY);
+  if (L.dungeon) dungeonBack();
   if (shake > 0) g.translate(Math.sin(time * 90) * shake * 22, 0);
   for (const [a, b] of L.pitSpikes) if (seen(a, b - a)) {
     const n = Math.round((b - a) / 26), pts = [];
@@ -3426,7 +3726,7 @@ function drawWorld() {
     const base = c.bottom || 580 + (L.deep || L.dig || 0), pts = [[c.x, base]], low = []; let x = c.x;
     for (const [e, y] of c.steps) { pts.push([x, y], [e, y]); x = e; }
     pts.push([end, base]);
-    pencil(pts, { fill: L.space ? "#eceaf2" : L.snow ? "#e3ebf3" : "#e9e0cf", w: 3.2, seed: c.x + 300, close: !!c.bottom });
+    pencil(pts, { fill: L.space ? "#eceaf2" : L.dungeon ? "#c9bfae" : L.snow ? "#e3ebf3" : "#e9e0cf", w: 3.2, seed: c.x + 300, close: !!c.bottom });
     if (!L.deep && !c.bottom) low.push([c.x + 10, 462], [end - 10, 462]); if (low.length) pencil(low, { col: SOFT, w: 1.8, seed: c.x + 301, amp: 5 });
     if (L.top || L.deep) { let q = c.x; for (const [e, y] of c.steps) { if (e - q > 100 && (L.deep || y < 400) && !(c.bottom && c.bottom - y < 80)) for (let i = q + 40; i < e - 50; i += 80) scribble(i, y + 40 + rnd(i) * 20, 34, 16, { seed: i, col: "#c9bfad", w: 1.6 }); q = e; } }
     if (!L.deep && !c.bottom) for (let i = c.x + 30; i < end - 40; i += 90) if (seen(i, 50)) scribble(i + rnd(i) * 30, 485 + rnd(i + 1) * 20, 34, 16, { seed: i, col: "#c9bfad", w: 1.6 });
@@ -3440,6 +3740,7 @@ function drawWorld() {
   }
   if (L.snow) snowScene();
   if (L.space) moonThings();
+  if (L.dungeon) dungeonThings();
   if (L.water) seaThings();
   for (const c of crocs) if (seen(c.x - 120, 240)) croc(c);
   for (const q of L.balls || []) if (seen(q.x - 260, 520)) spikeBall(q);
@@ -3522,7 +3823,9 @@ function drawWorld() {
     if (e.boss === "squid") continue; // drawn in seaThings
     if (e.shark) { if (e.mode !== "ko") shark(e); continue; }
     if (e.saucer) { if (e.mode !== "ko") { saucerShape(e.x, e.y, 1, { look: e.dir * 3 }); if (e.mode === "ready") write("!", e.x, e.y - 50, 30, { bold: true, col: RED }); } continue; }
+    if (e.spitter || e.swooper) { if (e.mode !== "ko") (e.spitter ? spitter : swooper)(e); continue; }
     if (e.snowman) { snowman(e); continue; }
+    if (e.boss === "jail") { jailer(e); continue; }
     if (e.boss === "blob") { kingBlob(e); continue; }
     if (e.boss === "shadow") { shadow(e); continue; }
     if (e.boss === "snow") { giantSnowman(e); continue; }
@@ -3552,7 +3855,7 @@ function drawWorld() {
     for (let x = Math.floor(cam / 130) * 130; x < cam + VW; x += 130) flames(x, top + 4, 134, 95, x);
   }
   for (const m of falling) { redX(m.x, enemies.find(e => e.boss === "ufo").y - 96); meteor(m.x, m.y); }
-  for (const s of shots) if (s.snow) ring(s.x, s.y, 12, { fill: s.ink ? INKBLUE : s.glob ? (L.space ? GOO : "#e08cc0") : "#fbfdff", col: s.glob ? (L.space ? GREEN : "#8f4f74") : BLUE, w: 2.8, seed: 195 }); else if (s.bolt) arrowShape(s.x, s.y, 1.35, Math.sign(s.vx), INK); else if (s.spear) { g.save(); g.translate(s.x, s.y); g.scale(Math.sign(s.vx), 1); spearShape(0, 0, 0.85); g.restore(); } else if (s.ball) { ring(s.x, s.y, 17, { fill: s.back ? "#f6c945" : "#cbb8a0", w: 3.2, seed: 150 }); for (const d of [-5, 4]) pencil([[s.x - 9, s.y + d], [s.x - 4, s.y + d - 4], [s.x + 1, s.y + d], [s.x + 6, s.y + d - 4], [s.x + 10, s.y + d]], { w: 2, amp: 0.6 }); } else if (s.zap) { ring(s.x, s.y, 13 + Math.sin(time * 40) * 3, { col: BLUE, fill: "#a9c1e6", w: 3, seed: 83 }); ring(s.x, s.y, 5, { col: BLUE, w: 2, seed: 84 }); } else star(s.x, s.y, time * 25);
+  for (const s of shots) if (s.snow) ring(s.x, s.y, 12, { fill: s.slime ? "#f0c95a" : s.ink ? INKBLUE : s.glob ? (L.space ? GOO : "#e08cc0") : "#fbfdff", col: s.slime ? GOLD : s.glob ? (L.space ? GREEN : "#8f4f74") : BLUE, w: 2.8, seed: 195 }); else if (s.bolt) arrowShape(s.x, s.y, 1.35, Math.sign(s.vx), INK); else if (s.spear) { g.save(); g.translate(s.x, s.y); g.scale(Math.sign(s.vx), 1); spearShape(0, 0, 0.85); g.restore(); } else if (s.ball) { ring(s.x, s.y, 17, { fill: s.back ? "#f6c945" : "#cbb8a0", w: 3.2, seed: 150 }); for (const d of [-5, 4]) pencil([[s.x - 9, s.y + d], [s.x - 4, s.y + d - 4], [s.x + 1, s.y + d], [s.x + 6, s.y + d - 4], [s.x + 10, s.y + d]], { w: 2, amp: 0.6 }); } else if (s.zap) { ring(s.x, s.y, 13 + Math.sin(time * 40) * 3, { col: BLUE, fill: "#a9c1e6", w: 3, seed: 83 }); ring(s.x, s.y, 5, { col: BLUE, w: 2, seed: 84 }); } else star(s.x, s.y, time * 25);
   if (L.think && playTime < 7 && p.y < 445 && p.dead <= 0) thought();
   if (boost > 0 && p.dead <= 0 && Math.abs(p.vx) > 150) // speed lines
     for (let i = 0; i < 5; i++) { const y = p.y - 8 - i * 14, x = p.x - Math.sign(p.vx) * (20 + (rnd(i + boil()) + 0.5) * 22); pencil([[x, y], [x - Math.sign(p.vx) * 34, y]], { col: GOLD, w: 2.4, seed: i }); }
@@ -3565,6 +3868,7 @@ function drawWorld() {
     if (L.space) { g.globalAlpha = 0.3; ring(p.dir, -62, 17, { fill: "#bfe3f2", col: BLUE, w: 1, seed: 308 }); g.globalAlpha = 1; ring(p.dir, -62, 17, { col: BLUE, w: 2.2, seed: 308 }); } // space helmet
     g.restore();
   }
+  if (cages.length) fallingCages();
   if (fx.bubble > 0 && p.dead <= 0) { const k = fx.giant > 0 ? 1.85 : 1; g.globalAlpha = 0.25; ring(p.x, p.y - 36 * k, 48 * k, { fill: "#bfe3f2", col: BLUE, w: 1, seed: 236 }); g.globalAlpha = 0.8; ring(p.x, p.y - 36 * k, 48 * k, { col: BLUE, w: 2.4, seed: 236 }); pencil([[p.x - 26 * k, p.y - 54 * k], [p.x - 14 * k, p.y - 68 * k]], { col: "#fbfdff", w: 5, seed: 237 }); g.globalAlpha = 1; }
   if (p.bowTime > 0 && p.dead <= 0) bowShape(p.x + p.dir * 17, p.y - 42, 0.9, 0, p.dir);
   if (p.guard > 0 && p.dead <= 0) { const k = p.guard < 0.6 && Math.floor(time * 14) % 2; if (!k) { g.globalAlpha = 0.35; ring(p.x, p.y - 36, 50, { fill: "#a9c1e6", col: BLUE, w: 1, seed: 233 }); g.globalAlpha = 1; ring(p.x, p.y - 36, 50, { col: BLUE, w: 4, seed: 233 + boil() }); } }
@@ -3657,7 +3961,7 @@ function draw() {
     const x = VW / 2 - 130, w = 260;
     pencil([[x, 36], [x + w, 34], [x + w, 56], [x, 58]], { close: true, fill: "#fffaf0", w: 2.8, seed: 95 });
     const f = (w - 8) * boss.hp / boss.maxHp; pencil([[x + 4, 40], [x + 4 + f, 39], [x + 4 + f, 52], [x + 4, 53]], { close: true, fill: "#dd6a5f", col: RED, w: 2, seed: 96, amp: 0.8 });
-    write(boss.name + ((["king", "face", "snow", "shadow"].includes(boss.boss) ? boss.raged : boss.hp <= 2) ? "  (ANGRY!)" : ""), VW / 2, 27, 19, { bold: true, max: 300 });
+    write(boss.name + ((["king", "face", "snow", "shadow", "jail"].includes(boss.boss) ? boss.raged : boss.hp <= 2) ? "  (ANGRY!)" : ""), VW / 2, 27, 19, { bold: true, max: 300 });
   }
   const many = stat("hearts") > 4, gap = many ? 20 : 36, wide = Math.min(10, stat("hearts")) * gap; // 10 hearts in each row
   if (!L.guard) for (let i = 0; i < stat("hearts"); i++) heart((many ? 26 : 34) + i % 10 * gap, (many ? 24 : 34) + Math.floor(i / 10) * 23, many ? 0.76 : 1.3, i < p.hp);
@@ -3671,6 +3975,11 @@ function draw() {
   coin(VW - 34 - g.measureText(String(bank.coins)).width, 92, 1.1);
   if (parts.length) pencil([[VW - 132, 113], [VW - 8, 111], [VW - 9, 156], [VW - 130, 157]], { close: true, fill: "#fffaf0", w: 2.4, seed: 309 });
   parts.forEach((q, i) => rocketPart(VW - 108 + i * 38, 134, i, 0.8, !q.got)); // rocket parts found so far
+  if (friends.length) { // keys you hold, and friends freed so far
+    pencil([[VW - 132, 113], [VW - 8, 111], [VW - 9, 186], [VW - 130, 187]], { close: true, fill: "#fffaf0", w: 2.4, seed: 309 });
+    dkeys.forEach((k, i) => keyShape(VW - 108 + i * 38, 130, KEY_COLORS[k.color], 0.8, !k.got));
+    write(`Friends ${friends.filter(q => q.free).length}/${friends.length}`, VW - 70, 173, 20, { bold: true, max: 112 });
+  }
   let px = 40;
   if (canDouble) { powerIcon(px, 82, "double", 0.8); px += 48; }
   for (let i = 0; i < p.shield; i++) { shieldShape(px, 82, 0.85); px += 32; }
