@@ -66,7 +66,7 @@ const TUNE = {
   smallHeart: 5,      // health in the little hearts that monsters drop
   heartChance: 0.25,  // how often a beaten castle monster drops a little heart (only when you're hurt)
   bigHit: 2,          // hearts lost to a big attack: belly flop, King Blob landing on you, spiked ball, crocodile, Shadow slash, meteor, zap, shark bite, tentacle
-  furyHit: 3,         // hearts lost to a furious Captain Zorp's zap, or the angry King Blob's slam
+  furyHit: 3,         // hearts lost to a furious Captain Zorp's zap
   heartsSafe: 20,     // The Eraser rubs out some of your health with every hit, but always leaves you at least this much
   eraseHit: 5,        // health he rubs out each time
   reload: 10          // seconds to fill the quiver up again
@@ -864,6 +864,7 @@ const LEVELS = [{
   dig: 110, moved: [2700, 2200], // everything past x 2700 used to be 2200 further left (keeps old coins remembered)
   tunnels: [{ x: 60, y: 424, w: 240, h: 116 }, { x: 60, y: 400, w: 70, h: 26, part: true }],
   id: "twin", theme: "water", title: "The Angry Twin", song: 7,
+  little: ["g"], gang: [["g", 3130, 150], ["g", 1700, 230], ["g", 4590, 60], ["g", 4300, 90], ["c", 3355, 225, 50], ["g", 5750, 220], ["g", 6300, 220], ["g", 2400, 230]], // for groups
   coins: [ // [x, floor, how many]
     [760, 400, 1], [1090, 330, 1], [1267, 290, 1], [1600, 400, 1], [2150, 330, 1], [2350, 400, 1], [5180, 280, 1], [5600, 400, 1], [5917, 260, 1], [6200, 330, 1], [8400, 400, 2],
     [3160, 240, 1], [3350, 215, 2], [3520, 250, 1], [4275, 220, 1], [4410, 185, 1], [4730, 215, 1], [4830, 270, 1], // on the low rocks
@@ -915,6 +916,7 @@ const LEVELS = [{
   water: 200, deep: 300,
   tunnels: [{ x: 1000, y: 668, w: 230, h: 72 }],
   id: "splash", theme: "water", title: "Splashdown", song: 12,
+  purse: [{ gate: 1, until: 4260, skip: [13] }], little: ["c", "h"], gang: [["h", 1950, 580], ["c", 1480, 740, 50], ["c", 2230, 800, 60], ["h", 2600, 650], ["c", 3250, 800, 70], ["h", 3250, 650], ["c", 4060, 780, 80], ["h", 1180, 500]], // for groups
   coins: [ // [x, floor, how many]
     [560, 420, 2], [860, 560, 1], [1290, 460, 1], [1650, 590, 1], [1960, 640, 2], [2420, 620, 1], [2745, 760, 1], [3130, 640, 1], [3560, 480, 2], [3900, 640, 1], [4180, 420, 1], [5560, 560, 2],
     // secret stashes
@@ -979,6 +981,7 @@ const LEVELS = [{
   beach: [6531, 7489],
   tunnels: [{ x: 4200, y: -104, w: 240, h: 94 }], // the cave behind the waterfall
   id: "river", theme: "water", title: "Wild River", song: 16,
+  purse: [{ gate: 0, until: 3700 }], little: ["c", "g"], gang: [["c", 320, 440, 40], ["g", 1330, 250], ["c", 2000, 440, 40], ["g", 2460, 250], ["s", 3480, 440], ["g", 4380, -480], ["c", 3250, 440, 90], ["g", 5480, -450], ["c", 6400, 440, 60], ["c", 3600, 440, 60]], // for groups
   coins: [ // [x, floor, how many]
     [300, 440, 2], [600, 440, 1], [1180, 400, 1], [1560, 400, 1], [1950, 440, 1], [2365, 390, 1], [2545, 420, 1], [3240, 440, 2], [3500, 440, 1], [3845, 70, 1], [3985, -150, 1],
     [4400, -300, 2], [5130, -340, 1], [5480, -340, 1], [5820, -340, 1], [6300, 440, 2], [7600, 440, 2],
@@ -1036,6 +1039,7 @@ const LEVELS = [{
   masts: [[2230, 196, -330, 150], [3185, 440, -560, 0], [5550, 320, -260, 170], [6360, 440, -200, 0]], // x, bottom, top, half the width of the sail
   tunnels: [{ x: 5400, y: 346, w: 240, h: 94 }], // the hidden cabin
   id: "ship", theme: "water", title: "Captain Chomp's Ship", song: 17,
+  purse: [{ gate: 0, until: 2860, skip: [20] }], little: ["k", "g"], gang: [["k", 320, 440, 60], ["g", 1060, 250], ["s", 1700, 440], ["g", 2300, 60], ["k", 2080, 440, 70], ["s", 2560, 440], ["a", 3700, 440], ["g", 3350, -60], ["k", 3600, 440, 60], ["g", 5150, 250]], // for groups
   coins: [ // [x, floor, how many]
     [300, 440, 2], [790, 400, 1], [1050, 400, 1], [1270, 400, 1], [1600, 440, 1], [1820, 380, 1], [2030, 440, 2], [2540, 440, 1], [2980, 440, 2], [3110, 350, 1], [3400, 85, 1], [3190, -175, 1],
     [3700, -167, 1], [4000, -46, 1], [4300, 75, 1], [4600, 196, 1], [4900, 317, 1], [5230, 440, 2], [5560, 320, 1], [6950, 440, 2],
@@ -1115,6 +1119,7 @@ const LEVELS = [{
   hut: { x: 9620, y: -330 },
   tunnels: [{ x: 3274, y: -1147, w: 196, h: 74 }], walls: [{ x: 3288, y: -1158, w: 182, h: 11 }, { x: 3470, y: -1158, w: 20, h: 300 }],
   id: "avalanche", theme: "snow", title: "Avalanche", song: 18,
+  purse: [{ x: 3720, y: -1230, until: 3720 }], little: ["o"], gang: [["n", 1850, -930], ["o", 1400, -1090], ["n", 2250, -930], ["o", 3700, -1390], ["n", 6450, -690], ["o", 6250, -850], ["m", 9600, -330, 150], ["o", 10000, -480], ["n", 13300, 440], ["o", 13500, 280]], // for groups
   coins: [ // [x, floor, how many]
     [330, -1000, 2], [1250, -930, 1], [1500, -930, 1], [2200, -930, 1], [2610, -923, 1], [2910, -998, 1], [3200, -1073, 1], [3560, -1230, 1], [4120, -1177, 1], [4430, -1102, 1], [4760, -1017, 1], [5330, -877, 1], [5600, -806, 1], [6000, -716, 1], [6400, -690, 1], [6700, -625, 1], [7000, -560, 1], [7640, -540, 1], [8060, -620, 1], [8300, -496, 1], [8850, -396, 1], [9550, -330, 1], [10000, -330, 1], [10500, -274, 1], [10950, -150, 1], [11200, -83, 1], [11560, 4, 1], [12100, 137, 1], [12600, 181, 1], [13300, 440, 2], [14610, 440, 2],
     // secret stashes
@@ -1153,6 +1158,7 @@ const LEVELS = [{
   dig: 160, snow: true,
   tunnels: [{ x: 720, y: 462, w: 260, h: 94 }, { x: 750, y: 440, w: 70, h: 24, part: true }, { x: 1960, y: 345, w: 200, h: 95 }],
   id: "snowman", theme: "snow", title: "Snowman Madness", song: 8,
+  purse: [{ x: 2100, y: 40, h: 600, until: 2090, skip: [10] }], gang: [["n", 600, 440], ["o", 1180, 250], ["n", 4080, 440], ["o", 4400, 250], ["n", 4650, 440], ["o", 2600, -60]], // for groups
   coins: [ // [x, floor, how many]
     [300, 440, 2], [700, 440, 1], [1180, 440, 1], [1680, 240, 1], [2110, 40, 1], [2500, -78, 2], [3530, 200, 1], [4330, 440, 1], [4660, 440, 1],
     // secret stashes
@@ -1209,6 +1215,7 @@ const LEVELS = [{
   dig: 160,
   tunnels: [{ x: 2100, y: 345, w: 230, h: 95 }],
   id: "moon", theme: "moon", title: "Moon Bounce", song: 11,
+  purse: [{ gate: 1, until: 2670 }], little: ["l", "u"], gang: [["l", 300, 440], ["u", 1560, 250], ["l", 1250, 440, 50], ["u", 4600, -80], ["l", 4300, 100], ["u", 7550, -940], ["l", 5700, -380], ["u", 7930, -650], ["l", 8950, 440, 70]], // for groups
   coins: [ // [x, floor, how many]
     [330, 250, 2], [1025, 260, 1], [1575, 270, 1], [1940, 60, 1], [2300, -160, 2], [2890, -330, 1], [3160, -330, 1], [3560, -330, 1], [4400, 100, 2], [4830, -60, 1], [5237, -330, 1], [5700, -380, 2], [6382, -520, 1], [6742, -520, 1], [7102, -800, 1], [7450, -760, 2], [7880, -480, 2], [8910, 440, 2],
     // secret stashes
@@ -1271,6 +1278,7 @@ const LEVELS = [{
   dig: 160,
   tunnels: [{ x: 2000, y: 462, w: 240, h: 94 }, { x: 2150, y: 440, w: 70, h: 24, part: true }],
   id: "eraser", theme: "moon", title: "The Dark Side", song: 15,
+  purse: [{ gate: 0, until: 2940, skip: [13] }], little: ["l", "u"], gang: [["l", 350, 440], ["u", 1250, 180], ["l", 2250, 440, 70], ["u", 2500, 250], ["l", 5100, 440], ["u", 3800, -200], ["l", 4420, 200, 40], ["u", 4600, 30]], // for groups
   coins: [ // [x, floor, how many]
     [420, 440, 2], [760, 440, 1], [1165, 400, 1], [1445, 330, 1], [1750, 380, 1], [2450, 440, 2], [2800, 440, 1], [3440, 60, 1], [3745, -60, 1], [4045, 60, 1], [4400, 200, 2], [5080, 440, 2],
     // secret stashes
@@ -2085,7 +2093,8 @@ function missedBoat() { // it sailed off without you: lose a heart and try that 
 }
 function updateBoat(dt) {
   const b = boat, face = enemies.find(e => e.boss === "face"), goal = face && face.mode !== "ko" ? b.stop : b.end;
-  if (!b.go && p.on && p.on.boat) { b.go = true; notice = { big: "All aboard!", small: "Jump the posts, dodge the rest", t: 2.4 }; sfx.flag(); }
+  if (net && !b.go) waitForAll(b, dt);
+  if (!net && !b.go && p.on && p.on.boat) { b.go = true; notice = { big: "All aboard!", small: "Jump the posts, dodge the rest", t: 2.4 }; sfx.flag(); }
   const front = b.x + b.w, z = L.lows.find(z => front > z.x - 330 && b.x < z.end), i = L.lows.indexOf(z), under = z && front > z.x - 60;
   if (z && b.told <= i) { b.told = i + 1; notice = { big: "LOW ROCKS!", small: i ? "Faster this time!" : "Jump off, run, and catch the boat!", t: 2.4 }; sfx.flag(); }
   b.fold += ((z && front > z.x - 200 && b.x < z.end - 60 ? 1 : 0) - b.fold) * Math.min(1, dt * 5); // the mast ducks down
@@ -2095,7 +2104,8 @@ function updateBoat(dt) {
   if (b.go && !p.sea && p.ground && p.dead <= 0 && goal === b.stop && b.x > p.x + 620) missedBoat();
   const want = b.go && b.x < goal ? (goal === b.end ? b.speed * 1.8 : under ? z.speed : b.speed) : 0;
   b.v += Math.max(-160 * dt, Math.min(160 * dt, want - b.v)); if (b.x >= goal) b.v = 0;
-  const was = b.x; b.x = Math.min(goal, b.x + b.v * dt); moveDeck();
+  const was = b.x; b.x = Math.min(goal, b.x + b.v * dt);
+  if (b.drift) { const k = Math.abs(b.drift) > 150 ? b.drift : b.drift * Math.min(1, dt * 6); b.x += k; b.drift -= k; } moveDeck(); // stay with the host's boat
   if (p.sea && p.dead <= 0) { // the boat carries you, even in the air
     p.x += b.x - was;
     for (const s of solids) if (overlap(box(p), s)) p.x = s.x - p.w / 2;
@@ -2134,7 +2144,7 @@ function faceThink(e, dx, dt, awake) {
     e.mode = "attack"; e.did = 0; e.t = e.move === "yell" ? 2.6 : e.move === "lob" ? 1.1 : e.raged ? 0.9 : 0.2; if (e.move === "yell") beep(110, 300, 1.2, "sawtooth", 0.08);
   } else if (e.mode === "attack") {
     const gone = (e.move === "yell" ? 2.6 : e.move === "lob" ? 1.1 : e.raged ? 0.9 : 0.2) - e.t;
-    if (e.move === "yell") { if (p.dead <= 0 && p.sea) p.x -= 165 * dt; if (gone > 1.2 && !e.did) { e.did = 1; spit(); } }
+    if (e.move === "yell") { if (!net && p.dead <= 0 && p.sea) p.x -= 165 * dt; if (gone > 1.2 && !e.did) { e.did = 1; spit(); } }
     if (e.move === "lob" && gone > e.did * 0.4 && e.did < 3) { e.did++; lob(); }
     if (e.move === "spit" && gone > e.did * 0.7 && e.did < (e.raged ? 2 : 1)) { e.did++; spit(); }
     if (e.t <= 0) { e.mode = "tired"; e.t = e.raged ? 0.5 : 0.8; }
@@ -2270,7 +2280,8 @@ function popBabies(e, n) { // they pop out of King Blob, away from you
 }
 // Half-beaten bosses call little helpers. One hit each, and they drop things in a fixed order, so luck can't spoil a fight.
 // spots = where they may pop up, most = how many at once. The next one comes 6 seconds later
-const LITTLE = { ninja: ["heart", "trySword"], mole: ["heart", "shieldFix"], dragon: ["tryBomb", "heart", "tryBomb", "shieldFix"], mama: ["heart", "shieldFix"], jail: ["heart", "shieldFix"], shadow: ["heart", "shieldFix"], king: ["heart", "shieldFix"] };
+const LITTLE = { ninja: ["heart", "trySword"], mole: ["heart", "shieldFix"], dragon: ["tryBomb", "heart", "tryBomb", "shieldFix"], mama: ["heart", "shieldFix"], jail: ["heart", "shieldFix"], shadow: ["heart", "shieldFix"], king: ["heart", "shieldFix"],
+  face: ["heart", "shieldFix"], squid: ["heart", "shieldFix"], crab: ["heart", "shieldFix"], captain: ["heart", "shieldFix"], ufo: ["heart", "shieldFix"], eraser: ["heart", "shieldFix"], goat: [undefined] };
 function callLittle(e, dt, spots, most = 1) {
   if (net) return; // see moreLittle
   const gang = enemies.filter(q => q.mini), out = gang.filter(q => !["hidden", "ko"].includes(q.mode));
@@ -2298,16 +2309,16 @@ function blobThink(e, dx, dt, awake) {
   }
   if (e.mode === "crouch") { if (e.t <= 0) { e.mode = "soar"; e.t = k ? 1.1 : 1.3; sfx.jump(); beep(150, 700, 0.35, "sine", 0.12); } return true; }
   if (e.mode === "soar") { // up out of sight, chasing you with his shadow
-    e.y = Math.max(e.floor - 900, e.y - 1900 * dt); const d = p.x - e.x, v = (k ? 400 : 330) * dt; e.x = Math.max(e.min, Math.min(e.max, e.x + Math.max(-v, Math.min(v, d))));
-    if (e.t <= 0) { e.mode = "aim"; e.t = k ? 0.5 : 0.65; e.y = e.floor - 900; beep(700, 250, e.t, "sine", 0.07); } return true;
+    e.y = Math.max(e.floor - 900, e.y - 1900 * dt); const d = p.x - e.x, v = (k ? 340 : 290) * dt; e.x = Math.max(e.min, Math.min(e.max, e.x + Math.max(-v, Math.min(v, d))));
+    if (e.t <= 0) { e.mode = "aim"; e.t = k ? 0.7 : 0.8; e.y = e.floor - 900; beep(700, 250, e.t, "sine", 0.07); } return true;
   }
   if (e.mode === "aim") { if (e.t <= 0) e.mode = "drop"; return true; }
   if (e.mode === "drop") {
     e.y += 2600 * dt;
     if (e.y >= e.floor) {
-      e.y = e.floor; e.mode = "squish"; e.t = k ? 0.8 : 1.1; e.wob = 0.5; e.hops = 0; e.slams = (e.slams || 0) + 1; e.cracks = [...(e.cracks || []), e.x].slice(-4);
-      shake = 0.45; beep(110, 35, 0.4, "sawtooth", 0.14); puff(e.x, e.y, 22, "#c56fa8"); const bridge = bridges.find(b => enemies[b.boss] === e); popBabies(e, (k ? 2 : 1) + (net ? Math.ceil((online() - 1) * 0.7) : 0));
-      for (const d of [-1, 1]) shots.push({ x: e.x + d * 75, y: e.floor - 14, vx: d * (k ? 340 : 280), far: 0, back: false, snow: true, glob: true });
+      e.y = e.floor; e.mode = "squish"; e.t = k ? 1.1 : 1.4; e.wob = 0.5; e.hops = 0; e.slams = (e.slams || 0) + 1; e.cracks = [...(e.cracks || []), e.x].slice(-4);
+      shake = 0.45; beep(110, 35, 0.4, "sawtooth", 0.14); puff(e.x, e.y, 22, "#c56fa8"); const bridge = bridges.find(b => enemies[b.boss] === e); popBabies(e, 1 + (net ? Math.ceil((online() - 1) * 0.5) : 0));
+      for (const d of [-1, 1]) shots.push({ x: e.x + d * 75, y: e.floor - 14, vx: d * (k ? 290 : 250), far: 0, back: false, snow: true, glob: true });
       if (shakeBomb(bridge)) notice = { big: "BOMB!", small: "His slam shook one loose. Take it to the wall!", t: 2 };
     }
     return true;
@@ -2323,7 +2334,7 @@ function blobThink(e, dx, dt, awake) {
     e.mode = "hop"; e.air = 0.85; e.t = e.air; e.high = 175; e.from = e.x; e.to = Math.max(e.min, Math.min(e.max, e.x + Math.max(-1, Math.min(1, (aim - e.x) / 200)) * (k ? 235 : 190)));
   }
   if (e.ball <= 0 && Math.abs(dx) > 150) {
-    e.ball = k ? 2.7 : 3.4; const g = 900;
+    e.ball = k ? 3.6 : 4.4; const g = 900;
     for (const o of k ? [-90, 40] : [0]) { const T = 0.8 + Math.abs(dx) / 1200, x = e.x, y = e.y - 60; shots.push({ x, y, vx: (p.x + o - x) / T, vy: (p.y - 34 - y - g * T * T / 2) / T, g, far: 0, back: false, snow: true, glob: true }); }
     beep(260, 130, 0.12, "sine", 0.1);
   }
@@ -2555,8 +2566,7 @@ function crabThink(e, dx, dt, awake) {
     if (e.t > (e.raged ? 0.42 : 0.5)) e.tx = Math.max(a + 30, Math.min(b - 30, Math.max(e.x - 380, Math.min(e.x + 380, p.x))));
     e.dir = Math.sign(e.tx - e.x) || 1;
     if (e.t <= 0) {
-      shake = 0.3; beep(130, 45, 0.3, "square", 0.1); puff(e.tx, 436, 14, GOLD);
-      if (p.dead <= 0 && Math.abs(p.x - e.tx) < 50 && p.y > 250) hurt(e.tx, TUNE.bigHit);
+      pow("slam", e.tx);
       if (--e.slams > 0) { e.mode = "aim"; e.t = 0.95; } else { e.mode = "stuck"; e.t = 2.6; e.taken = 0; }
     }
   } else if (e.mode === "shake") { e.dir = Math.sign(dx) || 1; if (e.t <= 0) { e.mode = "run"; e.t = 4; sfx.swing(); } }
@@ -2565,7 +2575,7 @@ function crabThink(e, dx, dt, awake) {
     if (e.t <= 0 || (e.dir > 0 ? e.x >= e.max - 1 : e.x <= e.min + 1)) { e.vx = 0; e.mode = "walk"; e.cool = 0.7; shake = 0.2; }
   } else if (e.mode === "call") { if (e.t <= 0) { e.mode = "hide"; e.t = 6; e.pokes = 0; puff(e.x, 430, 24, BLUE); beep(80, 300, 1, "sawtooth", 0.08); } }
   else if (e.mode === "hide") { // under the water, snapping at whatever log you're on
-    if (e.pokes < 3 && e.t < 4.6 - e.pokes * 1.5) { e.pokes++; poke = { x: p.x, t: 1.05 }; beep(300, 700, 0.25, "square", 0.05); }
+    if (e.pokes < 3 && e.t < 4.6 - e.pokes * 1.5) { e.pokes++; pow("poke", p.x); }
     if (e.t <= 0) { // comes back on the other side, and the wave leaves a little crab behind
       e.mode = "walk"; e.cool = 1.3; e.x = p.x < (a + b) / 2 ? e.max : e.min; puff(e.x, 400, 20, BLUE);
       const q = enemies.find(q => q.crab && q.helper); if (["hidden", "ko"].includes(q.mode)) Object.assign(q, { mode: "walk", hp: 1, t: 0.8, x: Math.max(q.min, Math.min(q.max, p.x < (a + b) / 2 ? p.x + 330 : p.x - 330)) });
@@ -2574,9 +2584,8 @@ function crabThink(e, dx, dt, awake) {
   return true;
 }
 function crabPull(e) { // pop! The claw comes free and shoves you away
-  e.mode = "burst"; e.t = 0.5; e.inv = 0.6; shake = 0.25; beep(90, 260, 0.35, "sawtooth", 0.1); puff(e.tx, 430, 16, GOLD);
-  if (Math.abs(p.x - e.x) < 150 && Math.abs(p.y - e.y) < 160 && p.dead <= 0) { p.vx = (Math.sign(p.x - e.x) || 1) * 420; p.vy = -260; p.ground = false; p.stun = 0.25; }
-  if (e.hp <= 8 && !e.raged) { e.raged = true; e.round = 0; notice = { big: "King Pinch is ANGRY!", small: "", t: 1.4 }; pickups.push({ x: p.x < 7010 ? 7185 : 6745, y: 295, got: false, toss: true, vx: 0, vy: 0 }); }
+  e.mode = "burst"; e.t = 0.5; e.inv = 0.6; pow("pull", e.x, e.y, e.tx);
+  if (e.hp <= 8 && !e.raged) { e.raged = true; e.round = 0; notice = { big: "King Pinch is ANGRY!", small: "", t: 1.4 }; pow("gift", p.x < 7010 ? 7185 : 6745, 295); }
 }
 function updateRiver(dt) { // the big wave on the beach
   const e = enemies.find(e => e.boss === "crab"), up = e.mode === "hide" && e.t > 0.5, [a, b] = L.beach;
@@ -2600,17 +2609,18 @@ function fireCannon(c, mine) {
 }
 function updateShip(dt) {
   const boss = enemies.find(e => e.boss === "captain");
-  for (const c of L.cannons) { const k = cannonK(c); if (dt && c.was !== undefined && k < c.was && nearCannon(c)) fireCannon(c); c.was = k; }
+  for (const c of L.cannons) { const k = cannonK(c); if (dt && c.was !== undefined && c.was - k > c.every / 2 && nearCannon(c)) fireCannon(c); c.was = k; }
   for (const c of guns) {
     c.wait = Math.max(0, c.wait - dt); const on = p.dead <= 0 && p.ground && p.on && p.on.gun === c.i;
-    if (on && !c.on) { if (!c.wait && boss.mode !== "ko") { c.wait = GUN_REST; fireCannon(c, true); } else if (c.wait && !notice) notice = { big: "", small: "It's still loading!", t: 1 }; } c.on = on;
+    if (on && !c.on) { if (!c.wait && boss.mode !== "ko") { if (guest()) toHost({ t: "gun", round: net.round, i: c.i }); else pow("gun", c.i); } else if (c.wait && !notice) notice = { big: "", small: "It's still loading!", t: 1 }; } c.on = on;
   }
   for (const s of roundShot) {
     s.x += s.vx * dt; s.far += Math.abs(s.vx * dt); const hit = { x: s.x - 14, y: s.y - 14, w: 28, h: 28 };
     if (s.far > 900 || solids.some(q => overlap(hit, q)) || gates.some(q => !q.open && overlap(hit, gateBox(q)))) { s.gone = true; puff(s.x, s.y, 8, INK); continue; }
     if (!s.mine) { if (p.dead <= 0 && overlap(hit, box(p))) { s.gone = true; puff(s.x, s.y, 8, INK); hurt(s.x - s.vx, TUNE.bigHit); } continue; }
-    if (boss.raged && boss.mode === "walk" && s.far > 130 && (boss.x - s.x) * s.vx > 0 && Math.abs(boss.x - s.x) < 230) { boss.mode = "duck"; boss.t = 0.55; beep(700, 300, 0.15, "triangle", 0.08); if (!notice) notice = { big: "He ducked!", small: "Fire right after he attacks", t: 1.8 }; }
+    if (!guest() && boss.raged && boss.mode === "walk" && s.far > 130 && (boss.x - s.x) * s.vx > 0 && Math.abs(boss.x - s.x) < 230) { boss.mode = "duck"; boss.t = 0.55; beep(700, 300, 0.15, "triangle", 0.08); if (!notice) notice = { big: "He ducked!", small: "Fire right after he attacks", t: 1.8 }; }
     const e = enemies.find(e => !["ko", "hidden", "fall", "duck", "swing", "dizzy", "burst"].includes(e.mode) && overlap(hit, box(e))); if (!e) continue;
+    if (guest()) { if (e === boss) { s.gone = true; puff(e.x, e.y - 80, 20, GOLD); } continue; } // the host has the last word
     if (e !== boss) { knock(e, Math.sign(s.vx), 5); continue; }
     s.gone = true; e.mode = "dizzy"; e.t = 2.6; e.taken = 0; e.inv = 0; e.h = 84; shake = 0.35; puff(e.x, e.y - 80, 20, GOLD); sfx.hit(); beep(90, 40, 0.4, "square", 0.1); e.x = Math.max(e.min, Math.min(e.max, e.x + Math.sign(s.vx) * 24));
   }
@@ -2639,12 +2649,12 @@ function captainThink(e, dx, dt, awake) {
     if (e.t <= 0 || (e.dir > 0 ? e.x >= e.max - 1 : e.x <= e.min + 1)) { e.vx = 0; e.mode = "tired"; e.t = e.raged ? 0.9 : 1.1; e.cool = 0.4; }
   } else if (e.mode === "wind") { e.dir = Math.sign(dx) || e.dir; if (e.t <= 0) { e.mode = "throw"; e.t = 1.15; sfx.swing(); } }
   else if (e.mode === "throw") {
-    const y = e.floor - HOOK[e.move]; if (p.dead <= 0 && overlap({ x: hookX(e) - 19, y: y - 13, w: 38, h: 26 }, box(p))) hurt(hookX(e));
+    const y = e.floor - HOOK[e.move]; if (!net && p.dead <= 0 && overlap({ x: hookX(e) - 19, y: y - 13, w: 38, h: 26 }, box(p))) hurt(hookX(e));
     if (e.t <= 0) { e.mode = "tired"; e.t = 0.5; e.cool = 0.4; }
   } else if (e.mode === "whistle") { if (e.t <= 0) { e.mode = "swing"; e.t = 2.4; e.from = e.x; e.to = e.x < (e.min + e.max) / 2 ? e.max : e.min; e.drops = 0; e.dir = Math.sign(e.to - e.from); sfx.jump(); } }
   else if (e.mode === "swing") { // across on a rope, dropping bombs
     const u = 1 - Math.max(0, e.t) / 2.4; e.x = e.from + (e.to - e.from) * u; e.y = e.floor - Math.min(1, u * 6, (1 - u) * 6) * (250 - Math.sin(u * 3.1416) * 50);
-    if (e.drops < 3 && u > 0.18 + e.drops * 0.27) { e.drops++; kegs.push({ x: Math.max(e.x - 130, Math.min(e.x + 130, p.x)), y: e.y - 30, vy: 0, t: 1.15 }); beep(900, 400, 0.2, "triangle", 0.08); }
+    if (e.drops < 3 && u > 0.18 + e.drops * 0.27) { e.drops++; pow("keg", Math.max(e.x - 130, Math.min(e.x + 130, p.x)), e.y - 30); }
     if (e.t <= 0) {
       e.y = e.floor; e.mode = "tired"; e.t = 0.9; e.cool = 0.4; shake = 0.15;
       const q = enemies.find(q => q.pirate && q.helper); if (["hidden", "ko"].includes(q.mode)) { Object.assign(q, { mode: "walk", hp: 1, t: 0.8, x: p.x < 6360 ? 6640 : 6080 }); puff(q.x, 400, 14, BLUE); }
@@ -2653,9 +2663,8 @@ function captainThink(e, dx, dt, awake) {
   return true;
 }
 function captainUp(e) { // shakes it off and shoves you away
-  e.mode = "burst"; e.t = 0.6; e.inv = 0.6; e.h = 130; e.cool = 0.5; shake = 0.25; beep(90, 260, 0.35, "sawtooth", 0.1); puff(e.x, e.y - 60, 16, GOLD);
-  if (Math.abs(p.x - e.x) < 150 && Math.abs(p.y - e.y) < 180 && p.dead <= 0) { p.vx = (Math.sign(p.x - e.x) || 1) * 420; p.vy = -260; p.ground = false; p.stun = 0.25; }
-  if (e.hp <= 8 && !e.raged) { e.raged = true; e.round = 0; notice = { big: "The Captain is ANGRY!", small: "Watch out for his bombs", t: 1.8 }; pickups.push({ x: 6360, y: 395, got: false, toss: true, vx: 0, vy: 0 }); }
+  e.mode = "burst"; e.t = 0.6; e.inv = 0.6; e.h = 130; e.cool = 0.5; pow("up", e.x, e.y);
+  if (e.hp <= 8 && !e.raged) { e.raged = true; e.round = 0; notice = { big: "The Captain is ANGRY!", small: "Watch out for his bombs", t: 1.8 }; pow("gift", 6360, 395); }
 }
 // ---- Avalanche: snowy hills, sleds, giant snowballs, the snow that chases you, and King Billy the goat
 let slide = null, slid = [], boulders = [], drops = []; // slide = the avalanche that's after you, boulders = King Billy's snowballs, drops = holes that kill: [x1, x2, y]
@@ -2715,7 +2724,7 @@ function updateSnow(dt) {
     if (b.vy > 0 && b.wait <= 0) for (const s of plats) if (s.hill && !s.gone && b.x >= s.x && b.x <= s.x + s.w) {
       const t = topAt(s, b.x); if (was <= t + 10 && b.y + BALL_R >= t - (b.on === s.hill ? 8 : 0)) { b.y = t - BALL_R; b.vy = 0; b.on = s.hill; const d = s.lean ? Math.sign(s.lean) : Math.sign(b.vx) || -1; b.vx = d * b.v; }
     }
-    const e = enemies.find(e => e.boss === "goat"); if (b.x < e.arena[0] + 22 || b.x > e.arena[1] - 22) { b.gone = true; puff(b.x, b.y, 10, BLUE); continue; }
+    const e = enemies.find(e => e.boss === "goat"); if (b.x < e.arena[0] + 22 || b.x > e.arena[1] - 22 || net && e.mode === "ko") { b.gone = true; puff(b.x, b.y, 10, BLUE); continue; }
     const hit = { x: b.x - BALL_R, y: b.y - BALL_R, w: BALL_R * 2, h: BALL_R * 2 };
     if (r && p.swing < TUNE.swingTime && p.dead <= 0 && overlap(hit, { x: p.dir > 0 ? p.x - 5 : p.x - r + 5, y: p.y - 82, w: r, h: 80 })) {
       if (!b.ice) { b.gone = true; sfx.hit(); puff(b.x, b.y, 14, BLUE); continue; }
@@ -2757,17 +2766,17 @@ function goatThink(e, dx, dt, awake) {
   if (e.mode === "stuck") { if (e.t <= 0 || e.taken >= 3) goatStamp(e); return true; }
   if (!awake) { if (p.dead > 0 || p.x < a) { e.mode = "walk"; e.cool = 1.4; } return true; }
   if (e.mode === "stamp") {
-    if (e.t <= 0) { e.mode = "walk"; e.cool = 1.8; e.round = 0; boulders = []; if (p.y < 380) { p.wash = 1.2; p.from = [p.x, p.y]; p.zip = null; notice = { big: "WHOOSH!", small: "Climb back up!", t: 1.8 }; beep(400, 60, 1.1, "sawtooth", 0.1); } shake = 0.6; }
+    if (e.t <= 0) { e.mode = "walk"; e.cool = 1.8; e.round = 0; pow("wash"); }
     return true;
   }
   if (e.mode === "walk") { // up on his ledge, throwing
     const home = e.min + 40; if (Math.abs(home - e.x) > 6) { e.vx = Math.sign(home - e.x) * 200; e.dir = Math.sign(e.vx); } else e.dir = 1;
     if (up) { e.mode = "paw"; e.t = e.raged ? 0.6 : 0.75; e.runs = e.raged ? 2 : 1; e.dir = Math.sign(dx) || 1; beep(90, 170, 0.5, "sawtooth", 0.08); return true; }
     if (e.cool <= 0 && !e.vx) {
-      const T = 1.1, tx = b - 180, ice = e.round++ % 3 === 2, throwBall = (late, ice) => boulders.push({ x: e.x + 30, y: e.y - 90 - late * 20, vx: (tx - e.x - 30) / T, vy: -760, v: e.raged ? 225 : 185, wait: 0.75, turn: 0, ice });
+      const T = 1.1, tx = b - 180, ice = e.round++ % 3 === 2, throwBall = (late, ice) => pow("boulder", { x: e.x + 30, y: e.y - 90 - late * 20, vx: (tx - e.x - 30) / T, vy: -760, v: e.raged ? 225 : 185, wait: 0.75, turn: 0, ice });
       throwBall(0, ice); e.toss = 0.3; e.cool = e.raged ? 1.9 : 2.1; e.pair = e.raged && e.round % 2 ? 0.42 : 0; beep(300, 150, 0.15, "square", 0.06);
     }
-    if (e.pair > 0 && (e.pair -= dt) <= 0 && !e.vx) boulders.push({ x: e.x + 30, y: e.y - 90, vx: (b - 180 - e.x - 30) / 1.1, vy: -760, v: 225, wait: 0.75, turn: 0, ice: false });
+    if (e.pair > 0 && (e.pair -= dt) <= 0 && !e.vx) pow("boulder", { x: e.x + 30, y: e.y - 90, vx: (b - 180 - e.x - 30) / 1.1, vy: -760, v: 225, wait: 0.75, turn: 0, ice: false });
     e.toss = Math.max(0, (e.toss || 0) - dt);
   } else if (e.mode === "paw") { if (e.runs === (e.raged ? 2 : 1) && Math.abs(dx) > 40) e.dir = Math.sign(dx); if (e.t <= 0) { e.mode = "charge"; e.t = 3; sfx.swing(); } }
   else if (e.mode === "charge") {
@@ -2781,8 +2790,8 @@ function goatThink(e, dx, dt, awake) {
 }
 function goatStamp(e) {
   e.mode = "stamp"; e.t = 0.75; e.inv = 1; shake = 0.4; beep(90, 260, 0.4, "sawtooth", 0.1);
-  if (Math.abs(p.x - e.x) < 130 && Math.abs(p.y - e.y) < 120 && p.dead <= 0) p.safe = Math.max(p.safe, 0.8);
-  if (e.hp <= 6 && !e.raged) { e.raged = true; notice = { big: "King Billy is ANGRY!", small: "Now he charges twice!", t: 2.2 }; plats.forEach(s => { if (s.cracky) s.crumble = true; }); pickups.push({ x: e.arena[0] + 75, y: 395, got: false, toss: true, vx: 0, vy: 0 }); }
+  pow("calm", e.x, e.y);
+  if (e.hp <= 6 && !e.raged) { e.raged = true; notice = { big: "King Billy is ANGRY!", small: "Now he charges twice!", t: 2.2 }; pow("crack"); pow("gift", e.arena[0] + 75, 395); }
 }
 function washDown(dt) { // the snow carries you to the bottom (it doesn't hurt)
   p.wash -= dt; const u = 1 - Math.max(0, p.wash) / 1.2, k = u * u * (3 - 2 * u), a = enemies.find(e => e.boss === "goat").arena[0];
@@ -2986,7 +2995,7 @@ const SNOW_COMBO = 3; // after this many hearts lost in a row, his shield snaps 
 const HELPER_REST = 7, HELPER_REST_ANGRY = 5; // seconds between little snowmen (one at a time, two when he's angry)
 function callHelpers(e, n) {
   for (const q of enemies) if (q.helper && n > 0 && ["hidden", "ko"].includes(q.mode)) {
-    const spots = [600, 780, 960, 1140, 1320, 1500].filter(x => Math.abs(x - p.x) > 170 && Math.abs(x - e.x) > 110 && !enemies.some(o => o.helper && !["hidden", "ko"].includes(o.mode) && Math.abs(o.x - x) < 60));
+    const spots = [600, 780, 960, 1140, 1320, 1500].filter(x => (net ? crew().every(q => Math.abs(x - q.b.x) > 170) : Math.abs(x - p.x) > 170) && Math.abs(x - e.x) > 110 && !enemies.some(o => o.helper && !["hidden", "ko"].includes(o.mode) && Math.abs(o.x - x) < 60));
     if (!spots.length) return;
     q.x = q.min = q.max = spots[Math.floor(Math.random() * spots.length)]; q.y = q.floor = e.floor; q.hp = q.maxHp; q.inv = 0; q.vx = 0; q.again = 0;
     q.mode = "ouch"; q.t = 0.9; puff(q.x, q.y - 25, 14, BLUE); sfx.gate(); n--;
@@ -3008,7 +3017,7 @@ function bigSnowThink(e, dx, dt, awake) {
     return true;
   }
   if (e.mode === "crouch") { if (e.t <= 0) { e.mode = "hop"; e.t = 0.85; e.hopV = Math.max(-330, Math.min(330, dx / 0.85)); sfx.swing(); } return true; }
-  e.helpT -= dt; if (e.helpT <= 0) { e.helpT = angry ? HELPER_REST_ANGRY : HELPER_REST; callHelpers(e, angry ? 2 : 1); }
+  e.helpT -= dt; if (e.helpT <= 0) { e.helpT = angry ? HELPER_REST_ANGRY : HELPER_REST; callHelpers(e, (angry ? 2 : 1) + (net ? Math.floor(online() / 2) : 0)); }
   // shield: up for a while, then it needs 3 seconds to come back
   e.shieldT -= dt; if (e.shieldT <= 0) { e.shieldOn = !e.shieldOn; e.combo = 0; e.shieldT = e.shieldOn ? (angry ? 2 : 1.7) : SHIELD_REST; beep(e.shieldOn ? 300 : 500, e.shieldOn ? 500 : 250, 0.12, "triangle", 0.08); }
   e.spearT -= dt; e.ballT -= dt; e.jumpT -= dt;
@@ -3021,7 +3030,7 @@ function bigSnowThink(e, dx, dt, awake) {
     shots.push({ x: e.x + e.dir * 90, y: e.floor - 32, vx: e.dir * (angry ? 640 : 540), far: 0, back: false, spear: true }); sfx.swing();
     if (--e.shotsLeft > 0) e.t = 0.7; else { e.spearT = SPEAR_REST; e.mode = "walk"; }
   }
-  if (angry) { e.iceT -= dt; if (e.iceT <= 0) { e.iceT = 2.6; for (const o of [0, -150, 150]) ices.push({ x: Math.max(530, Math.min(1650, p.x + o)), y: e.floor - 430, wait: o ? 1.25 : 0.95, vy: 0 }); } }
+  if (angry) { e.iceT -= dt; if (e.iceT <= 0) { e.iceT = 2.6; pow("ice", e.floor - 430, [0, -150, 150].map(o => p.x + o).concat(net ? crew().filter(q => q.b !== p && q.b.dead <= 0 && q.b.x > e.arena[0] && q.b.x < e.arena[1]).slice(0, 2).map(q => q.b.x) : []).map((x, i) => [Math.round(Math.max(530, Math.min(1650, x))), i ? 1.25 : 0.95])); } }
   return true;
 }
 function updateIces(dt) {
@@ -3157,14 +3166,17 @@ function updateMoon(dt) {
   for (const m of falling) {
     m.y += 1500 * dt; const e = enemies.find(e => e.boss === "ufo");
     if (m.y > e.y - 80) { // direct hit: down he goes
-      m.gone = true; shake = 0.4; puff(m.x, m.y, 24, RED); beep(130, 35, 0.45, "sawtooth", 0.14); e.mode = "crash"; e.vy = 0;
+      m.gone = true; shake = 0.4; puff(m.x, m.y, 24, RED); beep(130, 35, 0.45, "sawtooth", 0.14); if (!guest()) { e.mode = "crash"; e.vy = 0; }
     }
   }
   falling = falling.filter(m => !m.gone);
   if (p.dead <= 0) for (const q of parts) if (!q.got && Math.abs(p.x - q.x) < 36 && Math.abs(p.y - q.y) < 70) {
-    q.got = true; const n = parts.filter(q => !q.got).length; sfx.power(); puff(q.x, q.y - 35, 16, GOLD);
-    notice = { big: "Rocket part!", small: n ? `${n} more to find` : "Get to the rocket!", t: 2.2 };
+    gotPart(q); if (net) { const i = parts.indexOf(q); if (guest()) toHost({ t: "part", round: net.round, i }); }
   }
+}
+function gotPart(q) {
+  q.got = true; const n = parts.filter(q => !q.got).length; sfx.power(); puff(q.x, q.y - 35, 16, GOLD);
+  notice = { big: "Rocket part!", small: n ? `${n} more to find` : "Get to the rocket!", t: 2.2 };
 }
 function saucerThink(e, dx, dt) { // flies back and forth and drips goo on you. Bounce on his head!
   e.cool -= dt; e.y = e.floor + Math.sin(time * 2.4 + e.min) * 9; e.vx = e.mode === "ready" ? 0 : e.dir * 65;
@@ -3203,16 +3215,16 @@ function ufoThink(e, dx, dt, awake) {
     if (e.t <= 0) { e.mode = "sweep"; e.to = e.to === e.min ? e.max : e.min; e.dir = Math.sign(e.to - e.x); beep(500, 90, 0.9, "sawtooth", 0.08); }
   } else if (e.mode === "sweep") { // ...and sweeps to the other end with the zap on
     e.vx = e.dir * (angry ? 320 : 270);
-    if (p.dead <= 0 && Math.abs(p.x - e.x) < 44 && p.y > e.y) hurt(e.x + (p.x < e.x ? 1 : -1), ouch);
+    if (!net && p.dead <= 0 && Math.abs(p.x - e.x) < 44 && p.y > e.y) hurt(e.x + (p.x < e.x ? 1 : -1), ouch);
     if (Math.abs(e.to - e.x) < 8) { if (--e.passes > 0) { e.mode = "beam"; e.t = 0.7; } else { e.mode = "walk"; e.cool = 0.5; e.chase = 0; } }
   } else if (e.mode === "lock" && e.t <= 0) {
     e.mode = "zap"; e.t = 0.5; beep(900, 90, 0.45, "sawtooth", 0.08);
   }
   else if (e.mode === "zap") {
-    if (p.dead <= 0 && Math.abs(p.x - e.x) < 44 && p.y > e.y) hurt(e.x + (p.x < e.x ? 1 : -1), ouch);
+    if (!net && p.dead <= 0 && Math.abs(p.x - e.x) < 44 && p.y > e.y) hurt(e.x + (p.x < e.x ? 1 : -1), ouch);
     if (e.t <= 0) {
       for (const d of [-1, 1]) shots.push({ x: e.x + d * 60, y: e.floor - 14, vx: d * (angry ? 330 : 260), far: 0, back: false, snow: true, glob: true }); // the sparks
-      if (e.rock) { e.mode = "stuck"; e.t = 9; falling.push({ x: e.x, y: e.y - 700 }); } else { e.mode = "walk"; e.cool = angry ? 0.5 : 0.8; e.chase = 0; } }
+      if (e.rock) { e.mode = "stuck"; e.t = 9; pow("meteor", e.x, e.y - 700); } else { e.mode = "walk"; e.cool = angry ? 0.5 : 0.8; e.chase = 0; } }
   }
   return true;
 }
@@ -3268,7 +3280,7 @@ function squidThink(e, dx, dt, awake) {
   } else if (e.mode === "rattle" && e.t <= 0) { e.mode = "lash"; e.t = 0.5; shake = 0.15; sfx.swing(); puff(e.x, e.y, 12, INK); }
   else if (e.mode === "lash") {
     e.h = Math.min(300, 20 + (0.5 - e.t) * 1400);
-    for (const x of e.extra) if (p.dead <= 0 && overlap({ x: x - 20, y: e.y - e.h, w: 40, h: e.h }, box(p))) hurt(x, TUNE.bigHit);
+    for (const x of e.extra) if (!net && p.dead <= 0 && overlap({ x: x - 20, y: e.y - e.h, w: 40, h: e.h }, box(p))) hurt(x, TUNE.bigHit);
     if (e.t <= 0) { e.mode = "flop"; e.t = angry ? 1.9 : 2.3; e.h = 95; }
   } else if (e.mode === "flop" && e.t <= 0) { e.mode = "hide"; e.t = angry ? 0.4 : 0.7; }
   if (awake && e.ink <= 0 && e.mode !== "lash") { // squirts ink from his head
@@ -3380,8 +3392,12 @@ function makePlayer(hp) {
   p = { x: spawn.x, y: spawn.y, vx: 0, vy: 0, w: 24, h: 66, dir: 1, hp, ground: true, coyote: 0,
         safe: 0, stun: 0, swing: 9, swingId: 0, step: 0, dead: 0, zip: null, air: 0, on: null, floorY: spawn.y };
   if (sailing()) {
-    const z = enemies && lowRock(); if (z) { boat.x = z.x - boat.w - 190; boat.v = 0; moveDeck(); } // back to just before the rocks
+    const z = enemies && lowRock(); if (net) return groupBoard(z), freshStart();
+    if (z) { boat.x = z.x - boat.w - 190; boat.v = 0; moveDeck(); } // back to just before the rocks
     p.x = boat.x + 110; p.y = p.floorY = boat.deck; p.sea = true; }
+  freshStart();
+}
+function freshStart() {
   powerups.forEach(q => q.away = 0); // back at a flag: speed boosts are ready again
   quiver = quiverSize(); quiverT = 0;
   if (blaze !== null && !net) blaze = spawn.y + 520;
@@ -3418,7 +3434,7 @@ load(0);
 
 const gateBox = q => ({ x: q.x - (q.w || 22) / 2, y: q.y - (q.h || 3000), w: q.w || 22, h: q.h || 3000 });
 const WALL_BOMBS = 3; // how many of King Blob's bombs it takes to knock down his brick wall
-const wallNeed = () => WALL_BOMBS + (net ? Math.floor(net.n * 0.7) : 0); // 1 to 3 more in a group
+const wallNeed = () => WALL_BOMBS + (net ? Math.floor(net.n * 0.5) : 0); // 1 or 2 more in a group
 const boarded = q => q.guard !== undefined && !q.freed && enemies[q.guard].mode !== "ko"; // someone is keeping this window shut
 const saved = () => people.filter(q => q.saved).length;
 const left = q => q.soft ? (q.hits ? 0 : 1) : q.wall ? Math.max(0, Math.ceil(wallNeed() - (q.hits || 0))) : q.lock ? (hasKey(q.lock) && (net ? crew().some(m => m.b.dead <= 0 && Math.abs(m.b.x - q.x) < 80) : Math.abs(p.x - q.x) < 80) ? 0 : 1) : q.key ? (keyHit ? 0 : 1) : (parts[q.part] && !parts[q.part].got ? 1 : 0) + q.beat.filter(i => !["ko", "fall"].includes(enemies[i].mode)).length + (q.purse ? coinsShort(q) : 0);
@@ -3486,7 +3502,7 @@ function update(dt) {
   playTime += dt;
   const still = fx.freeze > 0 || !!net && crew().some(q => q.b.freeze), slow = still ? 0 : dt; trapTime += slow;
   if (notice && (notice.t -= dt) <= 0) notice = null;
-  if (L.guard) { updateGuard(dt); return; }
+  if (L.guard) { if (net) groupGuard(dt); else updateGuard(dt); return; }
   if (L.flight) { updateFlight(dt); return; }
   plats.forEach(s => updatePlat(s, dt));
   if (boat) updateBoat(dt);
@@ -3494,9 +3510,9 @@ function update(dt) {
   // frozen enemies stand still, but one you just hit still gets knocked back
   enemies.forEach(e => updateEnemy(e, still && !["ouch", "fall", "leap", "vanish"].includes(e.mode) ? 0 : dt));
   for (const k in fx) if (fx[k] > 0 && (fx[k] -= dt) <= 0) { fx[k] = 0; if (k === "giant") p.safe = Math.max(p.safe, 1); beep(500, 250, 0.15, "triangle", 0.08); }
-  for (const e of enemies) if (e.after && e.mode === "hidden" && e.after.every(i => enemies[i].mode === "ko")) {
-    e.wait = (e.wait === undefined ? 1.2 : e.wait) - slow; if (e.wait > 0 || Math.abs(p.x - e.x) < 110) continue; // never right on top of you
-    e.mode = "ouch"; e.t = 0.9; e.cool = 1; puff(e.x, e.y - 30, 18, BLUE); sfx.gate(); shake = 0.2; notice = { big: "They're BACK!", small: e.after.length > 2 ? "Three more snowmen" : "Two more big ones", t: 2 };
+  for (const e of enemies) if (!guest() && e.after && e.mode === "hidden" && e.after.every(i => enemies[i].mode === "ko")) {
+    e.wait = (e.wait === undefined ? 1.2 : e.wait) - slow; if (e.wait > 0 || (net ? crew().some(q => Math.abs(q.b.x - e.x) < 110) : Math.abs(p.x - e.x) < 110)) continue; // never right on top of you
+    e.mode = "ouch"; e.t = 0.9; e.cool = 1; puff(e.x, e.y - 30, 18, BLUE); sfx.gate(); shake = 0.2; notice = { big: "They're BACK!", small: e.after.length > 2 ? "Three more snowmen" : "Two more big ones", t: 2 }; if (net) net.fx.push(["n", e.x, net.me, notice.big, notice.small, 2]);
   }
   if (burrows.length) updateMonsters(slow);
   for (const q of gates) {
@@ -4097,7 +4113,7 @@ function touchEnemy(e) { // did you hit it, or did it hit you?
   if (e.mode === "ouch" || !overlap(pb, eb)) return;
   if (e.boss === "blob") {
     if (e.mode === "doomed" || e.mode === "stunned" && p.vy <= 60) return;
-    if (p.vy > 60 && p.y < e.y - 14) { p.vy = -760; p.jumping = false; p.air = 0; e.wob = 0.4; beep(180, 520, 0.2, "sine", 0.14); } else hurt(e.x, e.mode === "drop" ? (e.angry ? TUNE.furyHit : TUNE.bigHit) : e.mode === "hop" && e.angry ? TUNE.bigHit : 1);
+    if (p.vy > 60 && p.y < e.y - 14) { p.vy = -760; p.jumping = false; p.air = 0; e.wob = 0.4; beep(180, 520, 0.2, "sine", 0.14); } else hurt(e.x, e.mode === "drop" ? (e.angry ? TUNE.bigHit : 1.5) : 1);
     return;
   }
   if (e.boss === "eraser") { // rubber! You bounce off the top of him, but his dash and his slam rub out hearts
@@ -4166,7 +4182,7 @@ function strike(e, dir, hit = 1, arrow = false) { // you hit it (see knock in pa
   }
   if (e.boss === "mole" && e.inv <= 0 && doorStops(e, dir, hit)) return;
   if (ONE_HIT.includes(e.boss)) hit = arrow ? 0.5 : 1;
-  if (net && e.boss) hit /= e.boss === "shadow" ? 1 : e.boss === "mama" ? Math.min(2, crowd()) : e.boss === "mole" || e.boss === "dragon" ? Math.min(e.boss === "mole" ? 2.5 : 3, crowd()) : crowd(); // the more players, the tougher the boss (these take only one hit at a time, so not too tough, and there is a Shadow for each of you)
+  if (net && e.boss) hit /= e.boss === "shadow" ? 1 : ["mama", "squid", "ufo", "face"].includes(e.boss) ? Math.min(2, crowd()) : e.boss === "mole" || e.boss === "dragon" ? Math.min(e.boss === "mole" ? 2.5 : 3, crowd()) : crowd(); // the more players, the tougher the boss (these take only one hit at a time, so not too tough, and there is a Shadow for each of you)
   if (e.inv > 0) {
     if (e.tough) { // too soon! He shoves you off
       p.vx = (Math.sign(p.x - e.x) || -p.dir) * 300; p.stun = 0.25; puff(e.x, e.y - 100, 6, BLUE); beep(1500, 1100, 0.08, "square", 0.05);
@@ -4188,7 +4204,7 @@ function strike(e, dir, hit = 1, arrow = false) { // you hit it (see knock in pa
   if (e.boss === "ufo" && e.mode !== "dizzy") { puff(e.x, e.y - 40, 5, GOLD); beep(1500, 1100, 0.08, "square", 0.05); if (!notice) notice = { big: "", small: "Clang! Wait for a meteor to knock him down", t: 1.8 }; return; }
   e.hp = Math.round((e.hp - hit) * 100) / 100; puff(e.x, e.y - e.h * 0.7, 7, INK); shake = 0.08;
   if (e.hp <= 0 && e.baby && e.king && !guest()) { const b = bridges.find(b => b.boss === e.king); if (++b.popped % 2 === 0 && net) e.carry = "heart"; else if (net) e.carry = undefined; else if (b.popped % 2 === 0) pickups.push({ x: e.x, y: 395, got: false, toss: true, vx: 0, vy: 0 }); } // every second baby drops a heart
-  if (e.hp <= 0 && e.boss === "eraser") { const back = erased; erased = 0; p.hp = Math.max(p.hp, maxHealth()); shots = []; notice = { big: "RUBBED OUT!", small: back ? "All your health is back!" : "He's just a little stub now", t: 3 }; }
+  if (e.hp <= 0 && e.boss === "eraser" && !guest()) pow("unerase");
   if (e.hp <= 0) { e.mode = "ko"; e.t = 0.35; if (e.boss && !enemies.some(q => q !== e && brothers(q, e) && q.mode !== "ko")) for (const q of enemies) if (q.mini && !["hidden", "ko"].includes(q.mode)) { q.mode = "ko"; puff(q.x, q.y - 20, 12, INK); } if (e.boss === "goat") boulders = []; if (e.boss === "snow") { e.y = e.floor; sendHelpersAway("ko"); } sfx.ko(); payFor(e); return; }
   sfx.hit();
   if (e.boss === "snow") {
@@ -4417,7 +4433,7 @@ function captainShip() {
 function drawGuard() {
   for (let i = 0; i < 5; i++) { const x = i * 290 + 60, y = 90 + rnd(i * 5) * 60; pencil([[x, y], [x + 14, y - 16], [x + 34, y - 14], [x + 48, y - 26], [x + 70, y - 14], [x + 86, y - 12], [x + 96, y]], { close: true, col: "#d5ccbc", w: 2, seed: i + 50 }); }
   g.save(); if (shake > 0) g.translate(Math.sin(time * 90) * shake * 22, 0);
-  bigFace();
+  bigFace(); if (net) guardMates();
   // your island, with the potted plant from the drawing
   const ix = islandX();
   pencil([[ix - 14, SEA_Y + 60], [ix, SEA_Y - 22], [ix + 40, SEA_Y - 42], [VW + 30, SEA_Y - 46], [VW + 30, 600], [ix - 14, 600]], { close: true, fill: "#e9dcb8", w: 3.4, seed: 151 });
@@ -6177,7 +6193,7 @@ function drawPanels() { // the touch buttons, and everything that lies on top of
     const s = Math.floor(playTime);
     const n = nextLevel(), more = n > 0, over = net && level === GROUP_LEVELS - 1, fly = more && !!LEVELS[n].flight;
     if (L.flight) { panel("What a flight!", [], RED); flightStars(248); write(`${fly ? "Your dragon wants more!" : "Your dragon needs a nap."} Next: ${levelWord(n)}, ${LEVELS[n].title}`, VW / 2, 330, 20, { max: 500 }); write(net && !net.host ? "Waiting for the host" : `${touch ? "Tap" : "Click"} to ${fly ? "fly on" : "visit the shop"}`, VW / 2, 362, 20); }
-    else if (net) panel(over ? "You did it, TOGETHER!" : "You made it!", [`Time  ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}      Coins  +${earned}      Tries left  ${net.tries}`, over ? "That's all the group levels for now. More are coming!" : `Next: ${levelWord(n)}, ${LEVELS[n].title}`, net.host ? over ? "Click to play again" : fly ? "Click to fly!" : "Click to visit the shop" : "Waiting for the host"], RED);
+    else if (net) panel(over ? "You did it, TOGETHER!" : "You made it!", [`Time  ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}      Coins  +${earned}      Tries left  ${net.tries}`, over ? "You beat the whole game together!" : `Next: ${levelWord(n)}, ${LEVELS[n].title}`, net.host ? over ? "Click to play again" : fly ? "Click to fly!" : "Click to visit the shop" : "Waiting for the host"], RED);
     else panel(more ? "You made it!" : `You beat all ${WALKS} levels!`, [`Time  ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}      Lives lost  ${tries}      Coins  +${earned}`, more ? `Next: ${levelWord(n)}, ${LEVELS[n].title}` : "To the moon and back! Thanks for playing!", fly ? "Click to fly!" : "Click to visit the shop"], RED);
   }
 }
@@ -6189,8 +6205,8 @@ function drawPanels() { // the touch buttons, and everything that lies on top of
       The host runs the monsters, the boss, the gates and the clock, and tells the others about 20 times a second.
       A group game has its own coins and upgrades (GROUP_SAVE). It never touches the saved game for playing alone.
    ============================================================ */
-const GROUP_LEVELS = 10;       // how many levels are ready for groups, counting from level 1
-const GROUP_VER = 9;           // raise this when the messages change, so old pages don't join new ones
+const GROUP_LEVELS = 19;       // how many levels are ready for groups, counting from level 1
+const GROUP_VER = 10;          // raise this when the messages change, so old pages don't join new ones
 const ROOM = "stickfig-battle-room-";
 const GROUP = { max: 5, tries: 3, back: 3, ghost: 5, comeBack: 12, away: 760, homeWait: 20, shopWait: 5, rate: 0.05 };
 const CREW = [{ name: "BLUE", col: "#2f62b5", pale: "#d5e1f5" }, { name: "GREEN", col: "#33803d", pale: "#d3ebd2" }, { name: "ORANGE", col: "#cf6a12", pale: "#fbe2c8" }, { name: "PURPLE", col: "#8138ab", pale: "#e8d6f3" }, { name: "PINK", col: "#d13f8a", pale: "#fad5e6" }];
@@ -6288,8 +6304,10 @@ const crowd = () => 1 + (level ? 0.75 : 0.5) * (online() - 1); // 2 players = 1.
 const mates = () => net.players.filter(q => q && q.on && q.slot !== net.me); // everybody but me
 const crew = () => [{ slot: net.me, b: p }, ...mates().filter(q => !(q.quiet > 2))]; // everybody who is really there
 // one of the extra monsters for groups: walker, big one, archer, spitter, flyer, flying pup, jelly baby, imp or rat. y = the floor, or how high a flyer hovers. r = how far he walks
-function mob(kind, x, y, r = { w: 60, b: 45, f: 90, p: 90, j: 60, i: 60, r: 80 }[kind] || 0) {
-  return { x, y, min: x - r, max: x + r, ...{ w: {}, b: { big: true, hp: 3 }, a: { archer: true }, s: { spitter: true }, f: { swooper: true, hp: 1 }, p: { swooper: true, pup: true, hp: 1, reach: 280 }, j: { baby: true, hp: 1 }, i: { baby: true, imp: true, hp: 0.5 }, r: { baby: true, rat: true, hp: 0.3 } }[kind] };
+function mob(kind, x, y, r = { w: 60, b: 45, f: 90, p: 90, j: 60, i: 60, r: 80, c: 60, k: 50, g: 70, o: 70, l: 60, u: 40, m: 90, h: 110 }[kind] || 0) {
+  return { x, y, min: x - r, max: x + r, ...{ w: {}, b: { big: true, hp: 3 }, a: { archer: true }, s: { spitter: true }, f: { swooper: true, hp: 1 }, p: { swooper: true, pup: true, hp: 1, reach: 280 }, j: { baby: true, hp: 1 }, i: { baby: true, imp: true, hp: 0.5 }, r: { baby: true, rat: true, hp: 0.3 },
+    // crab, pirate, gull, owl, alien, saucer, ram, snowman and hunting shark
+    c: { crab: true, hp: 1 }, k: { pirate: true }, g: { swooper: true, gull: true, hp: 1 }, o: { swooper: true, owl: true, hp: 1 }, l: { alien: true }, u: { saucer: true, hp: 1 }, m: { ram: true, hp: 2 }, n: { snowman: 1 }, h: { hp: 2, shark: true, hunter: true, top: y - 150, low: y + 150 } }[kind] };
 }
 const everybodyNeeds = (e, i, type) => type === "double" || !!ITEM_AT[type] && !!e.boss || type === "tryBomb" && gates.some(q => q.soft && q.from === i); // you can't go on without these
 const brothers = (a, b) => !!a.boss && a.boss === b.boss && (a === b || a.copy !== undefined || b.copy !== undefined); // the Shadows are in it together
@@ -6310,11 +6328,11 @@ function groupCast(list) { // more monsters: copies go at the END, because gates
   }
   const n = net.n, gang = (L.gang || []).slice(0, Math.ceil((L.gang || []).length * n / 5)), gift = ["heart", "shieldFix", "mystery"]; // other kinds of monsters, so it isn't just more of the same
   gang.forEach(([kind, x, y, r], i) => out.push({ ...mob(kind, x, y, r), extra: true, carry: i % 2 ? undefined : gift[i / 2 % 3] }));
-  list.forEach((e, i) => { if (e.helper && (e.king ? n > 1 : e.rat && !e.mini && n > 2)) for (let k = 0; k < (e.king && n > 3 ? 2 : 1); k++) out.push({ ...e, copy: i }); }); // searchlights and King Blob can call more helpers
+  list.forEach((e, i) => { if (e.helper && (e.king ? n > 1 : e.snowman ? n > 1 : e.rat && !e.mini && n > 2)) for (let k = 0; k < (e.king && n > 3 ? 2 : 1); k++) out.push({ ...e, copy: i }); }); // searchlights and King Blob can call more helpers
   const boss = list.findIndex(e => e.boss), B = list[boss], minis = list.filter(e => e.mini), kinds = L.little || []; // so can the other bosses, and not all of the same kind
   if (level && (minis.length || kinds.length)) for (let k = minis.length; k < n + 3; k++) {
     const m = minis.length && (k % 2 || !kinds.length) ? minis[0] : null; if (m) { out.push({ ...m }); continue; }
-    const q = mob(kinds[(minis.length ? k >> 1 : k) % kinds.length], (B.arena[0] + B.arena[1]) / 2, B.y); if (q.swooper) q.y -= 185;
+    const q = mob(kinds[(minis.length ? k >> 1 : k) % kinds.length], (B.arena[0] + B.arena[1]) / 2, B.y); if (q.swooper || q.saucer) q.y -= 185; if (q.hunter) { q.y = B.y - 180; q.top = q.y - 180; q.low = q.y + 140; }
     out.push({ ...q, min: B.arena[0] + 50, max: B.arena[1] - 50, hp: q.hp ? Math.min(q.hp, 0.3) : 1, mini: B.boss, helper: true });
   }
   if (B && B.boss === "shadow") for (let k = 1; k < n; k++) out.push({ ...B, copy: boss, x: B.x + [0, 130, -130, 180, -230][k], late: undefined }); // one for each of you
@@ -6365,12 +6383,12 @@ function beginLevel(m) { // on every device
   knowLevels(m.level); load(m.level); paid = had; net.late = !!m.late; net.foe = -1; if (m.real >= 0) doors.forEach((q, i) => { q.real = i === m.real; });
   if (m.good >= 0) blocks.forEach((q, i) => { q.good = i === m.good; }); if (m.who) dkeys.forEach((k, i) => { if (m.who[i] >= 0) k.who = m.who[i]; });
   if (guest()) enemies.forEach(e => { e.nx = e.x; e.ny = e.y; });
-  net.goT = null; net.shiny = null; teamCoin(coins.filter(q => q.old).map(q => q.n)); // coins from an earlier try count too
+  net.goT = null; net.shiny = null; net.again = false; teamCoin(coins.filter(q => q.old).map(q => q.n)); // coins from an earlier try count too
   p.x += (net.me % 3) * 26; state = "play"; saveGroup(); sfx.flag();
 }
 function knowLevels(n) { ORDER.slice(0, ORDER.indexOf(n)).forEach(i => { bank.done[LEVELS[i].id] = 1; }); } // somebody who comes in late can shop like the rest
 function groupAdvance() {
-  if (state === "win" && winT > (L.tower ? 2.2 : 1) && net.host) { const n = nextLevel(); if (level !== GROUP_LEVELS - 1) { if (LEVELS[n].flight) hostStart(n); else hostShop(n, false); } else { tell({ t: "lobby" }); toLobby(); } }
+  if (state === "win" && winT > (L.rocket || L.tower ? 2.2 : 1) && net.host) { const n = nextLevel(); if (level !== GROUP_LEVELS - 1) { if (LEVELS[n].flight) hostStart(n); else hostShop(n, false); } else { tell({ t: "lobby" }); toLobby(); } }
   else if (state === "shop" && shop.t > 0.6) { if (net.host) { if (net.goT === null) { net.goT = GROUP.shopWait; sfx.flag(); } } else { net.ready = true; toHost({ t: "ready" }); } }
 }
 function hostShop(next, retry) { net.phase = "shop"; net.players.forEach(q => { if (q) q.ready = false; }); tell({ t: "shop", next, retry }); groupShop(next, retry); }
@@ -6398,7 +6416,7 @@ function fromGuest(q, m) { // host: from one of the others
   }
 }
 function asGuest(q, x, go) { // host: do something the way it would go for one of the others
-  const me = p, said = notice, shook = shake; p = q.b; net.tap = { x, from: q.slot, me }; try { go(); } finally { p = me; net.tap = null; notice = said; shake = shook; }
+  const me = p, said = notice, shook = shake; p = q.b; net.tap = { x, from: q.slot, me }; net.keep = null; try { go(); } finally { p = me; net.tap = null; notice = net.keep || said; shake = shook; }
 }
 // Shots: the host's monsters shoot them, and then every device moves them by itself and checks its own player.
 // Whoever gets hit, or swats one back, tells the rest
@@ -6426,6 +6444,8 @@ function fromHost(m) { // guest: from the host
   if (m.t === "win" && state === "play") return groupWin();
   if (m.t === "bought") return bought(m);
   if (m.t[0] === "f" && F && L.flight) { if (m.round === net.round && state === "play") flightHears(m); return; }
+  if (m.t === "pow") { if (m.round === net.round && state === "play" && POW[m.k]) POW[m.k](...m.a); return; }
+  if (m.t === "toss") { if (m.round === net.round && state === "play" && L.guard && m.from !== net.me) showRock(m); return; }
   if (m.t === "newshot" && m.round === net.round && state === "play") { shots.push(m.s); return; }
   if (m.t === "shot" && m.round === net.round) return shotNews(m);
   if (m.t === "fire" && m.round === net.round && state === "play") { fireballs.push(m.f); return; }
@@ -6445,6 +6465,7 @@ function myRow() {
 const lastFlag = () => L.checkpoints.reduce((a, c, i) => c.on ? i : a, -1); // the furthest flag you've touched (they are listed in the order you reach them)
 function catchUp(m) { // came in late: start at the furthest flag a friend has reached, with the things you can't go on without
   const far = Math.max(-1, ...m.ps.filter(r => r[0] !== net.me).map(r => r[12] | 0)), ko = m.es.filter(r => r[1] === "ko" && cast[r[0]].carry && !cast[r[0]].boss && !cast[r[0]].mini).map(r => r[0]);
+  if (boat && boat.go && !m.f) { makePlayer(maxHealth()); p.safe = 3; notice = { big: "You're in!", small: "Hop along, the boat is on its way", t: 2.4 }; return; }
   if (blaze !== null || !m.f && far <= lastFlag()) { for (const i of ko) { const e = enemies[i]; e.x = cast[i].x; e.y = cast[i].y; dropLoot(e); } return; } // they aren't far: what the beaten monsters dropped is still there for you
   L.checkpoints.forEach((c, i) => { if (i <= far) c.on = true; });
   if (!m.f) { const c = L.checkpoints[far]; spawn = { x: c.x, y: c.y }; makePlayer(maxHealth()); p.safe = 3; cam = Math.max(L.minX || 0, Math.min(L.width - VW, p.x - VW * 0.42)); camY = Math.max(L.top || 0, Math.min(L.deep || L.dig || 0, p.y - 310)); } // in a boss fight you go to the arena instead
@@ -6462,7 +6483,8 @@ function setRow(q, r) {
   b.hp = r[7] / 100; b.swing = r[8] / 100; b.giant = r[10] / 10; q.f = r[11]; q.row = r; q.seen = true;
   if (was && !b.dead || Math.abs(b.nx - b.x) + Math.abs(b.ny - b.y) > 260) { b.x = b.nx; b.y = b.ny; }
 }
-const SHOW = { swordsman: ["raged", "awake", "swing"], ninja: ["awake", "stunned", "plan"], mole: ["awake", "stunned", "door", "over", "threw"], dragon: ["awake", "move", "raged", "side", "w", "h"], mama: ["awake"], king: ["awake", "raged", "move"], jail: ["awake", "raged", "called", "chain"], blob: ["awake", "cracks"], shadow: ["awake", "raged", "move", "swing", "drawn", "flap"] }; // what else the others need to know to draw each boss
+const SHOW = { swordsman: ["raged", "awake", "swing"], ninja: ["awake", "stunned", "plan"], mole: ["awake", "stunned", "door", "over", "threw"], dragon: ["awake", "move", "raged", "side", "w", "h"], mama: ["awake"], king: ["awake", "raged", "move"], jail: ["awake", "raged", "called", "chain"], blob: ["awake", "cracks"], shadow: ["awake", "raged", "move", "swing", "drawn", "flap"],
+  face: ["awake", "raged", "move"], squid: ["awake", "raged", "h", "extra"], crab: ["awake", "raged", "tx"], captain: ["awake", "raged", "move", "h"], goat: ["awake", "raged", "toss", "runs"], snow: ["awake", "raged", "shieldOn", "spearT"], ufo: ["awake", "raged", "rock", "passes"], eraser: ["awake", "raged", "w", "h", "wob"] }; // what else the others need to know to draw each boss
 function monsterRow(e, i) {
   const r = v => Math.round(v * 100) / 100, a = [i, e.mode, Math.round(e.x), Math.round(e.y)]; if (e.mode === "ko" || e.mode === "hidden") return a;
   a.push(Math.round(e.vx), e.dir, e.hp, r(e.inv), r(e.t)); if (SHOW[e.boss]) a.push(Object.fromEntries(SHOW[e.boss].map(k => [k, typeof e[k] === "number" ? r(e[k]) : k === "chain" && e.chain ? { ...e.chain, far: Math.round(e.chain.far), v: Math.round(e.chain.v || 130) } : k === "cracks" && e.cracks ? e.cracks.map(Math.round) : e[k] || false]))); return a;
@@ -6497,6 +6519,7 @@ function fromSnapshot(m) {
 
 // ---- monsters
 function groupEnemy(e, dt) { // returns true when there is nothing to touch
+  net.dt = dt;
   if (guest()) return followMonster(e, dt);
   const me = p, t = targetOf(e), said = notice, shook = shake, far = Math.abs(e.x - p.x) > 900, was = e.mode; let busy;
   net.tap = { x: e.x, from: -1, me }; p = t; try { busy = thinkEnemy(e, dt); } finally { p = me; net.tap = null; } newShots();
@@ -6507,7 +6530,7 @@ function groupEnemy(e, dt) { // returns true when there is nothing to touch
 function targetOf(e) { // who is this monster after? The nearest one. A boss picks somebody else after every attack
   const all = crew().filter(q => q.b.dead <= 0).map(q => q.b); if (!all.length) return p;
   const near = list => list.reduce((a, b) => Math.abs(b.x - e.x) + Math.abs(b.y - e.y) < Math.abs(a.x - e.x) + Math.abs(a.y - e.y) ? b : a); if (!e.boss) return near(all);
-  const inside = all.filter(b => b.x > e.arena[0] && b.x < e.arena[1]), pool = inside.length ? inside : all, rest = ["tired", "rest", "hide", "puffed"].includes(e.mode);
+  const inside = all.filter(b => b.x > e.arena[0] && b.x < e.arena[1]), ledge = e.boss === "goat" ? inside.filter(b => b.y < e.floor + 6) : [], pool = ledge.length ? ledge : inside.length ? inside : all, rest = ["tired", "rest", "hide", "puffed"].includes(e.mode);
   if (e.boss === "shadow") { // each Shadow goes after somebody else
     if (!pool.includes(e.who) || rest && !e.chose) { const busy = b => enemies.filter(q => q !== e && q.boss === "shadow" && q.mode !== "ko" && q.who === b).length, least = Math.min(...pool.map(busy)); e.who = near(pool.filter(b => busy(b) === least)); }
   } else if (!pool.includes(e.who)) e.who = near(pool); else if (rest && !e.chose && pool.length > 1) { const o = pool.filter(b => b !== e.who); e.who = o[Math.floor(Math.random() * o.length)]; }
@@ -6532,6 +6555,7 @@ function followMonster(e, dt) { // guest: do what the host says, and glide in be
   if (e.rec && !own) {
     const [, mode, x, y, vx = 0, dir, hp, inv, t, more] = e.rec, jump = e.mode === "ko" || e.mode === "hidden" || Math.abs(x - e.x) + Math.abs(y - e.y) > 200; e.rec = null;
     e.mode = mode; e.nx = x; e.ny = y; e.vx = vx; if (jump || mode === "ko") { e.x = x; e.y = y; } if (dir !== undefined) { e.dir = dir; e.hp = hp; e.inv = inv; e.t = t; Object.assign(e, more); }
+    if (e.snowman && e.hp > 0) { e.h = [0, 46, 82, 112][ballsLeft(e)] * e.snowman; e.w = 50 * e.snowman; }
   }
   if (["ko", "hidden", "fall"].includes(e.mode) && !(e.mode === "fall")) return true;
   e.nx += e.vx * dt; e.x += (e.nx - e.x) * Math.min(1, dt * 14); e.y += (e.ny - e.y) * Math.min(1, dt * 14); if (own) e.vx *= 1 - 6 * dt; e.step += Math.abs(e.vx) * dt * 0.05;
@@ -6551,6 +6575,10 @@ function bossOnMe(e) { // the bosses' own attacks: every device checks its own p
   if (e.boss === "swordsman") slashed(e);
   else if (e.boss === "king" && e.mode === "attack") { const w = e.move === "slash" ? 165 : e.move === "punch" ? 290 : 0, h = e.move === "slash" ? 120 : 50, y = e.move === "slash" ? 0 : 24; if (w && overlap({ x: e.dir > 0 ? e.x + 20 : e.x - 20 - w, y: e.floor - y - h, w, h }, box(p))) hurt(e.x); }
   else if (e.boss === "shadow" && e.mode === "dash") { if (overlap({ x: e.dir > 0 ? e.x : e.x - 66, y: e.y - 74, w: 66, h: 70 }, box(p))) hurt(e.x, TUNE.bigHit); }
+  else if (e.boss === "squid") { for (const x of e.extra || []) if (e.mode === "lash" && p.dead <= 0 && overlap({ x: x - 20, y: e.y - e.h, w: 40, h: e.h }, box(p))) hurt(x, TUNE.bigHit); }
+  else if (e.boss === "face") { if (e.mode === "attack" && e.move === "yell" && p.sea && p.dead <= 0) p.x -= 165 * net.dt; }
+  else if (e.boss === "captain") { if (e.mode === "throw" && HOOK[e.move] && overlap({ x: hookX(e) - 19, y: e.floor - HOOK[e.move] - 13, w: 38, h: 26 }, box(p))) hurt(hookX(e)); }
+  else if (e.boss === "ufo") { if (["zap", "sweep"].includes(e.mode) && p.dead <= 0 && Math.abs(p.x - e.x) < 44 && p.y > e.y) hurt(e.x + (p.x < e.x ? 1 : -1), e.hp <= 3 ? TUNE.furyHit : TUNE.bigHit); }
   else if (e.boss === "jail") {
     if (e.mode === "chain" && e.chain && overlap({ x: chainX(e) - 19, y: e.floor - 40, w: 38, h: 38 }, box(p))) hurt(chainX(e), TUNE.bigHit);
     if (e.mode !== "burst") e.shoved = false; else if (!e.shoved) { e.shoved = true; jailShove(e); }
@@ -6638,11 +6666,19 @@ function extraNews() {
   const m = {}; if (net.f) m.bo = net.foe; if (L.purse) { m.pu = gates.filter(q => q.purse).map(q => [q.have, q.need]); if (net.shiny) m.sh = net.shiny; } if (dkeys.length) m.ky = dkeys.map(k => k.got ? 10 + (k.by || 0) : k.out ? [Math.round(k.x)] : 0); if (friends.length) m.fr = friends.map(q => q.free ? 1 : 0);
   if (L.balcony) m.cg = cages.map(c => [c.id, Math.round(c.x), Math.round(c.t * 100) / 100, { hang: 0, fall: 1, down: 2 }[c.mode], c.track ? 1 : 0, c.gift ? 1 : 0, c.on === "him" ? 1 : 0]);
   if (bridges.length) m.br = bridges.map(b => [b.t ? 1 : 0, wallOf(b).hits || 0, b.lit ? b.lit.x : 0, b.hold, b.loose.map(q => [q.id, Math.round(q.x), Math.round(q.y)])]);
+  if (parts.length) m.rp = parts.map(q => q.got ? 1 : 0); if (boat) m.bt = [Math.round(boat.x * 10) / 10, Math.round(boat.v), boat.go ? 1 : 0];
+  if (L.guard) { const S = G.ship, r = v => Math.round(v * 1000) / 1000; m.gd = [G.k || 0, r(G.t), r(G.ready), r(S.q), r(S.stun), r(S.clock), r(S.hop), G.rafts.map(f => [f.id, r(f.q), f.hp])]; }
   return m;
 }
 function extraFrom(m) {
   if (m.pu) { gates.filter(q => q.purse).forEach((q, i) => { [q.have, q.need] = m.pu[i]; }); net.shiny = m.sh || null; }
   if (m.ky) m.ky.forEach((o, i) => { const k = dkeys[i]; if (Array.isArray(o)) { if (!k.out) { k.out = true; k.x = o[0]; k.y = 440; sfx.power(); if (Math.abs(k.x - p.x) < 900) notice = { big: "He had the key!", small: "", t: 1.6 }; } } else if (o >= 10 && !k.got) { if (net.late) { k.got = true; k.by = o - 10; } else gotKey(k, o - 10); } });
+  if (m.rp) m.rp.forEach((o, i) => { const q = parts[i]; if (o && !q.got) { if (net.late) q.got = true; else gotPart(q); } });
+  if (m.bt && boat) {
+    const [x, v, go] = m.bt; if (go && !boat.go) { boat.go = true; if (!net.late) aboardNews(); }
+    boat.v = v; if (net.late) { boat.x = x; skipSurprises(); moveDeck(); } else { boat.drift = x - boat.x; if (Math.abs(boat.drift) > 150) skipSurprises(x); }
+  }
+  if (m.gd) guardFrom(m.gd);
   if (m.fr) m.fr.forEach((o, i) => { const q = friends[i]; if (o && !q.free) { if (net.late) { q.free = true; q.t = 99; } else freeFriend(q, i); } });
   if (m.cg) {
     for (const [id, x, t, mode, track, gift, him] of m.cg) {
@@ -6667,15 +6703,144 @@ const GUEST_DID = { // host: something one of the others did
   take: (q, m, i) => { if (bridges[i]) takeBomb(bridges[i], m.id, q.slot); },
   drop: (q, m, i) => { if (bridges[i]) freeBomb(bridges[i], q.slot, q.b.x, bridges[i].y - 80); },
   pull: (q, m, i) => { const b = bridges[i]; if (b && Math.abs(q.b.nx - b.sx) < 90) pullSwitch(b); },
+  gun: (q, m, i) => { if (guns[i] && !guns[i].wait && enemies.find(e => e.boss === "captain").mode !== "ko") pow("gun", i); },
+  part: (q, m, i) => { if (parts[i] && !parts[i].got) gotPart(parts[i]); },
+  yell: (q, m) => { if (G && L.guard) G.blows.push({ t: 1, k: Math.max(0.2, Math.min(0.5, +m.k || 0.26)) }); },
+  ship: () => { if (G && L.guard && !G.over) shipHit(); },
+  raft: (q, m) => { if (G && L.guard && !G.over) raftHit(m.id); },
+  toss: (q, m) => { if (!G || !L.guard) return; const o = { t: "toss", round: net.round, from: q.slot, x: +m.x || 0, q: +m.q || 0, y: +m.y || 0 }; showRock(o); tell(o); },
   chip: (q, m, i) => { const w = gates[i]; if (w && w.wall && !w.open) w.hits = (w.hits || 0) + 0.5; }
 };
+
+// ---- things on levels 11 to 19 that everybody shares
+// pow = something a boss does to everybody at once: the host does it and tells the others, and every device checks its own player
+function pow(k, ...a) {
+  const me = p, tap = net && net.tap, said = notice; if (tap) { p = tap.me; net.tap = null; }
+  try { POW[k](...a); } finally { if (tap) { p = me; net.tap = tap; if (notice !== said) net.keep = notice; } }
+  if (net && net.host) tell({ t: "pow", round: net.round, k, a });
+}
+const shoveOff = (x, y, h) => { if (Math.abs(p.x - x) < 150 && Math.abs(p.y - y) < h && p.dead <= 0) { p.vx = (Math.sign(p.x - x) || 1) * 420; p.vy = -260; p.ground = false; p.stun = 0.25; } };
+const POW = {
+  slam: x => { shake = 0.3; beep(130, 45, 0.3, "square", 0.1); puff(x, 436, 14, GOLD); if (p.dead <= 0 && Math.abs(p.x - x) < 50 && p.y > 250) hurt(x, TUNE.bigHit); },
+  pull: (x, y, tx) => { shake = 0.25; beep(90, 260, 0.35, "sawtooth", 0.1); puff(tx, 430, 16, GOLD); shoveOff(x, y, 160); },
+  up: (x, y) => { shake = 0.25; beep(90, 260, 0.35, "sawtooth", 0.1); puff(x, y - 60, 16, GOLD); shoveOff(x, y, 180); },
+  poke: x => { poke = { x, t: 1.05 }; beep(300, 700, 0.25, "square", 0.05); },
+  gift: (x, y) => { pickups.push({ x, y, got: false, toss: true, vx: 0, vy: 0 }); },
+  gun: i => { const c = guns[i]; if (!c) return; c.wait = GUN_REST; fireCannon(c, true); },
+  keg: (x, y) => { kegs.push({ x, y, vy: 0, t: 1.15 }); beep(900, 400, 0.2, "triangle", 0.08); },
+  boulder: b => { boulders.push({ ...b }); },
+  calm: (x, y) => { if (Math.abs(p.x - x) < 130 && Math.abs(p.y - y) < 120 && p.dead <= 0) p.safe = Math.max(p.safe, 0.8); },
+  crack: () => { plats.forEach(s => { if (s.cracky) s.crumble = true; }); },
+  wash: () => {
+    boulders = []; const a = enemies.find(e => e.boss === "goat").arena[0];
+    if (p.y < 380 && (!net || p.dead <= 0 && !p.ghost && p.x > a)) { p.wash = 1.2; p.from = [p.x, p.y]; p.zip = null; notice = { big: "WHOOSH!", small: "Climb back up!", t: 1.8 }; beep(400, 60, 1.1, "sawtooth", 0.1); } shake = 0.6;
+  },
+  ice: (y, list) => { for (const [x, wait] of list) ices.push({ x, y, wait, vy: 0 }); },
+  meteor: (x, y) => { falling.push({ x, y }); },
+  unerase: () => { const back = erased; erased = 0; if (!net || p.dead <= 0) p.hp = Math.max(p.hp, maxHealth()); shots = []; notice = { big: "RUBBED OUT!", small: back ? "All your health is back!" : "He's just a little stub now", t: 3 }; },
+  // Guard the Island
+  nut: (q, list) => { for (const x of list) G.nuts.push({ from: shipX(q) + 20, to: VW + x, t: 0 }); },
+  raft: () => { notice = { big: "", small: "Here come the rafts!", t: 1.3 }; },
+  sunk: q => { sfx.ko(); earn(2, shipX(q), SEA_Y - 80); puff(shipX(q), SEA_Y, 14, BLUE); },
+  saved: () => { if (G.over) return; G.over = 0.001; G.won = true; G.rafts.forEach(f => puff(shipX(f.q), SEA_Y, 12, BLUE)); G.rafts = []; earn(L.guard.reward, G.you, 160); notice = { big: "You saved the island!", small: "", t: 2.4 }; shake = 0.3; sfx.ko(); },
+  landed: () => { if (G.over) return; G.over = 0.001; sfx.hurt(); shake = 0.4; notice = { big: "They landed!", small: "Your island got raided", t: 2 }; }
+};
+// The Angry Twin: one boat for everybody. The host sails it
+const aboard = q => q.b.dead <= 0 && q.b.x > boat.x - 25 && q.b.x < boat.x + boat.w + 25 && Math.abs(q.b.y - boat.deck) < 90;
+const aboardNews = () => { notice = { big: "All aboard!", small: "Jump the posts, dodge the rest", t: 2.4 }; sfx.flag(); };
+const skipSurprises = (x = boat.x) => { while (boat.next < L.surprises.length && L.surprises[boat.next].at < x + boat.w / 2) boat.next++; };
+function waitForAll(b, dt) {
+  const all = crew(), on = all.filter(aboard).length; if (!guest() && on) { b.waitT = (b.waitT || 0) + dt; if (on === all.length || b.waitT > 10) { b.go = true; return aboardNews(); } }
+  if (aboard({ b: p }) && !notice) notice = { big: "", small: "Waiting for your friends", t: 0.6 };
+}
+function groupBoard(z) { // you come back on the boat, or on top of the rock when it is under the low rocks
+  const mid = boat.x + boat.w / 2, tops = z ? solids.filter(s => s.w >= 100 && s.y < 340 && s.x >= z.x - 5 && s.x < z.end) : [];
+  if (tops.length) { const s = tops.reduce((a, b) => Math.abs(b.x + b.w - mid) < Math.abs(a.x + a.w - mid) ? b : a); p.x = s.x + s.w - 24; p.y = p.floorY = s.y; return; }
+  p.x = boat.x + 110 + net.me * 16; p.y = p.floorY = boat.deck; p.sea = true;
+}
+// Guard the Island. Every screen has its own width, so people are sent as "how far from my right edge" and ships as how far they have come (0 to 1)
+const teamPush = () => 1 / (1 + 0.55 * (net.n - 1)); // a hit does less when there are more of you throwing
+function shipHit() { const S = G.ship; S.q -= L.guard.push * teamPush(); S.stun = 0.45 / net.n; S.hop = 0.4; }
+function raftHit(id) { const f = G.rafts.find(f => f.id === id); if (!f) return; f.hp--; f.q -= 0.07; f.hop = 0.3; if (f.hp <= 0) { G.rafts = G.rafts.filter(o => o !== f); pow("sunk", Math.round(f.q * 1000) / 1000); } }
+function showRock(m) { // a friend's rock, only for show: his own device decides what it hits
+  if (![m.x, m.q, m.y].every(isFinite) || G.rocks.length > 40) return;
+  const x = VW + m.x, y = 300, X = shipX(m.q), T = 0.45 + Math.hypot(X - x, m.y - y) / 1700, g = 1300; G.rocks.push({ x, y, vx: (X - x) / T, vy: (m.y - y) / T - g * T / 2, g, spin: 0, show: true });
+}
+function guardFrom([k, t, ready, q, stun, clock, hop, rafts]) { // guest: how the battle is going
+  if (k !== (G.k || 0)) { startRound(); G.k = k; notice = net.late ? null : { big: `${net.tries} ${net.tries === 1 ? "try" : "tries"} left!`, small: "", t: 1.8 }; }
+  const S = G.ship; if (Math.abs(ready - G.ready) > 0.25) G.ready = ready; if (G.over) return; G.t = t; S.stun = stun; S.clock = clock; if (hop > 0.3 && S.hop <= 0) { S.hop = hop; if (S.q > q) puff(shipX(q), SEA_Y - 60, 8, INK); } S.q = q;
+  G.rafts = rafts.map(([id, q, hp]) => { const f = G.rafts.find(f => f.id === id) || { id, hop: 0 }; if (f.hp > hp) f.hop = 0.3; f.q = q; f.hp = hp; return f; });
+}
+function guardOver() { // host
+  if (G.won) { tell({ t: "win" }); return groupWin(); }
+  if (--net.tries <= 0) return hostShop(level, true);
+  startRound(); G.k = ++net.fights; notice = { big: `${net.tries} ${net.tries === 1 ? "try" : "tries"} left!`, small: "", t: 1.8 };
+}
+function groupGuard(dt) {
+  const R = L.guard, S = G.ship, n = net.n, host = !guest(); G.blows = G.blows || [];
+  if (G.ready > 0) { const was = Math.ceil(G.ready / 0.85); G.ready -= dt; if (Math.ceil(G.ready / 0.85) !== was) beep(G.ready > 0 ? 440 : 880, G.ready > 0 ? 440 : 880, 0.15, "triangle", 0.1); jumpPressed = 0; }
+  const live = G.ready <= 0 && !G.over;
+  if (G.over) { G.over += dt; if (G.won) S.q -= 0.25 * dt; if (host && G.over > 2.2) return guardOver(); }
+  // you
+  for (const k of ["dizzy", "reload", "mouth", "yell", "wind"]) G[k] = Math.max(0, G[k] - dt);
+  const move = G.dizzy > 0 ? 0 : (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
+  G.vx += (move * 300 - G.vx) * Math.min(1, dt * 9); G.you = Math.max(VW * 0.42, Math.min(VW - 215, G.you + G.vx * dt));
+  Object.assign(p, { x: G.you - VW, y: 262, vx: G.vx, vy: 0, ground: true, dead: 0, caged: G.dizzy > 0 ? 1 : 0, flap: G.mouth > 0 || G.wind > 0 ? 1 : 0 });
+  if (live) {
+    if (aim.down && G.reload <= 0 && G.dizzy <= 0) { throwRock(); const m = { t: "toss", round: net.round, from: net.me, x: Math.round(G.you - 40 - VW), q: (aim.x - 70) / (islandX() - 170), y: Math.round(aim.y) }; if (host) tell(m); else toHost(m); }
+    if (jumpPressed > 0 && G.yell <= 0 && G.dizzy <= 0) { G.yell = R.yellEvery; G.wind = 1; shake = 0.35; beep(110, 280, 0.9, "sawtooth", 0.1); const k = 0.26 + gear("agility") * 0.0075; if (host) G.blows.push({ t: 1, k }); else toHost({ t: "yell", round: net.round, k }); }
+    const birds = bank.got[L.id] || []; if (!G.gull && !G.gullDone && G.t > R.gull && !birds.includes("gull")) G.gull = { x: -40, y: 95 };
+    G.t += dt; S.clock += dt; S.stun = Math.max(0, S.stun - dt);
+    if (host) guardHost(dt);
+  }
+  S.hop = Math.max(0, S.hop - dt); for (const f of G.rafts) f.hop = Math.max(0, f.hop - dt);
+  S.q = Math.max(G.won ? -1 : 0.04, S.q); jumpPressed = Math.max(0, jumpPressed - dt);
+  if (G.gull) { G.gull.x += 190 * dt; G.gull.y = 95 + Math.sin(time * 4) * 14; if (G.gull.x > VW + 50) { G.gull = null; G.gullDone = true; } }
+  for (const k of G.rocks) {
+    k.vy += k.g * dt; k.x += k.vx * dt; k.y += k.vy * dt; k.spin += dt * 7; const z = rockSize(), hit = { x: k.x - z, y: k.y - z, w: z * 2, h: z * 2 };
+    if (!k.show && G.gull && Math.hypot(G.gull.x - k.x, G.gull.y + 14 - k.y) < z + 24) { (bank.got[L.id] = bank.got[L.id] || []).push("gull"); earn(12, G.gull.x, G.gull.y); puff(G.gull.x, G.gull.y, 18, GOLD); G.gull = null; G.gullDone = true; notice = { big: "Secret treasure!", small: "", t: 1.5 }; }
+    if (!k.bounced && live) {
+      const x = shipX(S.q);
+      if (overlap(hit, { x: x - 88, y: SEA_Y - 125, w: 170, h: 135 })) {
+        if (shieldUp()) { k.bounced = true; k.vx = -160; k.vy = -520; puff(k.x, k.y, 6, BLUE); if (!k.show) { beep(1500, 1100, 0.08, "square", 0.05); floats.push({ x, y: SEA_Y - 150, t: 0.8, text: "Blocked!" }); } }
+        else { k.gone = true; puff(k.x, k.y, 14, INK); if (!k.show) { sfx.hit(); shake = 0.12; if (host) shipHit(); else toHost({ t: "ship", round: net.round }); } }
+      }
+      for (const f of G.rafts) if (!k.gone && overlap(hit, { x: shipX(f.q) - 42, y: SEA_Y - 62, w: 84, h: 72 })) { k.gone = true; puff(k.x, k.y, 10, INK); if (!k.show) { sfx.hit(); if (host) raftHit(f.id); else toHost({ t: "raft", round: net.round, id: f.id }); } }
+    }
+    if (k.y > SEA_Y + 22 && !k.gone) { k.gone = true; if (k.x < islandX()) puff(k.x, SEA_Y, 9, BLUE); }
+  }
+  G.rocks = G.rocks.filter(k => !k.gone && k.x > -200 && k.x < VW + 200);
+  for (const o of G.nuts) { o.t += dt / 1.25; if (o.t >= 1) { o.gone = true; puff(o.to, 230, 10, GOLD); if (Math.abs(G.you - o.to) < 78 && !G.over) { G.dizzy = 1.3; sfx.hurt(); shake = 0.2; } } }
+  G.nuts = G.nuts.filter(o => !o.gone);
+}
+function guardHost(dt) { // the ship and the rafts
+  const R = L.guard, S = G.ship, n = net.n, r = v => Math.round(v * 1000) / 1000;
+  for (const b of G.blows) { b.t -= dt; S.q -= b.k * teamPush() * dt; for (const f of G.rafts) f.q -= b.k * teamPush() * dt; } G.blows = G.blows.filter(b => b.t > 0); const calm = !G.blows.length;
+  if (S.stun <= 0 && calm) S.q += (R.speed + R.faster * G.t / R.seconds) * (1 + 0.25 * (n - 1)) * dt;
+  G.nut -= dt; if (G.nut <= 0) { G.nut = R.nutEvery - G.t / 30; const all = crew().sort(() => Math.random() - 0.5).slice(0, Math.ceil(n / 2)); pow("nut", r(S.q), all.map(q => Math.round(q.b.x))); }
+  const plan = G.plan = G.plan || [...R.rafts, ...(n > 2 ? [5, 13, 20, 26] : [])].sort((a, b) => a - b);
+  if (G.next < plan.length && G.t > plan[G.next]) { G.next++; for (let k = 0; k < 1 + Math.floor(n / 2); k++) G.rafts.push({ id: G.raftId = (G.raftId || 0) + 1, q: -0.05 - k * 0.09, hp: 2, hop: 0 }); pow("raft"); }
+  if (calm) for (const f of G.rafts) f.q += 0.12 * dt;
+  if (S.q >= 1 || G.rafts.some(f => f.q >= 1)) pow("landed"); else if (G.t >= R.seconds) pow("saved");
+}
+function guardMates() { // your friends, swimming in front of you
+  for (const q of mates()) {
+    if (!q.seen) continue; const b = q.b, c = CREW[q.slot], x = Math.min(islandX() - 34, VW + b.x + (q.slot - 2) * 52), y = SEA_Y - 24 + Math.sin(time * 1.7 + q.slot * 2) * 5, pts = []; g.save(); g.translate(x, y); g.scale(0.62, 0.62); if (q.quiet > 2) g.globalAlpha = 0.35;
+    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, k = 1 + rnd(i + 5) * 0.07; pts.push([Math.cos(a) * 52 * k, Math.sin(a) * 58 * k]); }
+    for (const d of [-1, 1]) pencil([[d * 20, -50], [d * 44, -80], [d * 46, -30]], { close: true, fill: c.pale, col: c.col, w: 3, seed: 760 + d }); pencil(pts, { close: true, fill: c.pale, col: c.col, w: 4, seed: 762 + q.slot, amp: 2 });
+    for (const d of [-22, 14]) { if (b.caged) write("x", d, -4, 24, { bold: true }); else { pencil([[d - 9, -18], [d + 9, -18], [d + 9, 0], [d - 9, 0]], { close: true, fill: "#fffaf0", w: 2.4, seed: 764 }); g.fillStyle = INK; g.fillRect(d - 6, -11, 6, 6); } }
+    ring(-4, 24, b.flap ? 13 : 5, { fill: b.flap ? "#7a4a4a" : c.pale, w: 2.6, seed: 766 }); g.restore(); g.globalAlpha = 1;
+  }
+}
 
 // ---- the boss fight, ghosts and tries
 function theBoss() { // the one you're fighting, or else the next one (King Blob comes twice)
   if (net.f && enemies[net.foe]) return enemies.find(q => brothers(q, enemies[net.foe]) && q.mode !== "ko") || enemies[net.foe]; const all = enemies.filter(e => e.boss); return all.find(e => !["ko", "fall", "doomed"].includes(e.mode)) || all[all.length - 1];
 }
+const arenaY = e => e.boss === "goat" ? 440 : e.boss === "face" ? 400 : e.y; // the floor you fight on (some bosses stand somewhere else)
 function bossTime() { // everybody jumps to the start of the arena
-  const e = cast[net.foe] || cast.find(q => q.boss), hp = p.ghost || p.dead > 0 ? maxHealth() : p.hp; spawn = { x: L.tower ? e.arena[1] - 75 - net.me * 14 : e.arena[0] + 30 + net.me * 14, y: e.y };
+  const e = cast[net.foe] || cast.find(q => q.boss), hp = p.ghost || p.dead > 0 ? maxHealth() : p.hp; spawn = { x: L.tower ? e.arena[1] - 75 - net.me * 14 : e.arena[0] + 30 + net.me * 14, y: arenaY(e) };
+  erased = 0; flood = 0; poke = null; kegs = []; roundShot = []; boulders = []; ices = []; falling = []; slide = null; inked = 0; plats.forEach(s => { if (s.cracky) Object.assign(s, { crumble: false, gone: false, t: 0, fall: 0 }); });
   L.checkpoints.forEach(c => { if (L.tower || c.x < spawn.x) c.on = true; }); makePlayer(hp); p.safe = 3; if (L.tower) { p.dir = -1; fireballs = []; bombs = []; flyover = null; camY = Math.max(L.top || 0, p.y - 310); } // you come up at the other end of the roof
   cam = Math.max(0, Math.min(L.width - VW, p.x - VW * 0.3)); net.menu = false; shake = 0.3; cages = []; tossT = 3; friends.forEach(q => { q.helped = false; }); pickups = pickups.filter(h => !h.toss);
   notice = net.again ? { big: `${net.tries} ${net.tries === 1 ? "try" : "tries"} left!`, small: "Everybody is back. Go!", t: 2.4 } : { big: "BOSS TIME!", small: "Everybody is here. Get him together!", t: 2.6 }; net.again = true; sfx.power(); puff(p.x, p.y - 35, 16, CREW[net.me].col); shots = [];
@@ -6683,7 +6848,7 @@ function bossTime() { // everybody jumps to the start of the arena
 const backWith = () => gear("team") > 1 ? 0.75 : 0.5; // how much health you come back with
 function fightOver() { net.again = false; if (p.ghost && L.bridges) { p.x = spawn.x; p.y = spawn.y; } if (p.ghost) rise(maxHealth() * backWith()); }
 function groupDown() { // you ran out of health
-  if (net.f) { p.ghost = true; p.dead = 1; p.wait = [GROUP.ghost, 4, 4, 3][gear("team")]; p.vx = p.vy = 0; p.zip = null; p.y = Math.min(p.y, theBoss().floor - 60); p.floorY = p.y; clearPowers(); sfx.nope(); return; }
+  if (net.f) { p.ghost = true; p.dead = 1; p.wait = [GROUP.ghost, 4, 4, 3][gear("team")]; p.vx = p.vy = 0; p.zip = null; p.y = Math.min(p.y, arenaY(cast[net.foe] || theBoss()) - 60); p.floorY = p.y; clearPowers(); sfx.nope(); return; }
   if (!p.waited) { p.waited = true; p.dead = GROUP.back - 1.3; return; } // before the boss: back at the last flag, and it costs nothing
   if (blaze !== null) { if (byFriend()) return; if (crew().some(q => q.slot !== net.me && q.b.dead <= 0)) { p.dead = 0.15; return; } } // wait until a friend stands still
   clearPowers(); makePlayer(maxHealth()); p.safe = 2;
@@ -6696,7 +6861,7 @@ function rise(hp) { p.ghost = false; p.dead = 0; p.hp = tenth(hp); p.safe = 2; p
 function ghostFly(dt) { // hold JUMP to float up, let go to sink. You go right through things
   const e = cast[net.foe] || cast.find(q => q.boss), side = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), up = JUMP.some(k => keys[k]); attackPressed = false; jumpPressed = 0;
   p.vx += (side * 290 - p.vx) * Math.min(1, dt * 6); p.vy += ((up ? -260 : 170) - p.vy) * Math.min(1, dt * 6); if (side) p.dir = side;
-  p.x = Math.max(e.arena[0] - 120, Math.min(e.arena[1] - 20, p.x + p.vx * dt)); p.y = Math.max(e.y - 330, Math.min(e.y, p.y + p.vy * dt)); p.floorY = e.y; p.swing = 9;
+  p.x = Math.max(e.arena[0] - 120, Math.min(e.arena[1] - 20, p.x + p.vx * dt)); p.y = Math.max(Math.min(arenaY(e), e.y) - 330, Math.min(arenaY(e), p.y + p.vy * dt)); p.floorY = e.boss === "goat" ? p.y : arenaY(e); p.swing = 9;
   if ((p.wait -= dt) > 0) return;
   const q = crew().find(q => q.slot !== net.me && q.b.dead <= 0 && Math.hypot(q.b.x - p.x, q.b.y - p.y) < 48);
   if (q) { p.x = q.b.x; p.y = q.b.y; for (const w of solids) if (overlap(box(p), w)) p.y = Math.min(p.y, w.y); rise(maxHealth() * backWith()); }
@@ -6712,7 +6877,7 @@ function hostRules(dt) { // things only the host decides
     if (e.down > GROUP.comeBack && !net.players.some(q => q && q.on && Math.abs((q.slot === net.me ? p : q.b).x - cast[i].x) < GROUP.away && Math.abs((q.slot === net.me ? p : q.b).y - cast[i].y) < 560)) enemies[i] = makeEnemy(cast[i]);
   });
   if (boss && boss.mode === "ko") { if (net.f) { net.f = 0; fightOver(); } }
-  else if (boss && !net.f) { if (all.some(q => q.b.dead <= 0 && q.b.x > boss.arena[0] && q.b.x < boss.arena[1] && Math.abs(q.b.y - boss.floor) < 260 && (!L.tower || q.b.y <= boss.floor + 5))) { net.foe = enemies.indexOf(boss); net.f = ++net.fights; bossTime(); } }
+  else if (boss && !net.f) { if (all.some(q => q.b.dead <= 0 && q.b.x > boss.arena[0] && q.b.x < boss.arena[1] && Math.abs(q.b.y - boss.floor) < (L.hills || L.water !== undefined || L.space || L.rivers ? 900 : 260) && (!boat || boat.x >= boat.stop - 4) && (!L.tower || q.b.y <= boss.floor + 5))) { net.foe = enemies.indexOf(boss); net.f = ++net.fights; bossTime(); } }
   else if (boss && all.every(q => q.slot === net.me ? p.ghost : q.b.ghost && q.f === net.f)) { // nobody left to fight
     if (--net.tries <= 0) return hostShop(level, true);
     const i = net.foe; enemies.forEach((e, k) => { if (k === i || cast[k].copy === i || e.mini || e.helper) enemies[k] = makeEnemy(cast[k]); }); shots = []; cages = [];
@@ -6725,7 +6890,7 @@ function hostRules(dt) { // things only the host decides
   if (home && home === all.length || net.homeT !== null && net.homeT <= 0) { tell({ t: "win" }); groupWin(); }
 }
 function follow(b, dt) { // glide the others along between messages
-  b.nx += b.vx * dt; if (!b.ground) b.ny += b.vy * dt; const k = Math.min(1, dt * 16); b.x += (b.nx - b.x) * k; b.y += (b.ny - b.y) * k;
+  b.wet = L.water !== undefined && b.y - 30 > L.water; b.nx += b.vx * dt; if (!b.ground) b.ny += b.vy * dt; const k = Math.min(1, dt * 16); b.x += (b.nx - b.x) * k; b.y += (b.ny - b.y) * k;
   b.swing += dt; b.giant = Math.max(0, (b.giant || 0) - dt); if (b.ground) b.step += Math.abs(b.vx) * dt * 0.045;
 }
 function groupTick(dt) { // runs all the time, on every screen
@@ -6760,14 +6925,14 @@ function drawMates() {
 }
 function groupHud() { // friends who are off the screen, and what's going on
   let n = 0; for (const q of mates()) {
-    const x = q.b.x - cam, c = CREW[q.slot]; if (!q.seen || x > -10 && x < VW + 10) continue; const left = x < 0, X = left ? 24 : VW - 24, y = 250 + n++ * 36, d = left ? -1 : 1;
+    const x = q.b.x - cam, c = CREW[q.slot]; if (L.guard || !q.seen || x > -10 && x < VW + 10) continue; const left = x < 0, X = left ? 24 : VW - 24, y = 250 + n++ * 36, d = left ? -1 : 1;
     ring(X, y, 12, { fill: c.pale, col: c.col, w: 3, seed: 710 + q.slot }); pencil([[X + d * 13, y - 6], [X + d * 21, y], [X + d * 13, y + 6]], { close: true, fill: c.col, col: c.col, w: 2, seed: 716, amp: 0.4 });
   }
   const say = (a, b, col = RED) => { g.globalAlpha = 0.9; pencil([[VW / 2 - 235, 392], [VW / 2 + 235, 390], [VW / 2 + 233, 460], [VW / 2 - 233, 461]], { close: true, fill: "#fffaf0", w: 2.6, seed: 720 }); g.globalAlpha = 1; write(a, VW / 2, 423, 26, { bold: true, col, max: 440 }); write(b, VW / 2, 448, 17, { max: 440 }); };
   if (hostAway()) say(net.lost ? "Getting back in..." : "Waiting for the host...", "The game goes on when the host is back");
   else if (p.ghost) say(p.wait > 0 ? `You're a ghost! ${Math.ceil(p.wait)}` : "Fly into a friend to come back!", "Hold SPACE to float up");
   else if (p.dead > 0) say(`Back in ${Math.ceil(p.waited ? p.dead : p.dead + GROUP.back - 1.3)}`, "You start again at your last flag");
-  else if (net.homeT !== null) say(p.home ? "Waiting for your friends" : L.hotel ? "Get to the helicopter!" : L.tower ? "Hop on the dragon!" : "Run to the castle!", `${Math.ceil(net.homeT)} seconds left`, GREEN);
+  else if (net.homeT !== null) say(p.home ? "Waiting for your friends" : L.hotel ? "Get to the helicopter!" : L.tower ? "Hop on the dragon!" : L.rocket ? "Get to the rocket!" : L.theme === "castle" ? "Run to the castle!" : "Run to the finish!", `${Math.ceil(net.homeT)} seconds left`, GREEN);
 }
 function rosterRow(y, big) { // the five places. The host can tap somebody to take them out
   const step = Math.min(170, (VW - 80) / GROUP.max), x0 = VW / 2 - step * (GROUP.max - 1) / 2;
