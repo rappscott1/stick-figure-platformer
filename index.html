@@ -847,18 +847,31 @@ const LEVELS = [{
     { x: 2010, y: 60, text: ["CROCS!", "watch for bubbles"] }
   ]
 }, {
-  // A different kind of level: you are the giant face, keeping Captain Chomp off your island
-  id: "island", theme: "water", title: "Guard the Island", song: 6,
-  guard: {
-    seconds: 30,
-    speed: 0.085, faster: 0.06,     // how much of the trip the ship sails each second, and how much that grows by the end
-    push: 0.12,                      // how far a rock knocks the ship back
-    shield: [2.6, 1.0],              // every 2.6 seconds he holds his shield up for 1 second
-    nutEvery: 3.6,                   // seconds between coconuts thrown at you
-    rafts: [9, 17, 23],              // when the little rafts show up
-    yellEvery: 8, reward: 15, gull: 12
+  // A different kind of level: you are the giant horned blob, seen from above, and you eat a whole fishing village (part 10, on top of the dragon flights)
+  // waves: [second, who, ...where they stand (0 to 900)]. ":" = what he drops, and then he glows gold.
+  //   v = villager, i = fisherman (both easy to eat). Slime these first: j = harpooner, q = guard with a shield, r = net thrower, o = torch thrower, w = salt wagon
+  //   m = treasure cart, b = house, s = market stall (you can squash it when you're big), c = seagull
+  id: "island", theme: "water", title: "Blob Rampage", song: 6,
+  flight: {
+    blob: true, stops: [0, 56, 112], boss: 112, name: "CAPTAIN CHOMP", ship: 230, reward: 15,
+    say: { big: "CAPTAIN CHOMP!", small: "Slime his ship when the shield is down", t: 2.8 },
+    tip: ["Slide a finger anywhere to ooze. EAT the villagers to grow!", "Ooze with the arrows or W A S D. EAT the villagers to grow!"],
+    waves: [
+      [3.5, "v", 330, 450, 570], [5.5, "v", 200, 700], [6.5, "b", 120, 780], [7.5, "i", 420, 520], [9.5, "v", 260, 340, 600, 680], [11, "m", "450:wide"],
+      [13, "b", 300, 640], [13.5, "v", 440, 510], [15, "j", 450], [16.5, "i", 200, 720], [17.5, "v", 330, 560], [19, "s", 450], [19.5, "i", "600:heart"],
+      [21, "b", 180, 460, 740], [22, "v", 320, 600], [23, "j", 320], [24, "i", 520, 600, 680], [26, "w", 450], [27.5, "v", 150, 220, 700, 780], [29, "r", "450:burp"],
+      [30, "c", 200, 330, 460], [31, "i", 300, 520], [32.5, "b", 100, 350, 800], [33, "j", 580], [34, "v", 220, 480, 660], [36, "o", 300, 600], [37.5, "m", "250:fast"], [38, "v", 500, 580, 660],
+      [40, "q", 380, 520], [40.5, "j", 720], [41, "i", 250, "650:shield"], [43, "s", 250, 650], [43.5, "v", 440], [44.5, "j", 350, 560], [46, "c", 700, 570, 440], [47, "b", 450], [47.5, "o", 200], [48, "v", 650, 720, 780],
+      [50, "w", 330], [51.5, "i", 500, 600, 700], [53, "v", 200, 300, "400:splat"], [53.5, "j", 600, 760],
+      [59, "v", 300, 400, 500, 600], [60.5, "q", 250, 650], [62, "b", 120, 450, 780], [62.5, "i", 200, 280, 620, 700], [64, "o", "450:heart"], [65, "j", 200, 700], [66.5, "m", "600:hot"], [67, "v", 200, 300], [67.5, "j", 420, 720],
+      [69, "r", 330, 580], [70, "s", 450], [71, "c", 200, 320, 440, 560], [72, "i", 250, 350, 600, "700:glue"], [73.5, "w", 450], [75, "v", 150, 250, 650, 750], [76, "b", 330, 570], [76.5, "j", 450],
+      [78, "o", 200, 700], [79.5, "q", "450:baby"], [80, "v", 300, 600], [81, "i", 380, 520], [82, "b", 150, 750], [82.5, "r", 450], [83.5, "i", 300, 400, 500, "600:heart"], [85.5, "m", "300:fast"], [86, "j", 550, 700],
+      [88, "w", 600], [89, "v", 150, 230, 310], [89.5, "j", 650, 780], [90.5, "o", 450, "720:speed"], [92, "b", 250, 500], [92.5, "q", 380, 650], [94, "c", 720, 600, 480, 360, 240], [95, "v", 300, 450, 600],
+      [96.5, "j", 200, 450, "700:suck"], [98.5, "s", 300, 600], [99, "i", 150, 300, 450, 600, 750], [101, "m", "450:hot"], [101.5, "q", 330, 570], [103, "o", 200, "450:heart", 700],
+      [105, "v", 250, 350, 450, 550, 650], [106.5, "b", 100, 800], [107, "j", 330, 570], [108.5, "o", 250, 650], [110, "i", 200, 400, 500, 700] // no houses after this: the land stops scrolling at the sea
+    ]
   },
-  start: { x: 90, y: 440 }, exit: -999, width: 960,
+  start: { x: 0, y: 0 }, exit: 0, width: 900, minX: 0,
   ground: [], platforms: [], spikes: [], pitSpikes: [], checkpoints: [], hearts: [], gates: [], enemies: [], signs: [], coins: []
 }, {
   dig: 110, moved: [2700, 2200], // everything past x 2700 used to be 2200 further left (keeps old coins remembered)
@@ -1371,9 +1384,10 @@ LEVELS.push(flight({
 // the order you play them in: every flight comes right after its level
 const ORDER = LEVELS.slice(0, WALKS).flatMap((q, i) => [i, ...LEVELS.map((f, k) => k).filter(k => k >= WALKS && LEVELS[k].after === q.id)]);
 const nextOf = i => ORDER[ORDER.indexOf(i) + 1]; // undefined after the last one
-const levelWord = i => LEVELS[i].flight ? `Dragon Flight ${LEVELS[i].flight.n}` : `Level ${i + 1}`;
-const playWord = i => LEVELS[i].flight ? `Play Dragon Flight ${LEVELS[i].flight.n}` : `Play level ${i + 1}`;
-const rank = i => LEVELS[i].flight ? LEVELS.findIndex(q => q.id === LEVELS[i].after) + 1 : i; // how many levels come before it (flights don't count)
+const onDragon = q => !!q.flight && !q.flight.blob; // Blob Rampage works like a flight, but it is an ordinary level
+const levelWord = i => onDragon(LEVELS[i]) ? `Dragon Flight ${LEVELS[i].flight.n}` : `Level ${i + 1}`;
+const playWord = i => onDragon(LEVELS[i]) ? `Play Dragon Flight ${LEVELS[i].flight.n}` : `Play level ${i + 1}`;
+const rank = i => onDragon(LEVELS[i]) ? LEVELS.findIndex(q => q.id === LEVELS[i].after) + 1 : i; // how many levels come before it (flights don't count)
 const THEMES = [
   { id: "castle", name: "Castle", color: "#eee6d6" }, { id: "water", name: "Water", color: "#cfe2ea" },
   { id: "snow", name: "Snow", color: "#f4f8fb" }, { id: "moon", name: "Moon", color: "#d6d5e6" }
@@ -1448,7 +1462,6 @@ const fingers = new Map(); // which button each finger is holding
 let menuWait = 0, menuWas = "";
 function pads() { // the buttons on screen right now: x, y, size, key
   if (L.flight) return [{ k: "Space", x: VW - 70, y: 452, r: 54 }, { k: "KeyP", x: VW - 40, y: 40, r: 22 }];
-  if (L.guard) return [{ k: "KeyA", x: 62, y: 470, r: 44 }, { k: "KeyD", x: 168, y: 470, r: 44 }, { k: "Space", x: VW - 62, y: 470, r: 46 }, { k: "KeyP", x: 40, y: 92, r: 22 }];
   const a = [{ k: "KeyA", x: 62, y: 470, r: 44 }, { k: "KeyD", x: 168, y: 470, r: 44 }, { k: "Space", x: VW - 66, y: 462, r: 52 }, { k: "KeyP", x: VW - 112, y: 40, r: 22 }];
   if (stat("sword") || L.zips) a.push({ k: "sword", x: VW - 178, y: 482, r: 42 });
   if (canDrop() || L.tubes || L.water) a.push({ k: "KeyS", x: 262, y: 482, r: 36 });
@@ -1503,7 +1516,7 @@ function drawPads() {
     const arrow = a => { g.save(); g.translate(x, y); g.rotate(a); pencil([[-17, 0], [17, 0]], { w: 5, seed: 261, amp: 0.8 }); pencil([[5, -13], [18, 0], [5, 13]], { w: 5, seed: 262, amp: 0.8 }); g.restore(); };
     if (b.k === "KeyA") arrow(Math.PI); else if (b.k === "KeyD") arrow(0); else if (b.k === "KeyS") arrow(Math.PI / 2);
     else if (b.k === "Space" && L.flight) { const h = F.me.hold; if (h) { treatIcon(x, y - 6, h.k, 1.5); write(`x${h.n}`, x, y + 45, 20, { bold: true }); } else { g.globalAlpha = 0.45; write("POWER", x, y + 8, 22, { bold: true }); } }
-    else if (b.k === "Space") { if (L.guard) write("YELL!", x, y + 8, 23, { bold: true, max: 78 }); else write("JUMP", x, y + 9, 26, { bold: true }); }
+    else if (b.k === "Space") write("JUMP", x, y + 9, 26, { bold: true });
     else if (b.k === "KeyP") { pencil([[x - 6, y - 9], [x - 6, y + 9]], { w: 5, seed: 263, amp: 0.4 }); pencil([[x + 6, y - 9], [x + 6, y + 9]], { w: 5, seed: 264, amp: 0.4 }); }
     else if (b.k === "sword") { if (stat("sword")) sword(x - 13, y + 13, -0.8, 1.05, 265); else write("GRAB", x, y + 8, 22, { bold: true }); }
     else if (b.item === "bow") { bowShape(x - 5, y, 0.85, 0.3); arrowShape(x + 1, y, 0.85); } else if (b.item === "bomb") bombShape(x - 2, y + 4, 1.1);
@@ -1650,7 +1663,7 @@ const SONGS = [{ // level 1
   chordsA: [[0, 3, 7], [-4, 0, 3], [-2, 2, 5], [-5, -1, 2]],
   chordsB: [[0, 3, 7], [5, 8, 12], [-4, 0, 3], [-5, -1, 2]],
   song: ["build", "dropA", "dropB", "chill", "build", "dropB", "dropA"]
-}, { // Guard the Island: hold them off! (starts right on the beat drop)
+}, { // Blob Rampage (starts right on the beat drop)
   bpm: 160, root: 155.56, volume: 0.5,
   tuneA: [
     "12 . . 15 . . 19 . 17 . 15 . 14 . 12 .",
@@ -1981,7 +1994,7 @@ function buy(k) {
 }
 // ---- pretend ads: watch the whole thing, get coins
 const AD_SECONDS = 10, AD_COINS = 40, ADS_PER_ROUND = 3; // a round ends when you beat a level or run out of lives
-const beaten = () => UNLOCK_ALL ? 99 : LEVELS.filter(q => bank.done[q.id] && !q.flight).length; // how many levels
+const beaten = () => UNLOCK_ALL ? 99 : LEVELS.filter(q => bank.done[q.id] && !onDragon(q)).length; // how many levels
 // can upgrade number n (counting from 0) of item k be bought yet?
 const unlocked = (k, n) => SHOP[k].level[n] !== undefined && beaten() >= SHOP[k].level[n];
 function whyLocked(k, n) { const m = SHOP[k].level[n] - beaten(); return `Beat ${m} more level${m === 1 ? "" : "s"}`; } // what to do to unlock it
@@ -1989,9 +2002,9 @@ let prize = null; // the item you just won from a boss
 let newItems = [];
 const forSale = () => tiles().filter(k => unlocked(k, owned(k)));
 function endRound(beat) { // called when you beat a level or run out of lives
-  const was = forSale(); if (beat && !L.flight) prize = bank.done[L.id] ? null : Object.keys(ITEM_AT).find(k => ITEM_AT[k] === level + 1) || null; if (beat) { if (L.id === "castle") bank.champ = 1; bank.done[L.id] = 1; if (nextOf(level) !== undefined) bank.open[LEVELS[nextOf(level)].id] = 1; }
+  const was = forSale(); if (beat && !onDragon(L)) prize = bank.done[L.id] ? null : Object.keys(ITEM_AT).find(k => ITEM_AT[k] === level + 1) || null; if (beat) { if (L.id === "castle") bank.champ = 1; bank.done[L.id] = 1; if (nextOf(level) !== undefined) bank.open[LEVELS[nextOf(level)].id] = 1; }
   bank.ads = ADS_PER_ROUND;
-  newItems = [...(L.flight ? newItems : []), ...forSale().filter(k => !was.includes(k))]; // no shop before a flight: what was new stays new
+  newItems = [...(onDragon(L) ? newItems : []), ...forSale().filter(k => !was.includes(k))]; // no shop before a flight: what was new stays new
 }
 const adsLeft = () => bank.ads === undefined ? ADS_PER_ROUND : bank.ads;
 const ADS = [
@@ -3042,78 +3055,6 @@ function updateIces(dt) {
   }
   ices = ices.filter(q => !q.gone);
 }
-let G = null; // Guard the Island: everything about the battle
-const SEA_Y = 430;
-const islandX = () => VW - 150, shipX = q => 70 + (islandX() - 100 - 70) * q; // q: 0 = far away, 1 = landed
-function startRound() {
-  G = { t: 0, ready: 2.6, you: VW - 330, vx: 0, dizzy: 0, reload: 0, mouth: 0, yell: 0, wind: 0, rocks: [], nuts: [], rafts: [], next: 0, nut: 2.5, gull: null, gullDone: false, over: 0, won: false,
-        ship: { q: 0, stun: 0, clock: 0, hop: 0 } };
-  jumpPressed = 0;
-}
-const shieldUp = () => { const [every, up] = L.guard.shield; return G.ship.stun <= 0 && G.ship.clock % every > every - up; };
-// better gear helps here too: agility = faster throwing and a stronger yell, sword = bigger rocks
-const throwTime = () => 0.85 - gear("agility") * 0.02, rockSize = () => 17 + gear("sword") * 1.1;
-function throwRock() {
-  const x = G.you - 40, y = 300, T = 0.45 + Math.hypot(aim.x - x, aim.y - y) / 1700, g = 1300;
-  G.rocks.push({ x, y, vx: (aim.x - x) / T, vy: (aim.y - y) / T - g * T / 2, g, spin: 0 }); G.reload = throwTime(); G.mouth = 0.25; sfx.swing();
-}
-function loseRound() {
-  tries++; lives--;
-  if (lives <= 0) openShop(level, "Try again", { retry: true, title: "Out of lives!", time: playTime, tries, earned });
-  else { startRound(); notice = { big: lives === 1 ? "Last life!" : `${lives} lives left`, small: "", t: 1.6 }; }
-}
-function updateGuard(dt) {
-  const R = L.guard, S = G.ship;
-  if (G.ready > 0) { const was = Math.ceil(G.ready / 0.85); G.ready -= dt; if (Math.ceil(G.ready / 0.85) !== was) beep(G.ready > 0 ? 440 : 880, G.ready > 0 ? 440 : 880, 0.15, "triangle", 0.1); jumpPressed = 0; }
-  const live = G.ready <= 0 && !G.over;
-  if (G.over) { // little ending scene, then win or try again
-    G.over += dt; if (G.won) S.q -= 0.25 * dt;
-    if (G.over > 2) { if (G.won) { state = "win"; winT = 0; endRound(true); saveBank(); sfx.win(); } else return loseRound(); }
-  }
-  // you
-  G.dizzy = Math.max(0, G.dizzy - dt); G.reload = Math.max(0, G.reload - dt); G.mouth = Math.max(0, G.mouth - dt); G.yell = Math.max(0, G.yell - dt); G.wind = Math.max(0, G.wind - dt);
-  const move = G.dizzy > 0 ? 0 : (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-  G.vx += (move * 300 - G.vx) * Math.min(1, dt * 9); G.you = Math.max(VW * 0.42, Math.min(VW - 215, G.you + G.vx * dt));
-  if (live) {
-    G.t += dt;
-    if (aim.down && G.reload <= 0 && G.dizzy <= 0) throwRock();
-    if (jumpPressed > 0 && G.yell <= 0 && G.dizzy <= 0) { G.yell = R.yellEvery; G.wind = 1; shake = 0.35; beep(110, 280, 0.9, "sawtooth", 0.1); }
-    if (G.wind > 0) { const k = (0.26 + gear("agility") * 0.0075) * dt; S.q -= k; for (const f of G.rafts) f.q -= k; }
-    // the captain
-    S.clock += dt; S.stun = Math.max(0, S.stun - dt); S.hop = Math.max(0, S.hop - dt);
-    if (S.stun <= 0 && G.wind <= 0) S.q += (R.speed + R.faster * G.t / R.seconds) * dt;
-    G.nut -= dt; if (G.nut <= 0) { G.nut = R.nutEvery - G.t / 30; G.nuts.push({ from: shipX(S.q) + 20, to: G.you, t: 0 }); }
-    if (G.next < R.rafts.length && G.t > R.rafts[G.next]) { G.next++; G.rafts.push({ q: -0.05, hp: 2, hop: 0 }); notice = { big: "", small: "Here comes a raft!", t: 1.3 }; }
-    for (const f of G.rafts) { f.hop = Math.max(0, f.hop - dt); if (G.wind <= 0) f.q += 0.12 * dt; }
-    const birds = bank.got[L.id] || []; // the gull's coin bag can only be won once
-    if (!G.gull && !G.gullDone && G.t > R.gull && !birds.includes("gull")) G.gull = { x: -40, y: 95 };
-    if (S.q >= 1 || G.rafts.some(f => f.q >= 1)) { G.over = 0.001; sfx.hurt(); shake = 0.4; notice = { big: "They landed!", small: "Your island got raided", t: 2 }; }
-    else if (G.t >= R.seconds) { G.over = 0.001; G.won = true; G.rafts.forEach(f => puff(shipX(f.q), SEA_Y, 12, BLUE)); G.rafts = []; earn(R.reward, G.you, 160); notice = { big: "You saved the island!", small: "", t: 2.4 }; shake = 0.3; sfx.ko(); }
-  }
-  S.q = Math.max(G.won ? -1 : 0.04, S.q); jumpPressed = Math.max(0, jumpPressed - dt);
-  if (G.gull) { G.gull.x += 190 * dt; G.gull.y = 95 + Math.sin(time * 4) * 14; if (G.gull.x > VW + 50) { G.gull = null; G.gullDone = true; } }
-  // rocks
-  for (const k of G.rocks) {
-    k.vy += k.g * dt; k.x += k.vx * dt; k.y += k.vy * dt; k.spin += dt * 7;
-    const z = rockSize(), hit = { x: k.x - z, y: k.y - z, w: z * 2, h: z * 2 };
-    if (G.gull && Math.hypot(G.gull.x - k.x, G.gull.y + 14 - k.y) < z + 24) { (bank.got[L.id] = bank.got[L.id] || []).push("gull"); earn(12, G.gull.x, G.gull.y); puff(G.gull.x, G.gull.y, 18, GOLD); G.gull = null; G.gullDone = true; notice = { big: "Secret treasure!", small: "", t: 1.5 }; }
-    if (!k.bounced && live) {
-      const x = shipX(S.q);
-      if (overlap(hit, { x: x - 88, y: SEA_Y - 125, w: 170, h: 135 })) {
-        if (shieldUp()) { k.bounced = true; k.vx = -160; k.vy = -520; beep(1500, 1100, 0.08, "square", 0.05); puff(k.x, k.y, 6, BLUE); floats.push({ x: x, y: SEA_Y - 150, t: 0.8, text: "Blocked!" }); }
-        else { k.gone = true; S.q -= L.guard.push; S.stun = 0.45; S.hop = 0.4; sfx.hit(); shake = 0.12; puff(k.x, k.y, 14, INK); }
-      }
-      for (const f of G.rafts) if (!k.gone && overlap(hit, { x: shipX(f.q) - 42, y: SEA_Y - 62, w: 84, h: 72 })) {
-        k.gone = true; f.hp--; f.q -= 0.07; f.hop = 0.3; sfx.hit(); puff(k.x, k.y, 10, INK); if (f.hp <= 0) { f.gone = true; sfx.ko(); earn(2, shipX(f.q), SEA_Y - 80); puff(shipX(f.q), SEA_Y, 14, BLUE); }
-      }
-    }
-    if (k.y > SEA_Y + 22 && !k.gone) { k.gone = true; if (k.x < islandX()) puff(k.x, SEA_Y, 9, BLUE); }
-  }
-  G.rocks = G.rocks.filter(k => !k.gone && k.x > -200 && k.x < VW + 200); G.rafts = G.rafts.filter(f => !f.gone);
-  // coconuts: move away from the X
-  for (const n of G.nuts) { n.t += dt / 1.25; if (n.t >= 1) { n.gone = true; puff(n.to, 230, 10, GOLD); if (Math.abs(G.you - n.to) < 78 && !G.over) { G.dizzy = 1.3; sfx.hurt(); shake = 0.2; } } }
-  G.nuts = G.nuts.filter(n => !n.gone);
-}
 let monsters = [], burrows = [];
 const KINDS = { crawler: { w: 62, h: 42 }, roller: { w: 50, h: 50 }, big: { w: 84, h: 62 }, hopper: { w: 54, h: 42 } };
 function floorAt(x) { // height of the ground under x
@@ -3339,7 +3280,6 @@ function load(i) {
   for (const q of blocks) solids.push({ x: q.x, y: q.y, w: 45, h: 42, block: q });
   for (const q of L.tubes || []) solids.push({ x: q.x, y: q.y - 64, w: 80, h: 64 });
   keyHit = false; megaSword = false; won = {};
-  if (L.guard) startRound();
   // one hollow spot is the real way down
   doors = (L.doors || []).map(q => ({ ...q, real: false, used: false }));
   if (doors.length) doors[Math.floor(Math.random() * doors.length)].real = true;
@@ -3405,10 +3345,10 @@ function freshStart() {
 }
 // you can only play levels you've reached: beat one to unlock the next
 const isOpen = i => UNLOCK_ALL || cheat("levels") || i === 0 || !!(bank.done[LEVELS[i].id] || bank.open[LEVELS[i].id] || bank.done[LEVELS[ORDER[ORDER.indexOf(i) - 1]].id]);
-const allDone = () => LEVELS.every(q => q.flight || bank.done[q.id]);
-const gotPast = i => { const k = ORDER.slice(ORDER.indexOf(i)).find(k => !LEVELS[k].flight); return k !== undefined && !!(bank.open[LEVELS[k].id] || bank.done[LEVELS[k].id]); }; // did you reach the ordinary level after this flight?
+const allDone = () => LEVELS.every(q => onDragon(q) || bank.done[q.id]);
+const gotPast = i => { const k = ORDER.slice(ORDER.indexOf(i)).find(k => !onDragon(LEVELS[k])); return k !== undefined && !!(bank.open[LEVELS[k].id] || bank.done[LEVELS[k].id]); }; // did you reach the ordinary level after this flight?
 const furthest = () => { // the first one you haven't beaten. If you got past a flight before it was there, you don't have to go back for it
-  const i = UNLOCK_ALL ? undefined : ORDER.find(i => !bank.done[LEVELS[i].id] && !(LEVELS[i].flight && gotPast(i))); return i === undefined ? WALKS - 1 : i; };
+  const i = UNLOCK_ALL ? undefined : ORDER.find(i => !bank.done[LEVELS[i].id] && !(onDragon(LEVELS[i]) && gotPast(i))); return i === undefined ? WALKS - 1 : i; };
 const nextLevel = () => nextOf(level) !== undefined ? nextOf(level) : allDone() || UNLOCK_ALL ? 0 : furthest(); // after a win
 let lockMsg = { text: "", t: 0 };
 function pickLevel(i) {
@@ -3421,7 +3361,7 @@ function advance(i = furthest()) {
   if (state === "title" || state === "levels") { load(i); state = "play"; sfx.flag(); }
   else if (state === "pause") state = "play";
   else if (state === "win" && winT > (L.rocket || L.tower ? 2.2 : 1)) {
-    const n = nextLevel(); if (LEVELS[n].flight) { load(n); state = "play"; sfx.flag(); } else openShop(n, n ? playWord(n) : "Start over at level 1"); // straight onto the dragon
+    const n = nextLevel(); if (onDragon(LEVELS[n])) { load(n); state = "play"; sfx.flag(); } else openShop(n, n ? playWord(n) : "Start over at level 1"); // straight onto the dragon
   }
   else if (state === "fallen" && winT > 1) { load(level); state = "play"; sfx.flag(); }
   else if (state === "shop" && shop.t > 0.6) {
@@ -3502,7 +3442,6 @@ function update(dt) {
   playTime += dt;
   const still = fx.freeze > 0 || !!net && crew().some(q => q.b.freeze), slow = still ? 0 : dt; trapTime += slow;
   if (notice && (notice.t -= dt) <= 0) notice = null;
-  if (L.guard) { if (net) groupGuard(dt); else updateGuard(dt); return; }
   if (L.flight) { updateFlight(dt); return; }
   plats.forEach(s => updatePlat(s, dt));
   if (boat) updateBoat(dt);
@@ -4398,75 +4337,6 @@ function drawBossLevel() { // blocks, tubes, zip line, sliding spikes, power-up 
   if (L.shelf && seen(L.shelf.x, L.shelf.w)) {
     const q = L.shelf; pencil([[q.x, q.y - 40], [q.x + q.w, q.y - 42], [q.x + q.w, q.y], [q.x, q.y]], { close: true, fill: "#fbf6ea", w: 3, seed: 81 });
     write("Power ups", q.x + q.w / 2, q.y - 12, 24, { bold: true });
-  }
-}
-function bigFace() { // you! The horned face from the kids' drawing
-  const y = 262 + Math.sin(time * 1.7) * 6, out = G.dizzy > 0, open = G.mouth > 0 || G.wind > 0, sad = G.over && !G.won, fill = "#a9d0c0", pts = [];
-  g.save(); g.translate(G.you + (G.wind > 0 ? Math.sin(time * 70) * 4 : 0), y); g.rotate(G.vx * 0.00022); g.scale(0.8, 0.8);
-  for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, k = 1 + rnd(i + 5) * 0.07; pts.push([Math.cos(a) * 158 * k, Math.sin(a) * 172 * k]); }
-  pencil([[-128, -92], [-182, -168], [-84, -142]], { close: true, fill, w: 4, seed: 141 }); pencil([[84, -142], [118, -206], [134, -86]], { close: true, fill, w: 4, seed: 142 });
-  pencil(pts, { close: true, fill, w: 5, seed: 143, amp: 4 });
-  for (const x of [-68, 42]) { // square eyes that watch where you aim
-    pencil([[x - 26, -76], [x + 26, -78], [x + 27, -24], [x - 25, -22]], { close: true, fill: "#fffdf6", w: 3.6, seed: x + 144 });
-    if (out) { pencil([[x - 14, -64], [x + 14, -36]], { w: 4 }); pencil([[x + 14, -64], [x - 14, -36]], { w: 4 }); }
-    else { g.fillStyle = INK; g.fillRect(x - 9 + Math.max(-12, Math.min(12, (aim.x - G.you) / 22)), -58 + Math.max(-8, Math.min(8, (aim.y - y) / 22)), 19, 28); }
-  }
-  const b = sad ? -12 : 8; pencil([[-106, -110 - b], [-15, -78 + b]], { w: 9, seed: 145 }); pencil([[82, -110 - b], [-10, -78 + b]], { w: 9, seed: 146 });
-  if (open) pencil([[-72, 62], [-48, 18], [-13, 2], [22, 18], [46, 62], [20, 90], [-46, 90]], { close: true, fill: "#5b5650", w: 5, seed: 147 });
-  else if (G.won) pencil([[-72, 24], [-50, 62], [-13, 76], [24, 62], [46, 24]], { w: 8, seed: 148 });
-  else pencil([[-76, 86], [-64, 40], [-38, 12], [-8, 6], [20, 14], [44, 42], [54, 86]], { w: 8, seed: 148 }); // the big frown
-  g.restore();
-  if (out) for (let i = 0; i < 3; i++) star(G.you + Math.cos(time * 6 + i * 2.1) * 80, y - 165 + Math.sin(time * 6 + i * 2.1) * 14, 0);
-}
-function captainShip() {
-  const S = G.ship, x = shipX(S.q), y = SEA_Y - 12 + Math.sin(time * 2.2) * 4 - Math.sin(S.hop / 0.4 * 3.14) * 24;
-  g.save(); g.translate(x, y); g.rotate(Math.sin(time * 2.2) * 0.025 - S.hop * 0.35);
-  pencil([[-22, 0], [-22, -132]], { w: 7, seed: 132 });
-  pencil([[-28, -130], [-66, -134], [-98, -118], [-104, -86], [-96, -56], [-28, -50]], { close: true, fill: "#fffaf0", w: 3.2, seed: 133 }); // sail with a toothy grin
-  pencil([[-88, -98], [-79, -84], [-70, -98], [-61, -84], [-52, -98], [-43, -84]], { w: 3.4, seed: 134 });
-  chomper(26, 2, 1, { open: 0.3 + Math.sin(time * 5) * 0.3, step: 0 });
-  pencil([[6, -76], [26, -92], [48, -78]], { close: true, fill: "#5b5650", w: 3, seed: 135 }); // captain's hat
-  pencil([[-108, 0], [96, 0], [70, 34], [30, 50], [-44, 50], [-86, 32]], { close: true, fill: "#d9b98a", w: 3.6, seed: 136 }); pencil([[-92, 17], [82, 17]], { w: 2, col: "#8d7a5c", seed: 137 });
-  if (shieldUp()) shieldShape(66, -44, 2.3);
-  g.restore();
-}
-function drawGuard() {
-  for (let i = 0; i < 5; i++) { const x = i * 290 + 60, y = 90 + rnd(i * 5) * 60; pencil([[x, y], [x + 14, y - 16], [x + 34, y - 14], [x + 48, y - 26], [x + 70, y - 14], [x + 86, y - 12], [x + 96, y]], { close: true, col: "#d5ccbc", w: 2, seed: i + 50 }); }
-  g.save(); if (shake > 0) g.translate(Math.sin(time * 90) * shake * 22, 0);
-  bigFace(); if (net) guardMates();
-  // your island, with the potted plant from the drawing
-  const ix = islandX();
-  pencil([[ix - 14, SEA_Y + 60], [ix, SEA_Y - 22], [ix + 40, SEA_Y - 42], [VW + 30, SEA_Y - 46], [VW + 30, 600], [ix - 14, 600]], { close: true, fill: "#e9dcb8", w: 3.4, seed: 151 });
-  const px = ix + 86, py = SEA_Y - 44;
-  for (const [dx, dy] of [[-40, -92], [-14, -116], [18, -112], [44, -88]]) pencil([[px, py - 42], [px + dx * 0.5 - 9, py - 42 + (dy + 42) * 0.6], [px + dx, py + dy], [px + dx * 0.5 + 9, py - 42 + (dy + 42) * 0.45]], { close: true, fill: "#9cc08a", w: 2.8, seed: 152 + dx });
-  pencil([[px - 23, py - 44], [px + 23, py - 44], [px + 17, py], [px - 17, py]], { close: true, fill: "#d9a07a", w: 3, seed: 153 });
-  captainShip();
-  for (const f of G.rafts) { const x = shipX(f.q), y = SEA_Y - 4 + Math.sin(time * 3 + x) * 3 - Math.sin(f.hop / 0.3 * 3.14) * 18; chomper(x, y - 6, 1, { open: 0.4, s: 0.72 }); pencil([[x - 40, y - 6], [x + 40, y - 6], [x + 38, y + 10], [x - 38, y + 10]], { close: true, fill: "#d9b98a", w: 3, seed: 154 }); }
-  if (G.gull) { const { x, y } = G.gull, w = Math.sin(time * 11) * 12; pencil([[x - 26, y - w], [x - 8, y - 6], [x, y], [x + 8, y - 6], [x + 26, y - w]], { w: 3.4, seed: 155 }); coin(x, y + 22, 1.2); }
-  for (const k of G.rocks) { g.save(); g.translate(k.x, k.y); g.rotate(k.spin); const z = rockSize(); ring(0, 0, z, { fill: "#cbb8a0", w: 3.2, seed: 150 }); for (const d of [-0.3, 0.25]) pencil([[-z * 0.55, z * d], [-z * 0.25, z * d - 4], [0, z * d], [z * 0.3, z * d - 4], [z * 0.55, z * d]], { w: 2, amp: 0.6 }); g.restore(); }
-  for (const n of G.nuts) {
-    const k = n.t, x = n.from + (n.to - n.from) * k, y = SEA_Y - 70 + (230 - SEA_Y + 70) * k - Math.sin(k * 3.14) * 170, q = 17 + Math.sin(time * 20) * 4;
-    pencil([[n.to - q, 230 - q], [n.to + q, 230 + q]], { col: RED, w: 4.4 }); pencil([[n.to - q, 230 + q], [n.to + q, 230 - q]], { col: RED, w: 4.4 });
-    ring(x, y, 14, { fill: "#a98457", w: 3, seed: 137 });
-  }
-  if (G.wind > 0) for (let i = 0; i < 10; i++) { const x = G.you - 90 - ((time * 900 + i * 91) % (G.you - 60)), q = 300 + i * 14; pencil([[x, q], [x + 64, q]], { col: "#8fa9cf", w: 2.8, seed: i }); }
-  // water in front
-  const pts = []; for (let x = -30; x <= ix + 4; x += 26) pts.push([x, SEA_Y + 8 + Math.sin(x * 0.03 + time * 2.4) * 6]);
-  g.globalAlpha = 0.66; g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.lineTo(pts[pts.length - 1][0], 700); g.lineTo(-30, 700); g.fillStyle = "#a9c1e6"; g.fill(); g.globalAlpha = 1;
-  pencil(pts, { col: BLUE, w: 3, seed: 139, amp: 1 });
-  if (L.sea) drawSea();
-  for (const q of floats) write(q.text, q.x, q.y, 24, { bold: true, col: q.col || GOLD });
-  for (const b of bits) pencil([[b.x, b.y], [b.x + Math.cos(b.a) * 9, b.y + Math.sin(b.a) * 9]], { col: b.col, w: 2.6, amp: 0 });
-  g.restore();
-  // clock and yell meter
-  const sec = Math.max(0, Math.ceil(L.guard.seconds - G.t)), hot = sec <= 10;
-  pencil([[VW / 2 - 62, 10], [VW / 2 + 62, 8], [VW / 2 + 60, 68], [VW / 2 - 60, 70]], { close: true, fill: "#fffaf0", w: 3, seed: 156 }); write(`0:${String(sec).padStart(2, "0")}`, VW / 2, 54, 42, { bold: true, col: hot ? RED : INK, max: 110 });
-  g.save(); if (touch) g.translate(VW - 340, -4);
-  const full = 1 - G.yell / L.guard.yellEvery; pencil([[24, 494], [204, 493], [204, 521], [24, 522]], { close: true, fill: "#fffaf0", w: 2.8, seed: 157 });
-  if (full > 0.03) pencil([[28, 498], [28 + 172 * full, 497], [28 + 172 * full, 517], [28, 518]], { close: true, fill: full >= 1 ? "#f6c945" : "#d5ccbc", w: 1.8, col: SOFT, seed: 158, amp: 0.6 }); write(full >= 1 ? "SPACE: YELL!" : "getting breath...", 114, 514, 16, { bold: true, max: 160 }); g.restore();
-  if (G.ready > 0) {
-    write(String(Math.min(3, Math.ceil(G.ready / 0.85))), VW * 0.3, 300, 90, { bold: true, col: RED });
-    write(touch ? "Hold your finger where you want to throw" : "Hold click to throw rocks   A D dodge   SPACE yell", VW / 2, touch ? 408 : 478, 21, { bold: true, max: VW - 60 });
   }
 }
 function drawBoat() {
@@ -6062,7 +5932,7 @@ function drawLevels() { // pick a level: one row for each theme, up to 10 in a r
     write(t.name, 86, y + 54, 30, { bold: true, max: 125 });
     const row = ORDER.filter(i => LEVELS[i].theme === t.id), step = (VW - x0 - 30) / Math.max(10, row.length), bw = Math.min(82, step - 8);
     row.forEach((i, k) => {
-      const x = x0 + k * step, open = isOpen(i), fly = !!LEVELS[i].flight;
+      const x = x0 + k * step, open = isOpen(i), fly = onDragon(LEVELS[i]);
       if (fly && open) { button(x, y + 12, bw, 62, "", () => pickLevel(i), { fill: i === now && !bank.done[LEVELS[i].id] ? "#f6c945" : "#dcebc9" }); for (const d of [-1, 1]) wing(x + bw / 2 + d * 3, y + 48, d, bw / 116, 0.3); write(`fly ${LEVELS[i].flight.n}`, x + bw / 2, y + 69, 16, { bold: true, max: bw - 6 }); }
       else button(x, y + 12, bw, 62, open ? String(i + 1) : "", () => pickLevel(i), { size: 32, fill: !open ? "#ddd5c5" : i === now && !bank.done[LEVELS[i].id] ? "#f6c945" : "#fffaf0", col: open ? INK : SOFT });
       if (!open) padlock(x + bw / 2, y + 43, i);
@@ -6092,7 +5962,7 @@ function draw() {
   if (state === "shop") return drawShop();
   if (state === "ad") return drawAd();
   if (L.flight) { drawFlight(); return drawPanels(); }
-  if (L.guard) drawGuard(); else drawWorld();
+  drawWorld();
   if (L.snow) for (let i = 0; i < 46; i++) { // snowflakes
     const q = (rnd(i) + 0.5) * VW, x = ((q - cam * 0.5 + Math.sin(time + i) * 20) % VW + VW) % VW, y = ((rnd(i + 90) + 0.5) * VH + time * (38 + i % 5 * 14) - camY * 0.5) % VH;
     g.fillStyle = i % 3 ? "#c3d0de" : "#a9bace"; g.beginPath(); g.arc(x, y < 0 ? y + VH : y, 1.8 + i % 3 * 0.8, 0, 7); g.fill();
@@ -6106,7 +5976,7 @@ function draw() {
   if (inked > 0 && state === "play") { // ink all over the screen
     g.globalAlpha = 0.75 * Math.min(1, inked); for (let i = 0; i < 7; i++) ring(VW * (0.12 + 0.76 * (rnd(i + 390) + 0.5)), VH * (0.2 + 0.55 * (rnd(i + 397) + 0.5)), 34 + (rnd(i + 401) + 0.5) * 50, { fill: INKBLUE, col: INK, w: 3, seed: 390 + i }); g.globalAlpha = 1;
   }
-  if (!L.guard && !touch) gearIcons();
+  if (!touch) gearIcons();
   if (fx.freeze > 0) { g.globalAlpha = 0.16 * Math.min(1, fx.freeze * 2); g.fillStyle = "#4f9bd0"; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
   const boss = enemies.find(e => e.boss && e.boss !== "blob" && e.mode !== "ko" && e.awake);
   if (boss && state !== "win") {
@@ -6115,14 +5985,14 @@ function draw() {
     const all = net ? enemies.filter(q => brothers(q, boss)) : [boss], sum = k => all.reduce((n, q) => n + (q.mode === "ko" ? 0 : q[k]), 0), up = all.filter(q => q.mode !== "ko").length, f = (w - 8) * Math.max(0, sum("hp")) / (all.length * boss.maxHp); pencil([[x + 4, 40], [x + 4 + f, 39], [x + 4 + f, 52], [x + 4, 53]], { close: true, fill: "#dd6a5f", col: RED, w: 2, seed: 96, amp: 0.8 });
     write((all.length > 1 ? `${boss.name}S: ${up} LEFT` : boss.name) + ((["king", "face", "snow", "shadow", "jail", "dragon", "eraser", "crab", "captain", "goat", "swordsman"].includes(boss.boss) ? boss.raged : boss.hp <= 2) ? "  (ANGRY!)" : ""), VW / 2, 27, 19, { bold: true, max: 300 });
   }
-  if (!L.guard) { // health bar, and the shield under it
+  { // health bar, and the shield under it
     gauge(16, 14, barWide(), 20, p.hp, stat("health"), stat("health") - maxHealth(), p.hp <= TUNE.heart ? "#c2382e" : "#dd6a5f", RED, 650);
     write(`${Math.ceil(p.hp)} / ${maxHealth()}`, 16 + barWide() / 2, 30, 16, { bold: true });
     const full = stat("shield") || (shieldNow > 0 ? SHIELD[0] : 0);
     if (full) { shieldShape(25, 51, 0.5); gauge(40, 43, 34 + full * 2.2, 14, shieldNow, full, 0, "#a9c1e6", BLUE, 660); if (!shieldNow) write("broken", 40 + (34 + full * 2.2) / 2, 55, 12, { col: SOFT, bold: true }); }
   }
   for (let i = 0; i < (net ? GROUP.tries : stat("lives")); i++) { // lives: little stick figures
-    const x = (L.guard ? 34 : 38 + Math.max(barWide(), barWide() * p.hp / stat("health"))) + i * 28, o = { w: 2.2, amp: 0.8, seed: 80 + i, col: i < (net ? net.tries : lives) ? INK : "#cfc6b6" };
+    const x = 38 + Math.max(barWide(), barWide() * p.hp / stat("health")) + i * 28, o = { w: 2.2, amp: 0.8, seed: 80 + i, col: i < (net ? net.tries : lives) ? INK : "#cfc6b6" };
     ring(x, 21, 6, o); pencil([[x, 27], [x, 39]], o); pencil([[x - 8, 32], [x + 8, 32]], o);
     pencil([[x - 6, 49], [x, 39], [x + 6, 49]], o);
   }
@@ -6155,11 +6025,7 @@ function draw() {
     g.save(); g.translate(VW / 2 + 90, 36); g.rotate(Math.atan2(goal.y - p.y, goal.x - p.x));
     pencil([[-18, 0], [18, 0]], { w: 4, col: RED, seed: 56 }); pencil([[7, -10], [18, 0], [7, 10]], { w: 4, col: RED, seed: 57 }); g.restore();
   }
-  if (L.guard && state === "play" && (notice || playTime < 2.6)) { // backing, so words show up over the big face
-    const big = playTime < 2.6, a = big ? Math.min(1, (2.6 - playTime) * 2) : Math.min(1, notice.t * 2), tall = big || (notice.big && notice.small);
-    g.globalAlpha = a * 0.94; pencil(big ? [[VW / 2 - 230, 80], [VW / 2 + 230, 78], [VW / 2 + 228, trimmed(level) ? 212 : 188], [VW / 2 - 228, trimmed(level) ? 210 : 186]] : [[VW / 2 - 250, 100], [VW / 2 + 250, 98], [VW / 2 + 248, tall ? 206 : 166], [VW / 2 - 248, tall ? 204 : 164]], { close: true, fill: "#fffaf0", w: 3, seed: 159 }); g.globalAlpha = 1;
-  }
-  if (notice && state === "play" && !(L.guard && playTime < 2.6)) {
+  if (notice && state === "play") {
     g.globalAlpha = Math.min(1, notice.t * 2);
     const y = playTime < 2.6 ? 75 : 0; // keep clear of the level title
     write(notice.big, VW / 2, 150 + y, 46, { bold: true, col: RED }); write(notice.small, VW / 2, 190 + (notice.big ? y : y - 40), 24);
@@ -6186,13 +6052,13 @@ function drawPanels() { // the touch buttons, and everything that lies on top of
     button(VW / 2 + 86, 300, 145, 44, "Pick a level", () => { saveBank(); load(furthest()); state = "levels"; }, { size: 18, fill: "#fffaf0" });
   }
   if (state === "fallen" && winT > 0.5) {
-    panel("Your dragon is tired!", ["He needs a little rest. Then you can try again,", "from the start of the flight"], RED);
-    button(VW / 2 - 230, 318, 220, 48, "Fly again", () => advance()); button(VW / 2 + 10, 318, 220, 48, "Pick a level", () => { saveBank(); load(furthest()); state = "levels"; }, { fill: "#fffaf0" });
+    isBlob() ? panel("The village won!", ["You shrank all the way down. Try again,", "from the start of the village"], RED) : panel("Your dragon is tired!", ["He needs a little rest. Then you can try again,", "from the start of the flight"], RED);
+    button(VW / 2 - 230, 318, 220, 48, isBlob() ? "Ooze again" : "Fly again", () => advance()); button(VW / 2 + 10, 318, 220, 48, "Pick a level", () => { saveBank(); load(furthest()); state = "levels"; }, { fill: "#fffaf0" });
   }
   if (state === "win" && winT > (L.rocket || L.tower ? 2 : 0.6)) {
     const s = Math.floor(playTime);
-    const n = nextLevel(), more = n > 0, over = net && level === GROUP_LEVELS - 1, fly = more && !!LEVELS[n].flight;
-    if (L.flight) { panel("What a flight!", [], RED); flightStars(248); write(`${fly ? "Your dragon wants more!" : "Your dragon needs a nap."} Next: ${levelWord(n)}, ${LEVELS[n].title}`, VW / 2, 330, 20, { max: 500 }); write(net && !net.host ? "Waiting for the host" : `${touch ? "Tap" : "Click"} to ${fly ? "fly on" : "visit the shop"}`, VW / 2, 362, 20); }
+    const n = nextLevel(), more = n > 0, over = net && level === GROUP_LEVELS - 1, fly = more && onDragon(LEVELS[n]);
+    if (L.flight) { panel(isBlob() ? "What a rampage!" : "What a flight!", [], RED); flightStars(248); write(`${isBlob() ? `Burp! Coins +${earned}.` : fly ? "Your dragon wants more!" : "Your dragon needs a nap."} Next: ${levelWord(n)}, ${LEVELS[n].title}`, VW / 2, 330, 20, { max: 500 }); write(net && !net.host ? "Waiting for the host" : `${touch ? "Tap" : "Click"} to ${fly ? "fly on" : "visit the shop"}`, VW / 2, 362, 20); }
     else if (net) panel(over ? "You did it, TOGETHER!" : "You made it!", [`Time  ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}      Coins  +${earned}      Tries left  ${net.tries}`, over ? "You beat the whole game together!" : `Next: ${levelWord(n)}, ${LEVELS[n].title}`, net.host ? over ? "Click to play again" : fly ? "Click to fly!" : "Click to visit the shop" : "Waiting for the host"], RED);
     else panel(more ? "You made it!" : `You beat all ${WALKS} levels!`, [`Time  ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}      Lives lost  ${tries}      Coins  +${earned}`, more ? `Next: ${levelWord(n)}, ${LEVELS[n].title}` : "To the moon and back! Thanks for playing!", fly ? "Click to fly!" : "Click to visit the shop"], RED);
   }
@@ -6206,7 +6072,7 @@ function drawPanels() { // the touch buttons, and everything that lies on top of
       A group game has its own coins and upgrades (GROUP_SAVE). It never touches the saved game for playing alone.
    ============================================================ */
 const GROUP_LEVELS = 19;       // how many levels are ready for groups, counting from level 1
-const GROUP_VER = 10;          // raise this when the messages change, so old pages don't join new ones
+const GROUP_VER = 11;          // raise this when the messages change, so old pages don't join new ones
 const ROOM = "stickfig-battle-room-";
 const GROUP = { max: 5, tries: 3, back: 3, ghost: 5, comeBack: 12, away: 760, homeWait: 20, shopWait: 5, rate: 0.05 };
 const CREW = [{ name: "BLUE", col: "#2f62b5", pale: "#d5e1f5" }, { name: "GREEN", col: "#33803d", pale: "#d3ebd2" }, { name: "ORANGE", col: "#cf6a12", pale: "#fbe2c8" }, { name: "PURPLE", col: "#8138ab", pale: "#e8d6f3" }, { name: "PINK", col: "#d13f8a", pale: "#fad5e6" }];
@@ -6294,7 +6160,7 @@ function greet(c) { // host: somebody wants to join
   });
   c.on("close", () => { if (q && net && net.players[q.slot] === q) { q.on = false; q.b.dead = 1; } });
 }
-function kick(i) { const q = net.players[i]; if (!q || !i) return; net.banned.push(q.key); const c = q.link; net.players[i] = null; try { c.send({ t: "no", why: "out" }); c.send({ t: "bye", why: "out" }); setTimeout(() => c.close(), 400); } catch (e) { /* gone */ } }
+function sendOut(i) { const q = net.players[i]; if (!q || !i) return; net.banned.push(q.key); const c = q.link; net.players[i] = null; try { c.send({ t: "no", why: "out" }); c.send({ t: "bye", why: "out" }); setTimeout(() => c.close(), 400); } catch (e) { /* gone */ } }
 function tell(m) { for (const q of net.players) if (q && q.link && q.on) try { q.link.send(m); } catch (e) { /* it will show up as closed */ } }
 const toHost = m => { try { if (net.link) net.link.send(m); } catch (e) { /* it will show up as closed */ } };
 
@@ -6388,7 +6254,7 @@ function beginLevel(m) { // on every device
 }
 function knowLevels(n) { ORDER.slice(0, ORDER.indexOf(n)).forEach(i => { bank.done[LEVELS[i].id] = 1; }); } // somebody who comes in late can shop like the rest
 function groupAdvance() {
-  if (state === "win" && winT > (L.rocket || L.tower ? 2.2 : 1) && net.host) { const n = nextLevel(); if (level !== GROUP_LEVELS - 1) { if (LEVELS[n].flight) hostStart(n); else hostShop(n, false); } else { tell({ t: "lobby" }); toLobby(); } }
+  if (state === "win" && winT > (L.rocket || L.tower ? 2.2 : 1) && net.host) { const n = nextLevel(); if (level !== GROUP_LEVELS - 1) { if (onDragon(LEVELS[n])) hostStart(n); else hostShop(n, false); } else { tell({ t: "lobby" }); toLobby(); } }
   else if (state === "shop" && shop.t > 0.6) { if (net.host) { if (net.goT === null) { net.goT = GROUP.shopWait; sfx.flag(); } } else { net.ready = true; toHost({ t: "ready" }); } }
 }
 function hostShop(next, retry) { net.phase = "shop"; net.players.forEach(q => { if (q) q.ready = false; }); tell({ t: "shop", next, retry }); groupShop(next, retry); }
@@ -6445,7 +6311,6 @@ function fromHost(m) { // guest: from the host
   if (m.t === "bought") return bought(m);
   if (m.t[0] === "f" && F && L.flight) { if (m.round === net.round && state === "play") flightHears(m); return; }
   if (m.t === "pow") { if (m.round === net.round && state === "play" && POW[m.k]) POW[m.k](...m.a); return; }
-  if (m.t === "toss") { if (m.round === net.round && state === "play" && L.guard && m.from !== net.me) showRock(m); return; }
   if (m.t === "newshot" && m.round === net.round && state === "play") { shots.push(m.s); return; }
   if (m.t === "shot" && m.round === net.round) return shotNews(m);
   if (m.t === "fire" && m.round === net.round && state === "play") { fireballs.push(m.f); return; }
@@ -6667,7 +6532,6 @@ function extraNews() {
   if (L.balcony) m.cg = cages.map(c => [c.id, Math.round(c.x), Math.round(c.t * 100) / 100, { hang: 0, fall: 1, down: 2 }[c.mode], c.track ? 1 : 0, c.gift ? 1 : 0, c.on === "him" ? 1 : 0]);
   if (bridges.length) m.br = bridges.map(b => [b.t ? 1 : 0, wallOf(b).hits || 0, b.lit ? b.lit.x : 0, b.hold, b.loose.map(q => [q.id, Math.round(q.x), Math.round(q.y)])]);
   if (parts.length) m.rp = parts.map(q => q.got ? 1 : 0); if (boat) m.bt = [Math.round(boat.x * 10) / 10, Math.round(boat.v), boat.go ? 1 : 0];
-  if (L.guard) { const S = G.ship, r = v => Math.round(v * 1000) / 1000; m.gd = [G.k || 0, r(G.t), r(G.ready), r(S.q), r(S.stun), r(S.clock), r(S.hop), G.rafts.map(f => [f.id, r(f.q), f.hp])]; }
   return m;
 }
 function extraFrom(m) {
@@ -6678,7 +6542,6 @@ function extraFrom(m) {
     const [x, v, go] = m.bt; if (go && !boat.go) { boat.go = true; if (!net.late) aboardNews(); }
     boat.v = v; if (net.late) { boat.x = x; skipSurprises(); moveDeck(); } else { boat.drift = x - boat.x; if (Math.abs(boat.drift) > 150) skipSurprises(x); }
   }
-  if (m.gd) guardFrom(m.gd);
   if (m.fr) m.fr.forEach((o, i) => { const q = friends[i]; if (o && !q.free) { if (net.late) { q.free = true; q.t = 99; } else freeFriend(q, i); } });
   if (m.cg) {
     for (const [id, x, t, mode, track, gift, him] of m.cg) {
@@ -6705,10 +6568,6 @@ const GUEST_DID = { // host: something one of the others did
   pull: (q, m, i) => { const b = bridges[i]; if (b && Math.abs(q.b.nx - b.sx) < 90) pullSwitch(b); },
   gun: (q, m, i) => { if (guns[i] && !guns[i].wait && enemies.find(e => e.boss === "captain").mode !== "ko") pow("gun", i); },
   part: (q, m, i) => { if (parts[i] && !parts[i].got) gotPart(parts[i]); },
-  yell: (q, m) => { if (G && L.guard) G.blows.push({ t: 1, k: Math.max(0.2, Math.min(0.5, +m.k || 0.26)) }); },
-  ship: () => { if (G && L.guard && !G.over) shipHit(); },
-  raft: (q, m) => { if (G && L.guard && !G.over) raftHit(m.id); },
-  toss: (q, m) => { if (!G || !L.guard) return; const o = { t: "toss", round: net.round, from: q.slot, x: +m.x || 0, q: +m.q || 0, y: +m.y || 0 }; showRock(o); tell(o); },
   chip: (q, m, i) => { const w = gates[i]; if (w && w.wall && !w.open) w.hits = (w.hits || 0) + 0.5; }
 };
 
@@ -6737,13 +6596,7 @@ const POW = {
   },
   ice: (y, list) => { for (const [x, wait] of list) ices.push({ x, y, wait, vy: 0 }); },
   meteor: (x, y) => { falling.push({ x, y }); },
-  unerase: () => { const back = erased; erased = 0; if (!net || p.dead <= 0) p.hp = Math.max(p.hp, maxHealth()); shots = []; notice = { big: "RUBBED OUT!", small: back ? "All your health is back!" : "He's just a little stub now", t: 3 }; },
-  // Guard the Island
-  nut: (q, list) => { for (const x of list) G.nuts.push({ from: shipX(q) + 20, to: VW + x, t: 0 }); },
-  raft: () => { notice = { big: "", small: "Here come the rafts!", t: 1.3 }; },
-  sunk: q => { sfx.ko(); earn(2, shipX(q), SEA_Y - 80); puff(shipX(q), SEA_Y, 14, BLUE); },
-  saved: () => { if (G.over) return; G.over = 0.001; G.won = true; G.rafts.forEach(f => puff(shipX(f.q), SEA_Y, 12, BLUE)); G.rafts = []; earn(L.guard.reward, G.you, 160); notice = { big: "You saved the island!", small: "", t: 2.4 }; shake = 0.3; sfx.ko(); },
-  landed: () => { if (G.over) return; G.over = 0.001; sfx.hurt(); shake = 0.4; notice = { big: "They landed!", small: "Your island got raided", t: 2 }; }
+  unerase: () => { const back = erased; erased = 0; if (!net || p.dead <= 0) p.hp = Math.max(p.hp, maxHealth()); shots = []; notice = { big: "RUBBED OUT!", small: back ? "All your health is back!" : "He's just a little stub now", t: 3 }; }
 };
 // The Angry Twin: one boat for everybody. The host sails it
 const aboard = q => q.b.dead <= 0 && q.b.x > boat.x - 25 && q.b.x < boat.x + boat.w + 25 && Math.abs(q.b.y - boat.deck) < 90;
@@ -6757,80 +6610,6 @@ function groupBoard(z) { // you come back on the boat, or on top of the rock whe
   const mid = boat.x + boat.w / 2, tops = z ? solids.filter(s => s.w >= 100 && s.y < 340 && s.x >= z.x - 5 && s.x < z.end) : [];
   if (tops.length) { const s = tops.reduce((a, b) => Math.abs(b.x + b.w - mid) < Math.abs(a.x + a.w - mid) ? b : a); p.x = s.x + s.w - 24; p.y = p.floorY = s.y; return; }
   p.x = boat.x + 110 + net.me * 16; p.y = p.floorY = boat.deck; p.sea = true;
-}
-// Guard the Island. Every screen has its own width, so people are sent as "how far from my right edge" and ships as how far they have come (0 to 1)
-const teamPush = () => 1 / (1 + 0.55 * (net.n - 1)); // a hit does less when there are more of you throwing
-function shipHit() { const S = G.ship; S.q -= L.guard.push * teamPush(); S.stun = 0.45 / net.n; S.hop = 0.4; }
-function raftHit(id) { const f = G.rafts.find(f => f.id === id); if (!f) return; f.hp--; f.q -= 0.07; f.hop = 0.3; if (f.hp <= 0) { G.rafts = G.rafts.filter(o => o !== f); pow("sunk", Math.round(f.q * 1000) / 1000); } }
-function showRock(m) { // a friend's rock, only for show: his own device decides what it hits
-  if (![m.x, m.q, m.y].every(isFinite) || G.rocks.length > 40) return;
-  const x = VW + m.x, y = 300, X = shipX(m.q), T = 0.45 + Math.hypot(X - x, m.y - y) / 1700, g = 1300; G.rocks.push({ x, y, vx: (X - x) / T, vy: (m.y - y) / T - g * T / 2, g, spin: 0, show: true });
-}
-function guardFrom([k, t, ready, q, stun, clock, hop, rafts]) { // guest: how the battle is going
-  if (k !== (G.k || 0)) { startRound(); G.k = k; notice = net.late ? null : { big: `${net.tries} ${net.tries === 1 ? "try" : "tries"} left!`, small: "", t: 1.8 }; }
-  const S = G.ship; if (Math.abs(ready - G.ready) > 0.25) G.ready = ready; if (G.over) return; G.t = t; S.stun = stun; S.clock = clock; if (hop > 0.3 && S.hop <= 0) { S.hop = hop; if (S.q > q) puff(shipX(q), SEA_Y - 60, 8, INK); } S.q = q;
-  G.rafts = rafts.map(([id, q, hp]) => { const f = G.rafts.find(f => f.id === id) || { id, hop: 0 }; if (f.hp > hp) f.hop = 0.3; f.q = q; f.hp = hp; return f; });
-}
-function guardOver() { // host
-  if (G.won) { tell({ t: "win" }); return groupWin(); }
-  if (--net.tries <= 0) return hostShop(level, true);
-  startRound(); G.k = ++net.fights; notice = { big: `${net.tries} ${net.tries === 1 ? "try" : "tries"} left!`, small: "", t: 1.8 };
-}
-function groupGuard(dt) {
-  const R = L.guard, S = G.ship, n = net.n, host = !guest(); G.blows = G.blows || [];
-  if (G.ready > 0) { const was = Math.ceil(G.ready / 0.85); G.ready -= dt; if (Math.ceil(G.ready / 0.85) !== was) beep(G.ready > 0 ? 440 : 880, G.ready > 0 ? 440 : 880, 0.15, "triangle", 0.1); jumpPressed = 0; }
-  const live = G.ready <= 0 && !G.over;
-  if (G.over) { G.over += dt; if (G.won) S.q -= 0.25 * dt; if (host && G.over > 2.2) return guardOver(); }
-  // you
-  for (const k of ["dizzy", "reload", "mouth", "yell", "wind"]) G[k] = Math.max(0, G[k] - dt);
-  const move = G.dizzy > 0 ? 0 : (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0);
-  G.vx += (move * 300 - G.vx) * Math.min(1, dt * 9); G.you = Math.max(VW * 0.42, Math.min(VW - 215, G.you + G.vx * dt));
-  Object.assign(p, { x: G.you - VW, y: 262, vx: G.vx, vy: 0, ground: true, dead: 0, caged: G.dizzy > 0 ? 1 : 0, flap: G.mouth > 0 || G.wind > 0 ? 1 : 0 });
-  if (live) {
-    if (aim.down && G.reload <= 0 && G.dizzy <= 0) { throwRock(); const m = { t: "toss", round: net.round, from: net.me, x: Math.round(G.you - 40 - VW), q: (aim.x - 70) / (islandX() - 170), y: Math.round(aim.y) }; if (host) tell(m); else toHost(m); }
-    if (jumpPressed > 0 && G.yell <= 0 && G.dizzy <= 0) { G.yell = R.yellEvery; G.wind = 1; shake = 0.35; beep(110, 280, 0.9, "sawtooth", 0.1); const k = 0.26 + gear("agility") * 0.0075; if (host) G.blows.push({ t: 1, k }); else toHost({ t: "yell", round: net.round, k }); }
-    const birds = bank.got[L.id] || []; if (!G.gull && !G.gullDone && G.t > R.gull && !birds.includes("gull")) G.gull = { x: -40, y: 95 };
-    G.t += dt; S.clock += dt; S.stun = Math.max(0, S.stun - dt);
-    if (host) guardHost(dt);
-  }
-  S.hop = Math.max(0, S.hop - dt); for (const f of G.rafts) f.hop = Math.max(0, f.hop - dt);
-  S.q = Math.max(G.won ? -1 : 0.04, S.q); jumpPressed = Math.max(0, jumpPressed - dt);
-  if (G.gull) { G.gull.x += 190 * dt; G.gull.y = 95 + Math.sin(time * 4) * 14; if (G.gull.x > VW + 50) { G.gull = null; G.gullDone = true; } }
-  for (const k of G.rocks) {
-    k.vy += k.g * dt; k.x += k.vx * dt; k.y += k.vy * dt; k.spin += dt * 7; const z = rockSize(), hit = { x: k.x - z, y: k.y - z, w: z * 2, h: z * 2 };
-    if (!k.show && G.gull && Math.hypot(G.gull.x - k.x, G.gull.y + 14 - k.y) < z + 24) { (bank.got[L.id] = bank.got[L.id] || []).push("gull"); earn(12, G.gull.x, G.gull.y); puff(G.gull.x, G.gull.y, 18, GOLD); G.gull = null; G.gullDone = true; notice = { big: "Secret treasure!", small: "", t: 1.5 }; }
-    if (!k.bounced && live) {
-      const x = shipX(S.q);
-      if (overlap(hit, { x: x - 88, y: SEA_Y - 125, w: 170, h: 135 })) {
-        if (shieldUp()) { k.bounced = true; k.vx = -160; k.vy = -520; puff(k.x, k.y, 6, BLUE); if (!k.show) { beep(1500, 1100, 0.08, "square", 0.05); floats.push({ x, y: SEA_Y - 150, t: 0.8, text: "Blocked!" }); } }
-        else { k.gone = true; puff(k.x, k.y, 14, INK); if (!k.show) { sfx.hit(); shake = 0.12; if (host) shipHit(); else toHost({ t: "ship", round: net.round }); } }
-      }
-      for (const f of G.rafts) if (!k.gone && overlap(hit, { x: shipX(f.q) - 42, y: SEA_Y - 62, w: 84, h: 72 })) { k.gone = true; puff(k.x, k.y, 10, INK); if (!k.show) { sfx.hit(); if (host) raftHit(f.id); else toHost({ t: "raft", round: net.round, id: f.id }); } }
-    }
-    if (k.y > SEA_Y + 22 && !k.gone) { k.gone = true; if (k.x < islandX()) puff(k.x, SEA_Y, 9, BLUE); }
-  }
-  G.rocks = G.rocks.filter(k => !k.gone && k.x > -200 && k.x < VW + 200);
-  for (const o of G.nuts) { o.t += dt / 1.25; if (o.t >= 1) { o.gone = true; puff(o.to, 230, 10, GOLD); if (Math.abs(G.you - o.to) < 78 && !G.over) { G.dizzy = 1.3; sfx.hurt(); shake = 0.2; } } }
-  G.nuts = G.nuts.filter(o => !o.gone);
-}
-function guardHost(dt) { // the ship and the rafts
-  const R = L.guard, S = G.ship, n = net.n, r = v => Math.round(v * 1000) / 1000;
-  for (const b of G.blows) { b.t -= dt; S.q -= b.k * teamPush() * dt; for (const f of G.rafts) f.q -= b.k * teamPush() * dt; } G.blows = G.blows.filter(b => b.t > 0); const calm = !G.blows.length;
-  if (S.stun <= 0 && calm) S.q += (R.speed + R.faster * G.t / R.seconds) * (1 + 0.25 * (n - 1)) * dt;
-  G.nut -= dt; if (G.nut <= 0) { G.nut = R.nutEvery - G.t / 30; const all = crew().sort(() => Math.random() - 0.5).slice(0, Math.ceil(n / 2)); pow("nut", r(S.q), all.map(q => Math.round(q.b.x))); }
-  const plan = G.plan = G.plan || [...R.rafts, ...(n > 2 ? [5, 13, 20, 26] : [])].sort((a, b) => a - b);
-  if (G.next < plan.length && G.t > plan[G.next]) { G.next++; for (let k = 0; k < 1 + Math.floor(n / 2); k++) G.rafts.push({ id: G.raftId = (G.raftId || 0) + 1, q: -0.05 - k * 0.09, hp: 2, hop: 0 }); pow("raft"); }
-  if (calm) for (const f of G.rafts) f.q += 0.12 * dt;
-  if (S.q >= 1 || G.rafts.some(f => f.q >= 1)) pow("landed"); else if (G.t >= R.seconds) pow("saved");
-}
-function guardMates() { // your friends, swimming in front of you
-  for (const q of mates()) {
-    if (!q.seen) continue; const b = q.b, c = CREW[q.slot], x = Math.min(islandX() - 34, VW + b.x + (q.slot - 2) * 52), y = SEA_Y - 24 + Math.sin(time * 1.7 + q.slot * 2) * 5, pts = []; g.save(); g.translate(x, y); g.scale(0.62, 0.62); if (q.quiet > 2) g.globalAlpha = 0.35;
-    for (let i = 0; i < 14; i++) { const a = i / 14 * 6.283, k = 1 + rnd(i + 5) * 0.07; pts.push([Math.cos(a) * 52 * k, Math.sin(a) * 58 * k]); }
-    for (const d of [-1, 1]) pencil([[d * 20, -50], [d * 44, -80], [d * 46, -30]], { close: true, fill: c.pale, col: c.col, w: 3, seed: 760 + d }); pencil(pts, { close: true, fill: c.pale, col: c.col, w: 4, seed: 762 + q.slot, amp: 2 });
-    for (const d of [-22, 14]) { if (b.caged) write("x", d, -4, 24, { bold: true }); else { pencil([[d - 9, -18], [d + 9, -18], [d + 9, 0], [d - 9, 0]], { close: true, fill: "#fffaf0", w: 2.4, seed: 764 }); g.fillStyle = INK; g.fillRect(d - 6, -11, 6, 6); } }
-    ring(-4, 24, b.flap ? 13 : 5, { fill: b.flap ? "#7a4a4a" : c.pale, w: 2.6, seed: 766 }); g.restore(); g.globalAlpha = 1;
-  }
 }
 
 // ---- the boss fight, ghosts and tries
@@ -6925,7 +6704,7 @@ function drawMates() {
 }
 function groupHud() { // friends who are off the screen, and what's going on
   let n = 0; for (const q of mates()) {
-    const x = q.b.x - cam, c = CREW[q.slot]; if (L.guard || !q.seen || x > -10 && x < VW + 10) continue; const left = x < 0, X = left ? 24 : VW - 24, y = 250 + n++ * 36, d = left ? -1 : 1;
+    const x = q.b.x - cam, c = CREW[q.slot]; if (!q.seen || x > -10 && x < VW + 10) continue; const left = x < 0, X = left ? 24 : VW - 24, y = 250 + n++ * 36, d = left ? -1 : 1;
     ring(X, y, 12, { fill: c.pale, col: c.col, w: 3, seed: 710 + q.slot }); pencil([[X + d * 13, y - 6], [X + d * 21, y], [X + d * 13, y + 6]], { close: true, fill: c.col, col: c.col, w: 2, seed: 716, amp: 0.4 });
   }
   const say = (a, b, col = RED) => { g.globalAlpha = 0.9; pencil([[VW / 2 - 235, 392], [VW / 2 + 235, 390], [VW / 2 + 233, 460], [VW / 2 - 233, 461]], { close: true, fill: "#fffaf0", w: 2.6, seed: 720 }); g.globalAlpha = 1; write(a, VW / 2, 423, 26, { bold: true, col, max: 440 }); write(b, VW / 2, 448, 17, { max: 440 }); };
@@ -6942,7 +6721,7 @@ function rosterRow(y, big) { // the five places. The host can tap somebody to ta
     if (!on) { write(big ? "empty" : "", x, y, 18, { col: SOFT }); continue; }
     hero(x, y + 4, 1, { swing: 9, unarmed: true, reach: 0, col: c.col, pale: "#fffaf0", step: 0 });
     write(net.sure === i ? "Remove?" : i === net.me ? "YOU" : c.name, x, y + 32, 19, { bold: true, col: net.sure === i ? RED : c.col, max: step - 24 });
-    if (net.host && i) buttons.push({ x: x - step / 2 + 8, y: y - 84, w: step - 16, h: 128, go: () => { if (net.sure === i) { net.sure = -1; kick(i); sfx.nope(); } else net.sure = i; } });
+    if (net.host && i) buttons.push({ x: x - step / 2 + 8, y: y - 84, w: step - 16, h: 128, go: () => { if (net.sure === i) { net.sure = -1; sendOut(i); sfx.nope(); } else net.sure = i; } });
   }
 }
 function typeDigit(d) { groupMsg = ""; typed = (typed.length > 1 ? "" : typed) + d; beep(500 + d * 40, 520 + d * 40, 0.06, "triangle", 0.07); }
@@ -7014,27 +6793,27 @@ const FOLK = {
 };
 const THROWN = { stone: { v: 160, r: 7, hit: 1 }, arrow: { v: 262, r: 6, hit: 2 }, spear: { v: 300, r: 8, hit: 3 }, barrel: { v: 185, r: 21, hit: 5 }, bolt: { v: 600, r: 9, hit: 5 }, rock: { v: 0, r: 62, hit: 5 }, net: { v: 215, r: 20, hit: 1 } };
 const BIG = ["h", "f", "t", "g", "n", "d"]; // these don't run away, they go BOOM
-const flyX = f => Math.max(40, Math.min(SKY.w - 40, f.x + Math.sin(F.t * (f.k === "c" ? 2.2 : 0.8) + f.off * 3) * FOLK[f.k].sway));
+const flyX = f => f.held !== undefined ? f.held : Math.max(40, Math.min(SKY.w - 40, f.x + Math.sin(F.t * (f.k === "c" ? 2.2 : 0.8) + f.off * 3) * FOLK[f.k].sway));
 const flyY = f => (F.t - f.s) * (f.k === "c" ? 185 : SKY.pace) - 40;
 const flyPhase = f => FOLK[f.k].every ? ((F.t + f.off) % FOLK[f.k].every) / FOLK[f.k].every : 0;
-const shieldRaised = f => f.k === "k" && flyPhase(f) < 0.62 && !f.ice && !f.stun; // the knight has to lower his shield to throw
-const onScreen = f => f.hp > 0 && F.t > f.s && flyY(f) < VH + 40;
+const shieldRaised = f => (f.k === "k" || f.k === "q" && f.hp > 1) && flyPhase(f) < 0.62 && !f.ice && !f.stun; // the knight has to lower his shield to throw
+const onScreen = f => f.hp > 0 && !f.eaten && F.t > f.s && flyY(f) < VH + 40;
 const bossOn = () => F.t >= L.flight.boss, bossDead = () => F.boss[F.boss.length - 1] <= 0;
-const bossX = () => isBertha() ? berthaX() : wagonX(), bossY = () => isBertha() ? berthaY() : wagonY();
+const bossX = () => isBlob() ? shipX() : isBertha() ? berthaX() : wagonX(), bossY = () => isBlob() ? shipY() : isBertha() ? berthaY() : wagonY();
 const wagonX = () => SKY.w / 2 + Math.sin((F.t - L.flight.boss) * 0.55) * (F.boss.slice(0, 4).some(h => h > 0) ? 230 : 90);
 const wagonY = () => Math.min(122, -130 + (F.t - L.flight.boss) * 84) + (F.won ? F.won * 10 : 0);
 const WHEELS = [[-112, -36], [112, -36], [-112, 44], [112, 44]];
-const wheelsLeft = () => isBertha() ? 0 : F.boss.slice(0, 4).filter(h => h > 0).length;
-const bossFull = () => isBertha() ? L.flight.bertha : L.flight.wheel * 4 + L.flight.body;
+const wheelsLeft = () => isBertha() || isBlob() ? 0 : F.boss.slice(0, 4).filter(h => h > 0).length;
+const bossFull = () => isBlob() ? L.flight.ship : isBertha() ? L.flight.bertha : L.flight.wheel * 4 + L.flight.body;
 
 function flightCast() { // turns the list of the level into people. In a group there are more of them
   const out = [], add = (s, k, x, drop) => out.push({ s, k, x, drop, hp: FOLK[k].hp, off: (rnd(out.length + 900) + 0.5) * 3, ice: 0, stun: 0 });
   for (const [s, k, ...who] of L.flight.waves) for (const w of who) { const [x, drop] = String(w).split(":"); add(s, k, +x, drop); }
   for (const [s, x, door] of L.flight.walls || []) if (door) add(s, "d", x);
-  const end = L.flight.boss, gifts = ["heart", "roar", "shield", "meteor", "baby", "ice", "heart", "spin"]; // helpers of the boss: they keep coming
-  for (let i = 0; i < 40; i++) { const s = end + 9 + i * 6.5, k = i % 3 === 1 ? "p" : "a", side = i % 2 ? 1 : -1; add(s, k, 450 + side * 350, i % 2 ? gifts[(i >> 1) % 8] : undefined); add(s + 0.8, k, 450 + side * 290); }
+  const end = L.flight.boss, gifts = isBlob() ? BLOB_GIFTS : ["heart", "roar", "shield", "meteor", "baby", "ice", "heart", "spin"]; // helpers of the boss: they keep coming
+  for (let i = 0; i < 40; i++) { const s = end + 9 + i * 6.5, k = isBlob() ? "x" : i % 3 === 1 ? "p" : "a", side = i % 2 ? 1 : -1; add(s, k, 450 + side * 350, i % 2 ? gifts[(i >> 1) % 8] : undefined); add(s + 0.8, k, 450 + side * 290); }
   if (net && net.n > 1) out.slice().forEach((f, i) => { // nearly as many again for each extra player
-    const n = Math.floor((net.n - 1) * ("tg".includes(f.k) ? 0.4 : 0.8) + rnd(i + 40) + 0.5); if (f.k === "f" || f.k === "d") return;
+    const n = Math.floor((net.n - 1) * ("tgwo".includes(f.k) ? 0.4 : 0.8) + rnd(i + 40) + 0.5); if ("fdmbs".includes(f.k)) return;
     for (let j = 0; j < n; j++) add(f.s + 0.8 + rnd(i * 5 + j) * 1.4, f.k, 70 + ((f.x + 137 * (j + 1) + rnd(i + j * 9) * 60) % 760), f.drop && !LASTING[f.drop] && j % 2 === 0 ? f.drop : undefined);
   });
   return out;
@@ -7044,9 +6823,9 @@ function startFlight() {
   F.me = { hold: null }; flightAgain(0);
 }
 function flightAgain(at) { // (back) at a checkpoint. The fire you won stays yours
-  F.at = at; F.t = L.flight.stops[at]; F.boss = isBertha() ? [L.flight.bertha] : [...WHEELS.map(() => L.flight.wheel), L.flight.body]; F.shots = []; F.flames = []; F.loot = []; F.booms = []; F.burns = []; F.quiet = 0; F.won = 0;
-  F.foes.forEach((f, i) => { f.hp = f.s < F.t ? 0 : FOLK[f.k].hp; f.ice = f.stun = 0; if (F.given[i]) f.drop = "heart"; });
-  const slot = net ? net.me : 0; Object.assign(F.me, { x: 450 + [0, -120, 120, -240, 240][slot], y: 430, vx: 0, vy: 0, hp: SKY.hp, safe: 2.5, dead: 0, ghost: false, wait: 0, shield: 0, baby: 0, fast: 0, spin: 0, slow: 0, cool: 0.6 }); F.turn = -1;
+  F.at = at; F.t = L.flight.stops[at]; F.boss = isBlob() ? [L.flight.ship] : isBertha() ? [L.flight.bertha] : [...WHEELS.map(() => L.flight.wheel), L.flight.body]; F.shots = []; F.flames = []; F.loot = []; F.booms = []; F.burns = []; F.quiet = 0; F.won = 0; F.pools = []; F.sucks = []; F.floors = [];
+  F.foes.forEach((f, i) => { f.hp = f.s < F.t ? 0 : FOLK[f.k].hp; f.ice = f.stun = 0; f.eaten = false; f.held = undefined; if (F.given[i]) f.drop = "heart"; });
+  const slot = net ? net.me : 0; Object.assign(F.me, { x: 450 + [0, -120, 120, -240, 240][slot], y: 430, vx: 0, vy: 0, hp: firstHp(), leap: null, chew: 0, safe: 2.5, dead: 0, ghost: false, wait: 0, shield: 0, baby: 0, fast: 0, spin: 0, slow: 0, cool: 0.6 }); F.turn = -1;
   F.tx = F.me.x; F.ty = F.me.y;
 }
 // everybody who's flying: slot, and where. Friends come from their own devices
@@ -7054,17 +6833,18 @@ const flyers = () => [{ slot: net ? net.me : 0, b: F.me }, ...(net ? mates().fil
 const upThere = () => flyers().filter(q => !q.b.dead && !q.b.ghost);
 
 function updateFlight(dt) {
-  const me = F.me, was = F.t; let run = !F.won; if (!net && me.dead > 0) run = false; if (run) F.t += dt; F.scroll += SKY.pace * dt * (F.won ? Math.max(0, 1 - F.won) : run ? 1 : 0.2); F.clank = Math.max(0, F.clank - dt); F.quiet = Math.max(0, F.quiet - dt);
+  const me = F.me, was = F.t; let run = !F.won; if (!net && me.dead > 0) run = false; if (run) F.t += dt; F.scroll += SKY.pace * rolling() * dt * (F.won ? Math.max(0, 1 - F.won) : run ? 1 : 0.2); F.clank = Math.max(0, F.clank - dt); F.quiet = Math.max(0, F.quiet - dt);
   steerDragon(dt);
   for (const f of F.foes) { f.ice = Math.max(0, f.ice - dt); f.stun = Math.max(0, f.stun - dt); f.ouch = Math.max(0, (f.ouch || 0) - dt); }
   if (!guest()) flightHost(dt, was);
+  if (isBlob()) updateBlob(dt); for (const o of F.floors) o.t -= dt; F.floors = F.floors.filter(o => o.t > 0);
   updateFlames(dt); updateThrown(dt); hitWalls(); updateTreats(dt);
-  for (const b of F.burns) { b.t -= dt; b.x += b.dir * 150 * dt; b.y += SKY.pace * dt; } F.burns = F.burns.filter(b => b.t > 0);
+  for (const b of F.burns) { b.t -= dt; b.x += b.dir * 150 * dt; b.y += SKY.pace * rolling() * dt; } F.burns = F.burns.filter(b => b.t > 0);
   for (const b of F.rings) b.t += dt; F.rings = F.rings.filter(b => b.t < 0.6);
-  for (const b of F.booms) if ((b.t -= dt) <= 0) { F.rings.push({ x: b.x, y: b.y, t: 0, r: 120, col: "#ec8a4c" }); puff(b.x, b.y, 22, RED); shake = 0.25; beep(150, 35, 0.5, "sawtooth", 0.1); if (b.mine) blastAt(b.x, b.y, 118, 8); } F.booms = F.booms.filter(b => b.t > 0);
-  if (!F.told && F.foes.some(f => f.drop && onScreen(f) && flyY(f) > 60)) { F.told = true; notice = { big: "Burn the GOLDEN ones!", small: "They always drop something good", t: 2.6 }; }
+  for (const b of F.booms) if ((b.t -= dt) <= 0) { if (b.splat) { splatted(b); continue; } F.rings.push({ x: b.x, y: b.y, t: 0, r: 120, col: "#ec8a4c" }); puff(b.x, b.y, 22, RED); shake = 0.25; beep(150, 35, 0.5, "sawtooth", 0.1); if (b.mine) blastAt(b.x, b.y, 118, 8); } F.booms = F.booms.filter(b => b.t > 0);
+  if (!F.told && F.foes.some(f => f.drop && onScreen(f) && flyY(f) > 60)) { F.told = true; notice = { big: isBlob() ? "Eat the GOLDEN ones!" : "Burn the GOLDEN ones!", small: "They always drop something good", t: 2.6 }; }
   for (let i = 0; i < L.flight.stops.length; i++) if (was < L.flight.stops[i] && F.t >= L.flight.stops[i] && i > F.at) { F.at = i; sfx.flag(); notice = i === L.flight.stops.length - 1 ? { ...L.flight.say } : { big: "Checkpoint!", small: "", t: 1.6 }; }
-  const winning = bossDead(); if (winning) { if (!F.won) { F.shots = []; for (let i = 0; i < 6; i++) F.rings.push({ x: bossX() + rnd(i) * 200, y: bossY() + rnd(i + 9) * 120, t: -i * 0.18, r: 90, col: "#ec8a4c" }); shake = 0.5; beep(140, 30, 0.9, "sawtooth", 0.12); notice = { big: "You did it!", small: "", t: 2.4 }; } F.won += dt; }
+  const winning = bossDead(); if (winning) { if (!F.won) { if (L.flight.reward) { earn(L.flight.reward, F.me.x, F.me.y - 60); F.pools = []; } F.shots = []; for (let i = 0; i < 6; i++) F.rings.push({ x: bossX() + rnd(i) * 200, y: bossY() + rnd(i + 9) * 120, t: -i * 0.18, r: 90, col: "#ec8a4c" }); shake = 0.5; beep(140, 30, 0.9, "sawtooth", 0.12); notice = { big: isBlob() ? "Yum! You ate the mast!" : "You did it!", small: isBlob() ? "Captain Chomp swims away" : "", t: 2.4 }; } F.won += dt; }
   if (F.won > 2.8 && state === "play" && !guest()) { if (net) { tell({ t: "win" }); groupWin(); } else { state = "win"; winT = 0; endRound(true); saveBank(); sfx.win(); } }
 }
 function steerDragon(dt) {
@@ -7073,13 +6853,13 @@ function steerDragon(dt) {
   if (me.dead > 0) { jumpPressed = 0; me.y += 60 * dt; if ((me.dead -= dt) <= 0) flightFell(); return; }
   const h = (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0), u = (keys.KeyS || keys.ArrowDown ? 1 : 0) - (keys.KeyW || keys.ArrowUp ? 1 : 0), n = Math.hypot(h, u) || 1;
   if (h || u) { F.tx = me.x + h / n * v * dt; F.ty = me.y + u / n * v * dt; }
-  const keep = (n, a, b) => Math.max(a, Math.min(b, n)); F.tx = keep(F.tx, 40, SKY.w - 40); F.ty = keep(F.ty, 150, 500);
+  const keep = (n, a, b) => Math.max(a, Math.min(b, n)); F.tx = keep(F.tx, 40, SKY.w - 40); F.ty = keep(F.ty, isBlob() && bossOn() ? Math.max(150, shoreY() + 40) : 150, 500);
   const dx = F.tx - me.x, dy = F.ty - me.y, d = Math.hypot(dx, dy), go = Math.min(1, v * (touch ? 1.5 : 1) * dt / (d || 1)); me.x += dx * go; me.y += dy * go;
   me.vx += ((me.x - x0) / dt - me.vx) * Math.min(1, dt * 10); me.vy += ((me.y - y0) / dt - me.vy) * Math.min(1, dt * 10);
   if (jumpPressed > 0 && !keys.ArrowUp && !keys.KeyW) usePower(); jumpPressed = 0;
   if (me.ghost) {
     if ((me.wait -= dt) > 0) return; const q = upThere().find(q => q.b !== me && Math.hypot(q.b.x - me.x, q.b.y - me.y) < 62);
-    if (q) { me.ghost = false; me.hp = SKY.hp / 2; me.safe = 2.5; sfx.power(); puff(me.x, me.y, 20, GOLD); } return;
+    if (q) { me.ghost = false; me.hp = firstHp() / 2; me.safe = 2.5; sfx.power(); puff(me.x, me.y, 20, GOLD); } return;
   }
 }
 function flightFell() { // solo: one try gone. In a group: a ghost, until you touch a friend
@@ -7088,7 +6868,7 @@ function flightFell() { // solo: one try gone. In a group: a ghost, until you to
   flightAgain(F.at); notice = { big: F.tries === 1 ? "Last try!" : `${F.tries} tries left`, small: F.at ? "Back at the checkpoint" : "", t: 1.8 };
 }
 function flyHurt(n) {
-  const me = F.me; if (me.safe > 0 || me.dead > 0 || me.ghost || me.spin > 0 || F.won || cheat("safe")) return; me.safe = SKY.safe;
+  const me = F.me; if (me.safe > 0 || me.dead > 0 || me.ghost || me.leap || me.spin > 0 || F.won || cheat("safe")) return; me.safe = SKY.safe;
   if (me.shield > 0) { const s = Math.min(me.shield, n); me.shield -= s; n -= s; puff(me.x, me.y - 20, 10, BLUE); if (n <= 0) return sfx.hit(); }
   me.hp = Math.max(0, me.hp - n); floats.push({ x: me.x, y: me.y - 50, t: 1, text: `-${n}`, col: RED }); shake = 0.18; sfx.hurt(); puff(me.x, me.y, 8, RED);
   if (me.hp <= 0) { me.dead = 1.2; F.falls++; beep(500, 60, 0.9, "triangle", 0.12); }
@@ -7097,17 +6877,18 @@ function flyHurt(n) {
 // ---- fire
 function updateFlames(dt) {
   for (const q of upThere()) { // friends breathe fire here too, but only for show: their own device decides what it burns
-    const b = q.b, mine = b === F.me; b.cool = (b.cool || 0) - dt; if (b.cool > 0 || b.spin > 0 || F.won || F.flames.length > 150) continue; b.cool = FIRE.gap[F.up.fast];
-    const add = (x, a) => F.flames.push({ x: b.x + x, y: b.y - 46, vx: Math.sin(a) * 540, vy: -Math.cos(a) * 540, far: 0, mine, hot: F.up.hot }), w = FIRE.flames[F.up.wide];
+    const b = q.b, mine = b === F.me; b.cool = (b.cool || 0) - dt; if (b.cool > 0 || b.spin > 0 || F.won || F.flames.length > 150) continue; b.cool = FIRE.gap[F.up.fast]; if (isBlob() && b.leap) continue;
+    const add = (x, a) => F.flames.push({ x: b.x + x, y: b.y - (isBlob() ? bodyR(b) : 46), vx: Math.sin(a) * 540, vy: -Math.cos(a) * 540, far: 0, mine, hot: F.up.hot }), w = FIRE.flames[F.up.wide];
     for (const a of w) if (F.up.wide === 1) add(a, 0); else add(a * 0.5, a * Math.PI / 180);
     if (b.baby > 0) add(-52, 0);
   }
   for (const s of F.flames) {
-    s.x += s.vx * dt; s.y += s.vy * dt; s.far += 540 * dt; if (s.far > SKY.reach || s.y < -10) { s.gone = true; continue; }
+    s.x += s.vx * dt; s.y += s.vy * dt; s.far += 540 * dt; if (s.far > (isBlob() ? BLOB.reach : SKY.reach) || s.y < -10) { s.gone = true; continue; }
     const r = 9 + s.hot * 2; let i = -1;
-    for (let k = 0; k < F.foes.length; k++) { const f = F.foes[k]; if (f.s > F.t) continue; if (f.hp > 0 && onScreen(f) && Math.hypot(flyX(f) - s.x, flyY(f) - s.y) < FOLK[f.k].r + r) { i = k; break; } }
-    if (i >= 0) { const f = F.foes[i]; s.gone = true; if (shieldRaised(f) && Math.abs(s.vx) < 60 && s.hot < 3) { puff(s.x, s.y, 3, BLUE); if (s.mine) clank(); } else { f.ouch = 0.1; if (s.mine) burn(i, FIRE.hit[s.hot]); } continue; }
+    for (let k = 0; k < F.foes.length; k++) { const f = F.foes[k]; if (f.s > F.t || stuck(f)) continue; if (f.hp > 0 && onScreen(f) && Math.hypot(flyX(f) - s.x, flyY(f) - s.y) < FOLK[f.k].r + r) { i = k; break; } }
+    if (i >= 0) { const f = F.foes[i]; s.gone = true; if (shieldRaised(f) && Math.abs(s.vx) < 60 && s.hot < 3) { puff(s.x, s.y, 3, BLUE); if (s.mine) clank(); } else { f.ouch = isBlob() ? 0 : 0.1; if (isBlob()) puff(s.x, s.y, 2, SLIMY2); if (s.mine) burn(i, FIRE.hit[s.hot]); } continue; }
     if (!bossOn() || F.won) continue;
+    if (isBlob()) { if (Math.abs(s.x - shipX()) < 142 && Math.abs(s.y - shipY()) < 58) { s.gone = true; if (shipOpen()) { if (s.mine) burnBoss(0, FIRE.hit[s.hot]); } else { puff(s.x, s.y, 2, SOFT); if (s.mine) clank(); } } continue; }
     if (isBertha()) { if (Math.abs(s.x - berthaX()) < 84 && Math.abs(s.y - berthaY()) < 74) { s.gone = true; if (berthaOpen()) { if (s.mine) burnBoss(0, FIRE.hit[s.hot]); } else { puff(s.x, s.y, 2, SOFT); if (s.mine) clank(); } } continue; }
     const X = wagonX(), Y = wagonY(), w = WHEELS.findIndex(([a, b], k) => F.boss[k] > 0 && Math.hypot(X + a - s.x, Y + b - s.y) < 27 + r);
     if (w >= 0) { s.gone = true; if (s.mine) burnBoss(w, FIRE.hit[s.hot]); }
@@ -7123,8 +6904,8 @@ function blastAt(x, y, r, d) { // everything in the circle, shields or not
   if (bossOn() && isBertha()) { if (berthaOpen() && Math.hypot(berthaX() - x, berthaY() - y) < r + 75) burnBoss(0, 9); }
   else if (bossOn()) { const X = wagonX(), Y = wagonY(); if (wheelsLeft()) WHEELS.forEach(([a, b], k) => { if (F.boss[k] > 0 && Math.hypot(X + a - x, Y + b - y) < r + 20) burnBoss(k, d); }); else if (Math.hypot(X - x, Y - y) < r + 70) burnBoss(4, d); }
 }
-function burned(i, d, by) { // host (or playing alone): somebody got burned
-  const f = F.foes[i]; if (!f || f.hp <= 0 || F.t < f.s) return; f.hp -= d; if (f.hp > 0) return; f.hp = 0;
+function burned(i, d, by, bite) { // host (or playing alone): somebody got burned
+  const f = F.foes[i]; if (!f || f.hp <= 0 || F.t < f.s) return; if (isBlob() && f.k !== "c") { if (FOLK[f.k].wall && !bite) return; if (!bite) { f.hp = Math.max(1, f.hp - d); return; } d = 99; } f.hp -= d; if (f.hp > 0) return; f.hp = 0;
   const m = { t: "fko", round: net ? net.round : 0, i, by, x: Math.round(flyX(f)), y: Math.round(flyY(f)) }; if (net) tell(m); sentHome(m);
   if (f.k === "h") F.foes.forEach((q, k) => { if (k !== i && onScreen(q) && Math.hypot(flyX(q) - m.x, flyY(q) - m.y) < 105) burned(k, 4, by); }); // hay burns like crazy
 }
@@ -7133,11 +6914,12 @@ function bossBurned(k, d) {
 }
 function sentHome(m) { // on every device: he drops everything and runs
   const f = F.foes[m.i]; if (!f) return; f.hp = 0; const me = net ? net.me : 0; if (m.by === me) F.mine++;
-  if (BIG.includes(f.k)) { F.rings.push({ x: m.x, y: m.y, t: 0, r: f.k === "h" ? 105 : 60, col: "#ec8a4c" }); beep(160, 45, 0.3, "sawtooth", 0.06); puff(m.x, m.y, 14, RED); } else beep(f.k === "c" ? 900 : 420, 120, 0.12, "square", 0.03);
-  if (f.k === "c") puff(m.x, m.y, 8, INK); else for (let i = 0; i < (BIG.includes(f.k) ? 2 : 1); i++) F.burns.push({ x: m.x, y: m.y, k: f.k, t: 2.2, dir: (m.i + i) % 2 ? 1 : -1 });
+  if (isBlob() && f.k !== "c") swallowed(m, f);
+  else if (BIG.includes(f.k)) { F.rings.push({ x: m.x, y: m.y, t: 0, r: f.k === "h" ? 105 : 60, col: "#ec8a4c" }); beep(160, 45, 0.3, "sawtooth", 0.06); puff(m.x, m.y, 14, RED); } else beep(f.k === "c" ? 900 : 420, 120, 0.12, "square", 0.03);
+  if (f.k === "c") puff(m.x, m.y, 8, INK); else if (!isBlob()) for (let i = 0; i < (BIG.includes(f.k) ? 2 : 1); i++) F.burns.push({ x: m.x, y: m.y, k: f.k, t: 2.2, dir: (m.i + i) % 2 ? 1 : -1 });
   if (!f.drop) return;
   if (LASTING[f.drop]) { // for everybody, whoever did it
-    F.given[m.i] = 1; F.up[f.drop] = Math.min(3, F.up[f.drop] + 1); notice = { big: LASTING[f.drop][0], small: net ? "For the whole team, to keep!" : LASTING[f.drop][1] + ", to keep!", t: 2 }; sfx.power();
+    F.given[m.i] = 1; F.up[f.drop] = Math.min(3, F.up[f.drop] + 1); notice = { big: says(f.drop)[0], small: net ? "For the whole team, to keep!" : says(f.drop)[1] + ", to keep!", t: 2 }; sfx.power();
     for (const q of flyers()) F.loot.push({ x: m.x, y: m.y, type: f.drop, to: q.b, t: 0 });
   } else if (m.by === me) F.loot.push({ x: m.x, y: m.y, type: f.drop, t: 0 });
 }
@@ -7148,13 +6930,13 @@ function toss(s) { if (F.shots.length > 70) return; F.shots.push(s); if (net) (F
 function flightHost(dt, was) {
   const all = upThere(), pick = i => all[i % all.length].b;
   if (all.length && !F.won) F.foes.forEach((f, i) => {
-    const K = FOLK[f.k]; if (!K.shot || f.s > F.t || !onScreen(f) || f.ice || f.stun) return; const y = flyY(f), x = flyX(f); if (y < 12 || y > 400) return;
+    const K = FOLK[f.k]; if (!K.shot || f.s > F.t || !onScreen(f) || f.ice || f.stun || stuck(f)) return; const y = flyY(f), x = flyX(f); if (y < 12 || y > 400) return;
     const every = K.every / (net ? 1 + 0.1 * (net.n - 1) : 1); if (Math.floor((F.t + f.off - K.at) / every) === Math.floor((was + f.off - K.at) / every)) return; // a bigger team gets shot at more often
-    const q = pick(i + Math.floor(F.t)); if (K.shot === "rock") return rockAt(q.x + (q.vx || 0) * 0.3, q.y + (q.vy || 0) * 0.3, x, y); if (q.y < y + 30) return;
+    const q = pick(i + Math.floor(F.t)); if (K.shot === "torch") return torchAt(q, x, y); if (K.shot === "rock") return rockAt(q.x + (q.vx || 0) * 0.3, q.y + (q.vy || 0) * 0.3, x, y); if (q.y < y + 30) return;
     if (K.shot === "bolt") { const a = Math.atan2(q.y - y, q.x - x); return toss({ kind: "bolt", x: Math.round(x), y: Math.round(y), vx: Math.round(Math.cos(a) * THROWN.bolt.v), vy: Math.round(Math.sin(a) * THROWN.bolt.v), wait: 0.95, f: i }); }
     thrown(K.shot, x, y + 10, Math.atan2(q.y - y, q.x - x) + rnd(i + F.t) * 0.14);
   });
-  if (bossOn() && !F.won && all.length && !F.quiet) isBertha() ? berthaShoots(pick) : wagonShoots(was, pick);
+  if (bossOn() && !F.won && all.length && !F.quiet) isBlob() ? shipShoots(pick) : isBertha() ? berthaShoots(pick) : wagonShoots(was, pick);
   if (net && F.news) { tell({ t: "fshots", round: net.round, go: F.go, s: F.news }); F.news = null; }
   if (net && !F.won && !all.length && flyers().every(q => q.b.ghost && (q.b === F.me || q.go === F.go))) { // everybody is down
     if (--net.tries <= 0) return hostStart(level, false); F.go++; flightAgain(F.at); triesLeft();
@@ -7177,15 +6959,15 @@ function updateThrown(dt) {
   for (const s of F.shots) {
     if (s.wait > 0) { // not here yet: a rock in the air, or a tower taking aim
       s.wait -= dt; if (s.kind === "bolt") { s.y += SKY.pace * dt; const f = F.foes[s.f]; if (!f || f.hp <= 0 || f.ice || f.stun) s.gone = true; else if (s.wait <= 0) beep(700, 200, 0.12, "square", 0.05); continue; }
-      if (s.wait > 0) continue; s.gone = true; F.rings.push({ x: s.x, y: s.y, t: 0, r: s.r * 1.1, col: SOFT }); puff(s.x, s.y, s.r > 100 ? 20 : 9, INK); beep(120, 40, 0.25, "sawtooth", s.r > 100 ? 0.1 : 0.05); if (s.r > 100) { shake = 0.3; if (!guest()) for (let i = 0; i < 8; i++) thrown("stone", s.x, s.y, i * 0.785 + 0.39, 1.25); }
-      if (!me.dead && !me.ghost && Math.hypot(s.x - me.x, s.y - me.y) < s.r + 6) flyHurt(s.r > 100 ? 7 : 5); continue;
+      if (s.wait > 0) continue; s.gone = true; F.rings.push({ x: s.x, y: s.y, t: 0, r: s.r * 1.1, col: SOFT }); puff(s.x, s.y, s.r > 100 ? 20 : 9, INK); beep(120, 40, 0.25, "sawtooth", s.r > 100 ? 0.1 : 0.05); if (s.fire) F.pools.push({ x: s.x, y: s.y, r: 34, t: 3 }); if (s.r > 100) { shake = 0.3; if (!guest()) for (let i = 0; i < 8; i++) thrown("stone", s.x, s.y, i * 0.785 + 0.39, 1.25); }
+      if (!me.dead && !me.ghost && Math.hypot(s.x - me.x, s.y - me.y) < s.r + (isBlob() ? hitR(me) * 0.4 : 6)) flyHurt(s.fire ? 2 : isBlob() ? 5 : s.r > 100 ? 7 : 5); continue;
     }
     s.x += s.vx * dt; s.y += s.vy * dt; if (s.x < -30 || s.x > SKY.w + 30 || s.y > VH + 30 || s.y < -60) { s.gone = true; continue; }
     const d = Math.hypot(s.x - me.x, s.y - me.y); if (me.spin > 0 && d < 85) { s.gone = true; puff(s.x, s.y, 4, SOFT); continue; }
-    if (!me.dead && !me.ghost && d < THROWN[s.kind].r + 13) { s.gone = true; if (s.kind === "net" && !me.safe && !me.spin && !(me.shield > 0)) { me.slow = 2.2; notice = { big: "", small: "Stuck in a net! You're slow", t: 1.4 }; } flyHurt(THROWN[s.kind].hit); }
+    if (!me.dead && !me.ghost && !me.leap && d < THROWN[s.kind].r + hitR(me)) { s.gone = true; if (s.kind === "net" && !me.safe && !me.spin && !(me.shield > 0)) { me.slow = 2.2; notice = { big: "", small: "Stuck in a net! You're slow", t: 1.4 }; } flyHurt(THROWN[s.kind].hit); }
   }
   F.shots = F.shots.filter(s => !s.gone);
-  F.foes.forEach((f, i) => { if (f.k !== "c" || !onScreen(f)) return; const d = Math.hypot(flyX(f) - me.x, flyY(f) - me.y); if (d < 85 && me.spin > 0) burn(i, 9); else if (d < 28) { flyHurt(2); } });
+  F.foes.forEach((f, i) => { if (f.k !== "c" || !onScreen(f)) return; const d = Math.hypot(flyX(f) - me.x, flyY(f) - me.y); if (d < 85 && me.spin > 0) burn(i, 9); else if (d < 15 + hitR(me)) { flyHurt(2); } });
 }
 
 // ---- walls: too tall to fly over, so find the gap. Some gaps have a door you have to burn
@@ -7220,24 +7002,24 @@ function updateTreats(dt) {
   const me = F.me;
   for (const q of F.loot) {
     q.t += dt; if (q.to) { const k = Math.min(1, dt * (2 + q.t * 7)); q.x += (q.to.x - q.x) * k; q.y += (q.to.y - q.y) * k; if (q.t > 1.1) { q.gone = true; puff(q.to.x, q.to.y, 12, GOLD); } continue; }
-    q.y += SKY.pace * 0.8 * dt; const dx = me.x - q.x, dy = me.y - q.y, d = Math.hypot(dx, dy); if (q.y > VH + 30) q.gone = true; if (me.dead > 0 || me.ghost) continue;
-    if (d < 130 && d > 1) { q.x += dx / d * 210 * dt; q.y += dy / d * 210 * dt; } if (d < 44) { q.gone = true; treat(q.type); }
+    q.y += SKY.pace * (rolling() ? 0.8 : 0.45) * dt; const dx = me.x - q.x, dy = me.y - q.y, d = Math.hypot(dx, dy); if (q.y > VH + 30) q.gone = true; if (me.dead > 0 || me.ghost) continue;
+    if (d < 130 && d > 1) { q.x += dx / d * 210 * dt; q.y += dy / d * 210 * dt; } if (d < 31 + hitR(me)) { q.gone = true; treat(q.type); }
   }
   F.loot = F.loot.filter(q => !q.gone);
 }
 function treat(k) {
   const me = F.me; if (!TREATS[k]) return; sfx.power(); puff(me.x, me.y - 20, 12, GOLD);
-  if (k === "heart") { me.hp = Math.min(SKY.hp, me.hp + 6); floats.push({ x: me.x, y: me.y - 50, t: 1.2, text: "+6", col: GREEN }); return; }
+  if (k === "heart") { me.hp = Math.min(topHp(), me.hp + 6); floats.push({ x: me.x, y: me.y - 50, t: 1.2, text: "+6", col: GREEN }); return; }
   if (k === "shield") me.shield = 8; else if (k === "baby") me.baby = 15; else if (k === "speed") me.fast = 10;
   else me.hold = { k, n: me.hold && me.hold.k === k ? Math.min(6, me.hold.n + SKY.use) : SKY.use };
-  notice = { big: TREATS[k][0], small: POWERS.includes(k) ? touch ? "Tap the big button to use it" : "Press SPACE to use it" : TREATS[k][1], t: 1.8 };
+  notice = { big: says(k)[0], small: POWERS.includes(k) || BLOB_POWERS.includes(k) ? touch ? "Tap the big button to use it" : "Press SPACE to use it" : says(k)[1], t: 1.8 };
 }
 function usePower() {
-  const me = F.me, h = me.hold; if (!h || me.dead > 0 || me.ghost || F.won) return; const m = { t: "fpow", round: net ? net.round : 0, from: net ? net.me : 0, k: h.k, x: Math.round(me.x), y: Math.round(me.y) };
+  const me = F.me, h = me.hold; if (!h || me.dead > 0 || me.ghost || me.leap || F.won) return; const m = { t: "fpow", round: net ? net.round : 0, from: net ? net.me : 0, k: h.k, x: Math.round(me.x), y: Math.round(me.y) };
   if (--h.n <= 0) me.hold = null; if (net) { if (net.host) tell(m); else toHost(m); } power(m, me);
 }
 function power(m, b) { // on every device
-  const { k, x, y } = m, mine = b === F.me;
+  const { k, x, y } = m, mine = b === F.me; if (isBlob()) return blobPower(m, b, mine);
   if (k === "roar") { F.shots = F.shots.filter(s => { const near = Math.hypot(s.x - x, s.y - y) < 380; if (near) puff(s.x, s.y, 3, SOFT); return !near; }); for (const f of F.foes) if (onScreen(f) && Math.hypot(flyX(f) - x, flyY(f) - y) < 380) f.stun = 2.5; F.quiet = Math.max(F.quiet, 1.8); F.rings.push({ x, y, t: 0, r: 380, col: GOLD }); shake = 0.25; beep(140, 60, 0.7, "sawtooth", 0.12); }
   else if (k === "meteor") { F.booms.push({ x, y: Math.max(60, y - 225), t: 0.55, mine }); beep(900, 200, 0.5, "triangle", 0.07); }
   else if (k === "ice") { for (const f of F.foes) if (onScreen(f) && Math.abs(flyX(f) - x) < 190 && flyY(f) < y) f.ice = 3.5; F.quiet = Math.max(F.quiet, 2.6); F.rings.push({ x, y: y - 150, t: 0, r: 190, col: BLUE }); beep(1400, 500, 0.5, "triangle", 0.08); }
@@ -7245,9 +7027,9 @@ function power(m, b) { // on every device
 }
 
 // ---- in a group
-function flyRow() { const b = F.me, r = Math.round, bits = (b.dead > 0 ? 1 : 0) | (b.ghost ? 2 : 0) | (b.safe > 0 ? 4 : 0) | (b.shield > 0 ? 8 : 0) | (b.baby > 0 ? 16 : 0) | (b.fast > 0 ? 32 : 0); return [net.me, r(b.x), r(b.y), r(b.vx), r(b.vy), bits, r(b.hp), F.go]; }
+function flyRow() { const b = F.me, r = Math.round, bits = (b.dead > 0 ? 1 : 0) | (b.ghost ? 2 : 0) | (b.safe > 0 ? 4 : 0) | (b.shield > 0 ? 8 : 0) | (b.baby > 0 ? 16 : 0) | (b.fast > 0 ? 32 : 0) | (b.leap ? 64 : 0); return [net.me, r(b.x), r(b.y), r(b.vx), r(b.vy), bits, r(b.hp), F.go]; }
 function flyRowIn(q, r) {
-  if (r.length < 8 || r.some(n => typeof n !== "number" || !isFinite(n))) return; const b = q.b, bits = r[5], down = b.dead || b.ghost; [, b.nx, b.ny, b.vx, b.vy] = r; b.ground = false; b.dead = bits & 1; b.ghost = !!(bits & 2); b.safe = bits & 4 ? 1 : 0; b.shield = bits & 8 ? 1 : 0; b.baby = bits & 16 ? 1 : 0; b.fast = bits & 32 ? 1 : 0; b.hp = r[6];
+  if (r.length < 8 || r.some(n => typeof n !== "number" || !isFinite(n))) return; const b = q.b, bits = r[5], down = b.dead || b.ghost; [, b.nx, b.ny, b.vx, b.vy] = r; b.ground = false; b.dead = bits & 1; b.ghost = !!(bits & 2); b.safe = bits & 4 ? 1 : 0; b.shield = bits & 8 ? 1 : 0; b.baby = bits & 16 ? 1 : 0; b.fast = bits & 32 ? 1 : 0; b.leap = bits & 64 ? 1 : 0; b.hp = r[6];
   if (!q.seen || down && !b.dead && !b.ghost || Math.abs(b.nx - b.x) + Math.abs(b.ny - b.y) > 260) { b.x = b.nx; b.y = b.ny; } q.go = r[7]; q.row = r; q.seen = true;
 }
 const flightNews = () => ({ ft: Math.round(F.t * 100) / 100, fs: Math.round(F.scroll), fg: F.go, fa: F.at, fu: [F.up.fast, F.up.wide, F.up.hot], fb: F.boss.map(h => Math.round(h * 10) / 10), fh: F.foes.flatMap((f, i) => f.s < F.t && f.s > F.t - 10 && f.hp < FOLK[f.k].hp ? [[i, Math.round(f.hp * 10) / 10]] : []) });
@@ -7260,9 +7042,9 @@ function flightFrom(m) { // guest: what the host says
   for (const r of m.ps) if (r[0] !== net.me && net.players[r[0]]) flyRowIn(net.players[r[0]], r);
 }
 Object.assign(GUEST_DID, {
-  fhit: (q, m, i) => { if (F) burned(i, Math.max(0, Math.min(9, +m.d || 0)), q.slot); },
+  fhit: (q, m, i) => { if (F) burned(i, Math.max(0, Math.min(9, +m.d || 0)), q.slot, !!m.bite); },
   fboss: (q, m, i) => { if (F) bossBurned(i, Math.max(0, Math.min(9, +m.d || 0))); },
-  fpow: (q, m) => { if (!F || !POWERS.includes(m.k)) return; const o = { t: "fpow", round: net.round, from: q.slot, k: m.k, x: +m.x || 0, y: +m.y || 0 }; tell(o); power(o, q.b); }
+  fpow: (q, m) => { if (!F || !(isBlob() ? BLOB_POWERS : POWERS).includes(m.k)) return; const o = { t: "fpow", round: net.round, from: q.slot, k: m.k, x: +m.x || 0, y: +m.y || 0 }; tell(o); power(o, q.b); }
 });
 function flightHears(m) { // guest: news from the host that can't wait
   if (m.t === "fko") sentHome(m); else if (m.t === "fpow") { if (m.from !== net.me && net.players[m.from]) power(m, net.players[m.from].b); } else if (m.t === "fshots" && m.go === F.go) F.shots.push(...m.s);
@@ -7271,21 +7053,24 @@ function flightHears(m) { // guest: news from the host that can't wait
 // ---- drawing the flights
 function drawFlight() {
   const ox = (VW - SKY.w) / 2, sx = shake > 0 ? Math.sin(time * 90) * shake * 22 : 0;
-  g.save(); g.translate(ox + sx, 0); if (L.flight.land === "siege") siegeland(ox); else farmland(ox); for (const w of L.flight.walls || []) stoneWall(w);
+  g.save(); g.translate(ox + sx, 0); if (isBlob()) village(ox); else if (L.flight.land === "siege") siegeland(ox); else farmland(ox); for (const w of L.flight.walls || []) stoneWall(w);
+  for (const o of F.floors) { g.globalAlpha = Math.min(1, o.t) * 0.5; g.fillStyle = "#8fcf9f"; g.fillRect(o.x - 230, 0, 460, o.y); g.globalAlpha = 1; }
+  for (const o of F.pools) { g.globalAlpha = Math.min(1, o.t); g.fillStyle = "rgba(236,138,76,.45)"; g.beginPath(); g.ellipse(o.x, o.y, o.r, o.r * 0.8, 0, 0, 7); g.fill(); flames(o.x - 26, o.y + 14, 26, 26, 3); flames(o.x + 2, o.y + 16, 24, 30, 6); g.globalAlpha = 1; }
   for (const f of F.foes) if (f.k !== "c" && onScreen(f)) folk(f);
+  for (const q of F.sucks) { const k = q.t / 0.35; guy(q.x + (q.b.x - q.x) * k, q.y + (q.b.y - q.y) * k, time * 30, { up: true, k: 1 - k * 0.7 }); }
   for (const b of F.burns) runner(b);
-  if (bossOn() && F.won < 1.3) { if (isBertha()) bigBertha(); else warWagon(); }
-  for (const b of F.booms) { redX(b.x, b.y); const k = b.t / 0.55; ring(b.x + k * 60, b.y - k * 420, 24, { fill: "#8a6a55", col: RED, w: 4, seed: 990 }); }
+  if (bossOn() && F.won < 1.3) { if (isBlob()) chompShip(); else if (isBertha()) bigBertha(); else warWagon(); }
+  for (const b of F.booms) { if (b.splat) { ring(b.x, b.y, 118, { col: SLIMY2, w: 4, seed: 990 }); continue; } redX(b.x, b.y); const k = b.t / 0.55; ring(b.x + k * 60, b.y - k * 420, 24, { fill: "#8a6a55", col: RED, w: 4, seed: 990 }); }
   for (const s of F.shots) thrownThing(s);
   for (const f of F.foes) if (f.k === "c" && onScreen(f)) crow(f);
   for (const s of F.flames) { // the flames get bigger as they fly. Plain circles, because there are lots of them
-    const k = Math.min(1, s.far / 90) * (1 - Math.max(0, s.far - SKY.reach + 70) / 90), r = (6 + s.hot * 2.2) * (0.6 + k * 0.7), a = s.vx / 540; g.globalAlpha = s.mine ? 1 : 0.55;
-    g.fillStyle = RED; g.beginPath(); g.ellipse(s.x, s.y + 3, r, r * 1.7, a, 0, 7); g.fill(); g.fillStyle = s.hot > 1 ? "#fff2a8" : "#f7b23c"; g.beginPath(); g.ellipse(s.x, s.y, r * 0.6, r * 1.05, a, 0, 7); g.fill();
+    const k = Math.min(1, s.far / 90) * (1 - Math.max(0, s.far - (isBlob() ? BLOB.reach : SKY.reach) + 70) / 90), r = (6 + s.hot * 2.2) * (0.6 + k * 0.7), a = s.vx / 540; g.globalAlpha = s.mine ? 1 : 0.55;
+    g.fillStyle = isBlob() ? SLIMY2 : RED; g.beginPath(); g.ellipse(s.x, s.y + 3, r, r * (isBlob() ? 1.2 : 1.7), a, 0, 7); g.fill(); g.fillStyle = isBlob() ? "#b5ecc0" : s.hot > 1 ? "#fff2a8" : "#f7b23c"; g.beginPath(); g.ellipse(s.x, s.y, r * 0.6, r * 1.05, a, 0, 7); g.fill();
   } g.globalAlpha = 1;
-  if (F.me.slow > 0 && !F.me.dead) netShape(F.me.x, F.me.y, 46);
+  if (F.me.slow > 0 && !F.me.dead) netShape(F.me.x, F.me.y, isBlob() ? bodyR(F.me) + 10 : 46);
   for (const q of F.loot) treatIcon(q.x, q.y, q.type, 1 + Math.sin(time * 7) * 0.08);
-  for (const q of flyers()) if (q.b !== F.me) dragonAbove(q.b, q.slot);
-  dragonAbove(F.me, net ? net.me : -1);
+  for (const q of flyers()) if (q.b !== F.me) (isBlob() ? blobAbove : dragonAbove)(q.b, q.slot);
+  (isBlob() ? blobAbove : dragonAbove)(F.me, net ? net.me : -1);
   for (const b of F.rings) if (b.t > 0) { g.globalAlpha = 1 - b.t / 0.6; ring(b.x, b.y, b.r * (0.25 + b.t * 1.25), { col: b.col, w: 7, seed: 995, amp: 5 }); g.globalAlpha = 1; }
   for (const b of bits) pencil([[b.x, b.y], [b.x + Math.cos(b.a) * 9, b.y + Math.sin(b.a) * 9]], { col: b.col, w: 3, seed: 3, amp: 0.5 });
   for (const q of floats) { g.globalAlpha = Math.min(1, q.t * 2); write(q.text, q.x, q.y, 24, { bold: true, col: q.col || GOLD }); } g.globalAlpha = 1;
@@ -7331,7 +7116,8 @@ const HATS = {
 const SHIRTS = { p: "#cf9f78", a: "#a9c08a", k: "#c4c9d2" };
 function folk(f) {
   const x = flyX(f), y = flyY(f), ph = flyPhase(f), at = FOLK[f.k].at / FOLK[f.k].every, aim = ph > at - 0.28 && ph < at, step = f.ice || f.stun ? 0 : F.t * 7 + f.off * 9; if (f.drop) golden(x, y, FOLK[f.k].r + 6);
-  if (siegeFolk(f, x, y, ph, aim)) { /* drawn */ }
+  if (isBlob()) blobFolk(f, x, y, ph, aim);
+  else if (siegeFolk(f, x, y, ph, aim)) { /* drawn */ }
   else if (f.k === "h") { // a cart full of hay
     for (const a of [-1, 1]) for (const c of [-14, 15]) pencil([[x + a * 29, y + c - 8], [x + a * 29, y + c + 8]], { w: 7, seed: 2350 + c }); pencil([[x - 25, y - 28], [x + 25, y - 28], [x + 26, y + 28], [x - 26, y + 28]], { close: true, fill: "#c9a77c", w: 3, seed: 2351 }); pencil([[x - 21, y - 22], [x - 5, y - 31], [x + 14, y - 26], [x + 23, y - 8], [x + 20, y + 20], [x + 2, y + 27], [x - 20, y + 20], [x - 24, y]], { close: true, fill: "#f0d264", col: GOLD, w: 2.8, seed: 2352, amp: 5 }); for (let i = 0; i < 5; i++) pencil([[x - 15 + i * 7, y - 14 + i % 2 * 16], [x - 8 + i * 6, y - 4 + i % 2 * 16]], { col: GOLD, w: 2, seed: 2353 + i });
   } else if (f.k === "f") { // the supply wagon with the flag
@@ -7344,17 +7130,18 @@ function folk(f) {
     if (aim) write("!", x, y - 34, 22, { bold: true, col: RED });
   }
   if (f.ouch > 0) { g.globalAlpha = 0.6; ring(x, y, FOLK[f.k].r, { fill: "#f7b23c", col: RED, w: 3, seed: 2380 }); g.globalAlpha = 1; }
-  if (f.ice) { g.globalAlpha = 0.6; ring(x, y, FOLK[f.k].r + 8, { fill: "#cfe8f5", col: BLUE, w: 3, seed: 2381 }); g.globalAlpha = 1; } else if (f.stun) write("?!", x, y - 32, 20, { bold: true });
+  if (f.ice) { g.globalAlpha = 0.6; ring(x, y, FOLK[f.k].r + 8, { fill: "#cfe8f5", col: BLUE, w: 3, seed: 2381 }); g.globalAlpha = 1; } else if (f.stun && !(isBlob() && FOLK[f.k].wall)) write("?!", x, y - 32, 20, { bold: true });
 }
 function runner(b) { // smoking pants
+  if (b.slimy) { g.globalAlpha = Math.min(1, b.t); guy(b.x, b.y, time * 24, { shirt: "#8fcf9f", col: SLIMY2, up: true }); write("EWW!", b.x, b.y - 30, 15, { bold: true, col: SLIMY2 }); g.globalAlpha = 1; return; }
   const k = Math.min(1, b.t); g.globalAlpha = k; guy(b.x, b.y, time * 24, { shirt: SHIRTS[b.k] || "#cdb78f", up: true }); flames(b.x - 8, b.y + 14, 16, 15, 5); for (let i = 0; i < 3; i++) { g.globalAlpha = k * (0.5 - i * 0.14); ring(b.x - b.dir * (13 + i * 14), b.y + 2 - i * 7, 6 + i * 3, { fill: "#a9a29a", col: SOFT, w: 1.6, seed: i + 2390 }); } g.globalAlpha = 1;
 }
-function crow(f) {
+function crow(f) { // or a seagull, by the sea
   const x = flyX(f), y = flyY(f), w = Math.sin(time * 13 + f.off * 9) * 13; if (f.drop) golden(x, y, 20);
-  pencil([[x - 31, y - w], [x - 14, y - 6], [x, y - 3], [x + 14, y - 6], [x + 31, y - w], [x + 15, y + 6], [x, y + 9], [x - 15, y + 6]], { close: true, fill: f.ice ? "#a9c1e6" : "#4a4540", w: 2.4, seed: 2400 }); pencil([[x - 4, y + 10], [x, y + 20], [x + 4, y + 10]], { close: true, fill: "#f0b429", w: 2, seed: 2401 }); for (const a of [-4, 4]) ring(x + a, y + 5, 2.6, { fill: "#fffdf6", col: RED, w: 1.6, seed: 2402 });
+  pencil([[x - 31, y - w], [x - 14, y - 6], [x, y - 3], [x + 14, y - 6], [x + 31, y - w], [x + 15, y + 6], [x, y + 9], [x - 15, y + 6]], { close: true, fill: f.ice ? "#a9c1e6" : isBlob() ? "#fffdf6" : "#4a4540", w: 2.4, seed: 2400 }); pencil([[x - 4, y + 10], [x, y + 20], [x + 4, y + 10]], { close: true, fill: "#f0b429", w: 2, seed: 2401 }); for (const a of [-4, 4]) ring(x + a, y + 5, 2.6, { fill: "#fffdf6", col: RED, w: 1.6, seed: 2402 });
 }
 function thrownThing(s) {
-  if (siegeShot(s)) return;
+  if (blobShot(s) || siegeShot(s)) return;
   g.save(); g.translate(s.x, s.y);
   if (s.kind === "stone") ring(0, 0, 8, { fill: "#8f887e", col: INK, w: 3, seed: 2410 });
   else if (s.kind === "barrel") { g.rotate(time * 4 + s.x); ring(0, 0, 21, { fill: "#b5735a", col: INK, w: 3.6, seed: 2411 }); pencil([[-17, 0], [17, 0]], { w: 3.4, seed: 2412 }); pencil([[0, -17], [0, 17]], { w: 3.4, seed: 2413 }); }
@@ -7461,8 +7248,13 @@ function bigBertha() {
 }
 function treatIcon(x, y, k, s = 1) {
   g.save(); g.translate(x, y); g.scale(s, s); ring(0, 0, 22, { fill: LASTING[k] ? "#ffe07a" : "#fff3cf", col: LASTING[k] ? RED : GOLD, w: 3, seed: 2600, amp: 1.4 });
-  if (LASTING[k]) { const n = k === "wide" ? [-9, 0, 9] : [0]; for (const a of n) flames(a - (k === "hot" ? 13 : 8), 13, k === "hot" ? 26 : 16, k === "hot" ? 32 : 24, 2 + a); if (k === "fast") for (const a of [-13, 13]) pencil([[a - 4, 4], [a, -5], [a + 4, 4]], { w: 3, seed: 2601 }); }
+  if (LASTING[k]) { const n = k === "wide" ? [-9, 0, 9] : [0]; for (const a of n) if (isBlob()) ring(a, k === "hot" ? 0 : 2, k === "hot" ? 11 : 6, { fill: "#8fcf9f", col: SLIMY2, w: 2.6, seed: 2602 }); else flames(a - (k === "hot" ? 13 : 8), 13, k === "hot" ? 26 : 16, k === "hot" ? 32 : 24, 2 + a); if (k === "fast") for (const a of [-13, 13]) pencil([[a - 4, 4], [a, -5], [a + 4, 4]], { w: 3, seed: 2601 }); }
   else if (k === "heart") heart(0, 1, 1.15); else if (k === "shield") shieldShape(0, 0, 0.72); else if (k === "speed") pencil([[3, -15], [-9, 3], [-1, 3], [-4, 15], [9, -4], [1, -4]], { close: true, fill: "#f0b429", col: INK, w: 2, seed: 71, amp: 0.8 });
+  else if (k === "baby" && isBlob()) { ring(0, 2, 11, { fill: SLIMY, w: 2.6, seed: 2602 }); for (const d of [-1, 1]) { pencil([[d * 4, -8], [d * 11, -16], [d * 10, -4]], { close: true, fill: SLIMY, w: 2, seed: 2603 }); g.fillStyle = INK; g.fillRect(d * 4 - 1.5, -2, 3, 5); } }
+  else if (k === "burp") for (const [a, b, r] of [[-8, 5, 5], [0, -1, 6.5], [9, -8, 8]]) ring(a, b, r, { fill: "#b5ecc0", col: SLIMY2, w: 2.4, seed: 2604 });
+  else if (k === "splat") { for (let i = 0; i < 7; i++) { const a = i * 0.898; pencil([[Math.cos(a) * 8, Math.sin(a) * 8], [Math.cos(a) * 16, Math.sin(a) * 16]], { col: SLIMY2, w: 4, seed: 2605 + i, amp: 0.4 }); } ring(0, 0, 8, { fill: "#8fcf9f", col: SLIMY2, w: 2.6, seed: 2612 }); }
+  else if (k === "glue") { pencil([[-15, 4], [-5, -3], [8, -2], [15, 5], [6, 11], [-8, 11]], { close: true, fill: "#8fcf9f", col: SLIMY2, w: 2.8, seed: 2613 }); for (const a of [-6, 5]) pencil([[a, 3], [a, -12]], { w: 3, seed: 2614 }); }
+  else if (k === "suck") for (const a of [0, 2.09, 4.19]) { g.beginPath(); g.arc(Math.cos(a) * 4, Math.sin(a) * 4, 10, a, a + 1.9); g.strokeStyle = SLIMY2; g.lineWidth = 3.6; g.stroke(); }
   else if (k === "baby") wingsIcon(0, 0, 0.6);
   else if (k === "roar") for (const r of [6, 11, 16]) { g.beginPath(); g.arc(-8, 0, r, -0.8, 0.8); g.strokeStyle = RED; g.lineWidth = 3.4; g.stroke(); }
   else if (k === "meteor") { ring(-4, 5, 8, { fill: "#8a6a55", col: RED, w: 3, seed: 2605 }); for (const a of [-4, 3, 10]) pencil([[a - 2, -3], [a + 6, -14]], { col: "#ec8a4c", w: 3.2, seed: 2606 }); }
@@ -7472,14 +7264,14 @@ function treatIcon(x, y, k, s = 1) {
 }
 function flightHud() {
   const me = F.me; pencil([[8, 5], [446, 4], [446, 46], [8, 47]], { close: true, fill: "rgba(255,250,240,.88)", w: 2.4, seed: 2650 });
-  gauge(17, 15, 126, 20, me.hp, SKY.hp, 0, me.hp <= 5 ? "#c2382e" : "#dd6a5f", RED, 2651); write(`${Math.ceil(me.hp)} / ${SKY.hp}`, 80, 31, 16, { bold: true });
-  for (let i = 0; i < SKY.tries; i++) { const on = i < (net ? net.tries : F.tries); g.globalAlpha = on ? 1 : 0.25; g.save(); g.translate(166 + i * 28, 25); g.scale(0.2, 0.2); for (const d of [-1, 1]) pencil([[d * 8, -10], [d * 60, -30], [d * 52, 16], [d * 10, 14]], { close: true, fill: SCALE, col: SCALE2, w: 9, seed: 2652 }); pencil([[-13, 14], [-11, -30], [0, -56], [11, -30], [13, 14], [0, 60]], { close: true, fill: SCALE, col: SCALE2, w: 9, seed: 2653 }); g.restore(); g.globalAlpha = 1; }
+  gauge(17, 15, 126, 20, me.hp, topHp(), 0, me.hp <= 5 ? "#c2382e" : "#dd6a5f", RED, 2651); write(isBlob() ? `size ${Math.ceil(me.hp)}` : `${Math.ceil(me.hp)} / ${SKY.hp}`, 80, 31, 16, { bold: true });
+  for (let i = 0; i < SKY.tries; i++) { const on = i < (net ? net.tries : F.tries); g.globalAlpha = on ? 1 : 0.25; g.save(); g.translate(166 + i * 28, 25); if (isBlob()) { ring(0, 1, 9, { fill: SLIMY, w: 2.4, seed: 2652 }); for (const d of [-1, 1]) { pencil([[d * 3, -7], [d * 10, -14], [d * 9, -3]], { close: true, fill: SLIMY, w: 2, seed: 2653 }); g.fillStyle = INK; g.fillRect(d * 3.5 - 1, -2, 2.4, 4); } g.restore(); g.globalAlpha = 1; continue; } g.scale(0.2, 0.2); for (const d of [-1, 1]) pencil([[d * 8, -10], [d * 60, -30], [d * 52, 16], [d * 10, 14]], { close: true, fill: SCALE, col: SCALE2, w: 9, seed: 2652 }); pencil([[-13, 14], [-11, -30], [0, -56], [11, -30], [13, 14], [0, 60]], { close: true, fill: SCALE, col: SCALE2, w: 9, seed: 2653 }); g.restore(); g.globalAlpha = 1; }
   let x = 258; for (const k of ["fast", "wide", "hot"]) { treatIcon(x, 25, k, 0.68); for (let i = 0; i < 3; i++) { g.fillStyle = i < F.up[k] ? RED : "#d8cfbf"; g.fillRect(x + 18 + i * 8, 16, 6, 19); } x += 66; }
   let y = 72; for (const [k, now, full] of [["shield", me.shield, 8], ["baby", me.baby, 15], ["speed", me.fast, 10]]) if (now > 0 && !me.ghost) { treatIcon(28, y, k, 0.7); gauge(48, y - 6, 56, 12, now, full, 0, "#f0b429", GOLD, 2660); y += 38; }
   if (!touch && me.hold && !me.ghost) { treatIcon(VW - 60, 468, me.hold.k, 1.6); write(`SPACE  x${me.hold.n}`, VW - 66, 524, 20, { bold: true, max: 120 }); }
   // how far it is to the boss
-  const X = VW - 24, k = Math.min(1, F.t / L.flight.boss); if (!bossOn()) { pencil([[X, 150], [X, 380]], { w: 7, col: "#fffaf0", seed: 2670 }); pencil([[X, 150], [X, 380]], { w: 3, seed: 2670 }); for (const s of L.flight.stops.slice(1)) { const q = 380 - 230 * s / L.flight.boss; pencil([[X - 9, q], [X + 9, q]], { w: 3, col: RED, seed: 2671 }); } ring(X, 380 - 230 * k, 9, { fill: SCALE, col: SCALE2, w: 3, seed: 2672 }); }
-  else if (!F.won) { const x = Math.max(462, VW / 2 - 130), all = F.boss.reduce((a, b) => a + b, 0), w = 252 * Math.max(0, all) / bossFull(); pencil([[x, 32], [x + 260, 30], [x + 260, 52], [x, 54]], { close: true, fill: "#fffaf0", w: 2.8, seed: 95 }); pencil([[x + 4, 36], [x + 4 + w, 35], [x + 4 + w, 48], [x + 4, 49]], { close: true, fill: "#dd6a5f", col: RED, w: 2, seed: 96, amp: 0.8 }); write(isBertha() ? L.flight.name + (berthaOpen() ? ": BURN HER!" : berthaMad() ? "  (SHE'S ANGRY!)" : ": DODGE!") : L.flight.name + (wheelsLeft() ? `: ${wheelsLeft()} ${wheelsLeft() === 1 ? "WHEEL" : "WHEELS"} LEFT` : "  (IT BURNS!)"), x + 130, 25, 18, { bold: true, max: 300 }); }
+  const X = VW - 24, k = Math.min(1, F.t / L.flight.boss); if (!bossOn()) { pencil([[X, 150], [X, 380]], { w: 7, col: "#fffaf0", seed: 2670 }); pencil([[X, 150], [X, 380]], { w: 3, seed: 2670 }); for (const s of L.flight.stops.slice(1)) { const q = 380 - 230 * s / L.flight.boss; pencil([[X - 9, q], [X + 9, q]], { w: 3, col: RED, seed: 2671 }); } ring(X, 380 - 230 * k, 9, { fill: isBlob() ? SLIMY : SCALE, col: isBlob() ? SLIMY2 : SCALE2, w: 3, seed: 2672 }); }
+  else if (!F.won) { const x = Math.max(462, VW / 2 - 130), all = F.boss.reduce((a, b) => a + b, 0), w = 252 * Math.max(0, all) / bossFull(); pencil([[x, 32], [x + 260, 30], [x + 260, 52], [x, 54]], { close: true, fill: "#fffaf0", w: 2.8, seed: 95 }); pencil([[x + 4, 36], [x + 4 + w, 35], [x + 4 + w, 48], [x + 4, 49]], { close: true, fill: "#dd6a5f", col: RED, w: 2, seed: 96, amp: 0.8 }); write(isBlob() ? L.flight.name + (shipOpen() ? ": SLIME HIM!" : shipMad() ? ": ANGRY!" : ": DODGE!") : isBertha() ? L.flight.name + (berthaOpen() ? ": BURN HER!" : berthaMad() ? "  (SHE'S ANGRY!)" : ": DODGE!") : L.flight.name + (wheelsLeft() ? `: ${wheelsLeft()} ${wheelsLeft() === 1 ? "WHEEL" : "WHEELS"} LEFT` : "  (IT BURNS!)"), x + 130, 25, 18, { bold: true, max: 300 }); }
   if (state !== "play") return;
   const early = playTime < 3.4;
   if (early) { g.globalAlpha = Math.min(1, (3.4 - playTime) * 2); pencil([[VW / 2 - 260, 118], [VW / 2 + 260, 116], [VW / 2 + 258, 262], [VW / 2 - 258, 264]], { close: true, fill: "#fffaf0", w: 3, seed: 159 }); write(levelWord(level), VW / 2, 152, 28); write(L.title, VW / 2, 202, 46, { bold: true }); write(L.flight.tip ? L.flight.tip[touch ? 0 : 1] : touch ? "Slide a finger anywhere to fly. The fire goes by itself!" : "Fly with the arrows or W A S D. The fire goes by itself!", VW / 2, 242, 18, { max: 490 }); g.globalAlpha = 1; }
@@ -7488,8 +7280,171 @@ function flightHud() {
     if (hostAway()) say(net.lost ? "Getting back in..." : "Waiting for the host...", "The game goes on when the host is back"); else if (me.ghost) say(me.wait > 0 ? `You're a ghost! ${Math.ceil(me.wait)}` : "Touch a friend to come back!", "Nothing can hurt a ghost"); }
 }
 function flightStars(y) { // just for show
-  const flags = F.foes.map((f, i) => f.k === "f" ? i : -1).filter(i => i >= 0), got = flags.filter(i => F.given[i]).length;
-  return [[`${F.falls ? `Falls: ${F.falls}` : "Never fell!"}`, !F.falls], [`Flag wagons ${got}/${flags.length}`, got === flags.length], [`Sent home: ${F.mine}`, F.mine >= 40]].forEach(([t, on], i) => { const x = VW / 2 - 165 + i * 165, pts = []; for (let j = 0; j < 10; j++) { const a = -1.57 + j * 0.628, r = j % 2 ? 9 : 21; pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); } pencil(pts, { close: true, fill: on ? "#f6c945" : "#e6decd", col: on ? GOLD : SOFT, w: 2.8, seed: 2690 + i, amp: 0.6 }); write(t, x, y + 44, 18, { bold: true, max: 155 }); });
+  const flags = F.foes.map((f, i) => f.k === (isBlob() ? "m" : "f") ? i : -1).filter(i => i >= 0), got = flags.filter(i => F.given[i]).length;
+  return [[`${F.falls ? `Falls: ${F.falls}` : "Never fell!"}`, !F.falls], [`${isBlob() ? "Treasure carts" : "Flag wagons"} ${got}/${flags.length}`, got === flags.length], [`${isBlob() ? "Eaten" : "Sent home"}: ${F.mine}`, F.mine >= (isBlob() ? 60 : 40)]].forEach(([t, on], i) => { const x = VW / 2 - 165 + i * 165, pts = []; for (let j = 0; j < 10; j++) { const a = -1.57 + j * 0.628, r = j % 2 ? 9 : 21; pts.push([x + Math.cos(a) * r, y + Math.sin(a) * r]); } pencil(pts, { close: true, fill: on ? "#f6c945" : "#e6decd", col: on ? GOLD : SOFT, w: 2.8, seed: 2690 + i, amp: 0.6 }); write(t, x, y + 44, 18, { bold: true, max: 155 }); });
+}
+
+/* ============================================================
+   10. BLOB RAMPAGE - a flight without wings: you are the blob. Slime only makes people STICKY, you beat them by eating them.
+      Your health is your size (1 to 30). Every device eats for itself and tells the host.
+   ============================================================ */
+const BLOB = { start: 14, max: 30, big: 20, drip: 0.11, reach: 250, leap: 0.6 }; // drip = how fast you shrink back to your normal size: the bigger you are, the faster
+const BLOB_POWERS = ["burp", "splat", "glue", "suck"], BLOB_GIFTS = ["heart", "burp", "shield", "splat", "baby", "glue", "heart", "suck"];
+const BLOB_SAYS = { fast: ["FASTER SLIME!", "You spit more often"], wide: ["WIDER SLIME!", "More slime at once"], hot: ["STICKIER SLIME!", "They get stuck sooner"], shield: ["Slime shield!", "It stops 8 damage"], baby: ["Baby blob!", "It helps you for 15 seconds"], speed: ["Slippery slime!", "Faster for 10 seconds"] };
+Object.assign(TREATS, { burp: ["BURP!", "Blows away everything they throw"], splat: ["BIG SPLAT!", "Jump on top of them"], glue: ["STICKY FLOOR!", "Everybody ahead gets stuck"], suck: ["SUPER SUCK!", "Pulls everybody into your mouth"] });
+// eat = how much you grow, soft = you can eat him right away. The others need slime until they have 1 hp left. wall = a building
+Object.assign(FOLK, {
+  v: { hp: 2, r: 17, sway: 55, eat: 1, soft: true }, i: { hp: 2, r: 17, every: 1.8, at: 1.35, sway: 26, shot: "fish", eat: 1, soft: true }, x: { hp: 2, r: 17, every: 1.9, at: 1.4, sway: 34, shot: "nut", eat: 1, soft: true },
+  j: { hp: 5, r: 19, every: 2.1, at: 1.6, sway: 14, shot: "harp", eat: 1 }, q: { hp: 6, r: 20, every: 2.4, at: 1.9, sway: 18, shot: "spear", eat: 1 }, r: { hp: 4, r: 19, every: 3, at: 2.2, sway: 26, shot: "net", eat: 1 },
+  o: { hp: 5, r: 19, every: 2.3, at: 1.7, sway: 20, shot: "torch", eat: 1 }, w: { hp: 6, r: 30, sway: 210, eat: 3 }, m: { hp: 5, r: 34, sway: 46, eat: 3 }, b: { hp: 1, r: 44, sway: 0, wall: true }, s: { hp: 1, r: 36, sway: 0, wall: true, eat: 2 }
+});
+Object.assign(THROWN, { fish: { v: 185, r: 9, hit: 2 }, nut: { v: 205, r: 12, hit: 2 }, harp: { v: 330, r: 8, hit: 4 } });
+const SLIMY = "#a9d0c0", SLIMY2 = "#4f8a76";
+const isBlob = () => !!L.flight.blob, topHp = () => isBlob() ? BLOB.max : SKY.hp, firstHp = () => isBlob() ? BLOB.start : SKY.hp;
+const bodyR = b => 20 + Math.max(1, b.hp || 1) * 0.9; // how big a blob is
+const hitR = b => isBlob() ? bodyR(b) * 0.68 : 13;
+const stuck = f => isBlob() && !!FOLK[f.k].eat && !FOLK[f.k].wall && f.hp <= 1;
+const tasty = f => { const K = FOLK[f.k]; return !!K.eat && (K.wall ? F.me.hp >= BLOB.big : !!K.soft || f.hp <= 1); };
+const says = k => isBlob() && BLOB_SAYS[k] || LASTING[k] || TREATS[k];
+const shoreY = () => Math.min(170, -60 + (F.t - L.flight.boss) * SKY.pace); // the sea comes into view at the boss, and then the land stops
+const rolling = () => isBlob() && shoreY() >= 170 ? 0 : 1;
+const saltAt = f => { const out = []; for (let u = 0; u <= 2.4; u += 0.3) if (F.t - u > f.s) out.push(saltX(f, F.t - u)); return out; }; // where the wagon has just been
+const saltX = (f, t) => Math.max(40, Math.min(SKY.w - 40, f.x + Math.sin(t * 0.8 + f.off * 3) * FOLK.w.sway));
+
+function gobble(i, grow = true) { // this device's blob eats somebody
+  const f = F.foes[i], me = F.me; if (!f || f.hp <= 0 || f.eaten) return; f.eaten = true; const n = FOLK[f.k].eat || 0;
+  if (grow && n) { me.hp = Math.min(BLOB.max, me.hp + n); floats.push({ x: me.x, y: me.y - bodyR(me) - 12, t: 0.8, text: "+" + n, col: GREEN }); if (me.hp >= BLOB.big && !me.wasBig) { me.wasBig = true; if (!notice) notice = { big: "You're HUGE!", small: "Now you can squash market stalls", t: 1.8 }; } }
+  me.chew = 0.3; if (guest()) toHost({ t: "fhit", round: net.round, i, d: 9, bite: 1 }); else burned(i, 9, net ? net.me : 0, true);
+}
+function swallowed(m, f) { // on every device: he's gone, and a bit later he pops out behind the blob
+  const K = FOLK[f.k], q = flyers().find(q => q.slot === m.by), b = q && q.b; f.eaten = true;
+  if (K.wall || f.k === "w" || f.k === "m") { puff(m.x, m.y, 16, "#8a6a45"); F.rings.push({ x: m.x, y: m.y, t: 0, r: 62, col: SLIMY2 }); beep(170, 50, 0.25, "sawtooth", 0.06); } else puff(m.x, m.y, 6, SLIMY2);
+  beep(260, 90, 0.13, "sine", 0.12); if (b && b !== F.me) b.chew = 0.3; if (K.wall) return;
+  F.burns.push({ x: b ? b.x : m.x, y: (b ? b.y + bodyR(b) : m.y) + 12, k: f.k, t: 2.6, dir: m.i % 2 ? 1 : -1, slimy: true });
+}
+function updateBlob(dt) {
+  const me = F.me, go = SKY.pace * rolling(); me.chew = Math.max(0, (me.chew || 0) - dt); if (net) for (const q of mates()) q.b.chew = Math.max(0, (q.b.chew || 0) - dt);
+  for (const f of F.foes) if (stuck(f)) { if (f.held === undefined) f.held = flyX(f); } else f.held = undefined;
+  for (const o of F.pools) { o.t -= dt; o.y += go * dt; } F.pools = F.pools.filter(o => o.t > 0 && o.y < VH + 60);
+  for (const s of F.sucks) s.t += dt; F.sucks = F.sucks.filter(s => s.t < 0.35);
+  if (me.dead > 0 || me.ghost || F.won) return;
+  if (me.leap) { const l = me.leap; l.t += dt; const k = Math.min(1, l.t / BLOB.leap); me.x = l.x0 + (l.x1 - l.x0) * k; me.y = l.y0 + (l.y1 - l.y0) * k; F.tx = me.x; F.ty = me.y; if (k >= 1) { me.leap = null; me.safe = Math.max(me.safe, 0.5); } return; }
+  if (me.hp > BLOB.start) me.hp = Math.max(BLOB.start, me.hp - BLOB.drip * (me.hp - BLOB.start + 2) * dt); if (me.hp < BLOB.big - 3) me.wasBig = false;
+  const R = bodyR(me); me.near = false;
+  F.foes.forEach((f, i) => {
+    if (f.k === "c" || !onScreen(f)) return; const K = FOLK[f.k], x = flyX(f), y = flyY(f), dx = me.x - x, dy = me.y - y, d = Math.hypot(dx, dy) || 1, yum = tasty(f); if (yum && d < R + 75) me.near = true;
+    if (yum) { if (d < R * 0.85 + K.r * 0.55) gobble(i); return; }
+    if (K.wall) { if (d < R * 0.75 + K.r) { flyHurt(2); const out = R * 0.75 + K.r - d; F.tx = me.x = Math.max(40, Math.min(SKY.w - 40, me.x + (dx < 0 ? -1 : 1) * Math.max(out, 260 * dt))); } return; } // it pushes you aside, so you never get stuck
+    if (d < R * 0.7 + K.r * 0.7) flyHurt(2); // spiky!
+    if (f.k === "w" && !f.ice && !f.stun && Math.abs(dy) < R * 0.5 + 6 && saltAt(f).some(q => Math.abs(q - me.x) < R * 0.5 + 26)) flyHurt(2);
+  });
+  for (const o of F.pools) if (Math.hypot(o.x - me.x, o.y - me.y) < o.r + R * 0.45) flyHurt(2);
+}
+function torchAt(q, x, y) { toss({ kind: "rock", fire: 1, x: Math.round(Math.max(30, Math.min(SKY.w - 30, q.x + (q.vx || 0) * 0.3))), y: Math.round(Math.max(130, Math.min(510, q.y))), x0: Math.round(x), y0: Math.round(y), vx: 0, vy: 0, r: 44, wait: 1.2, all: 1.2 }); }
+function blobPower(m, b, mine) { // on every device
+  const { k, x, y } = m;
+  if (k === "burp") { F.shots = F.shots.filter(s => { const near = Math.hypot(s.x - x, s.y - y) < 380; if (near) puff(s.x, s.y, 3, SLIMY2); return !near; }); F.pools = F.pools.filter(o => Math.hypot(o.x - x, o.y - y) > 380); for (const f of F.foes) if (onScreen(f) && Math.hypot(flyX(f) - x, flyY(f) - y) < 380) f.stun = 2.5; F.quiet = Math.max(F.quiet, 1.8); F.rings.push({ x, y, t: 0, r: 380, col: SLIMY2 }); shake = 0.25; b.chew = 0.5; beep(110, 55, 0.7, "sawtooth", 0.13); }
+  else if (k === "splat") { const y1 = Math.max(bossOn() ? shoreY() + 40 : 150, y - 190); if (mine) b.leap = { t: 0, x0: b.x, y0: b.y, x1: b.x, y1 }; F.booms.push({ x, y: y1, t: BLOB.leap, mine, splat: true }); beep(200, 700, 0.4, "sine", 0.1); }
+  else if (k === "glue") { F.quiet = Math.max(F.quiet, 2.6); F.floors.push({ x, y, t: 1.2 }); beep(500, 120, 0.5, "sine", 0.1); if (mine) F.foes.forEach((f, i) => { if (onScreen(f) && Math.abs(flyX(f) - x) < 230 && flyY(f) < y) burn(i, 9); }); }
+  else if (k === "suck") { b.chew = 0.6; beep(150, 900, 0.5, "triangle", 0.09); F.foes.forEach((f, i) => { const K = FOLK[f.k]; if (!onScreen(f) || !K.eat || K.wall || Math.hypot(flyX(f) - x, flyY(f) - y) > 330) return; F.sucks.push({ f, x: flyX(f), y: flyY(f), b, t: 0 }); if (mine) gobble(i); }); }
+}
+function splatted(b) { // he lands
+  F.rings.push({ x: b.x, y: b.y, t: 0, r: 130, col: SLIMY2 }); puff(b.x, b.y, 24, SLIMY2); shake = 0.3; beep(160, 40, 0.4, "sine", 0.14); if (!b.mine) return;
+  F.foes.forEach((f, i) => { const K = FOLK[f.k]; if (onScreen(f) && K.eat && Math.hypot(flyX(f) - b.x, flyY(f) - b.y) < 118 + K.r * 0.5) gobble(i); });
+  if (bossOn() && Math.hypot(shipX() - b.x, shipY() - b.y) < 215) burnBoss(0, 9); // a splash of slime, even over his shield
+}
+
+// ---- Captain Chomp's ship. 6 seconds and again: he shoots from behind his shield, then he has to put it down to load
+const shipT = () => F.t - L.flight.boss - 3.6, shipU = () => { const b = shipT(); return b < 0 ? [-1, 0] : [Math.floor(b / 6), b % 6]; };
+const shipOpen = () => shipT() > 0 && shipU()[1] > 3.2 && shipU()[1] < 5.8, shipMad = () => F.boss[0] < L.flight.ship / 2;
+const shipX = () => SKY.w / 2 + Math.sin(Math.max(0, shipT()) * 0.4) * 230, shipY = () => shoreY() - 66 - (F.won ? F.won * 26 : 0);
+function shipShoots(pick) {
+  const [n, u] = shipU(), k = Math.floor(u / 0.6), turn = n * 20 + k, X = shipX(), Y = shipY(), more = net ? Math.min(3, net.n - 1) : 0, mad = shipMad(); if (n < 0 || turn === F.turn) return; F.turn = turn;
+  const fan = (c, slow) => { const q = pick(turn), a = Math.atan2(q.y - Y - 50, q.x - X); for (let i = 0; i < c; i++) thrown("nut", X, Y + 50, a + (i - (c - 1) / 2) * 0.27, slow); }, ball = (q, r = 58, wait = 1.3) => rockAt(q.x + (q.vx || 0) * 0.3, Math.max(shoreY() + 50, q.y + (q.vy || 0) * 0.3), X, Y, r, wait);
+  if (k < 5) {
+    if (n % 3 === 0) { ball(pick(k)); if (k % 2 || more || mad) ball({ x: pick(k + 1).x + rnd(turn) * 300, y: pick(k + 1).y + rnd(turn + 3) * 160 }, 58, 1.5); if (more > 1) ball(pick(k + 2)); } // cannonballs: keep moving
+    else if (n % 3 === 1) { if (k % 2 === 0) fan(6 + more + (mad ? 2 : 0), 1); } // coconuts
+    else if (k % 2 === 0) { const hole = Math.floor((rnd(turn) + 0.5) * 5), y = pick(k).y; for (let i = 0; i < 6; i++) if (i !== hole && i !== hole + 1) rockAt(80 + i * 148, Math.max(shoreY() + 55, y), X, Y, 70, 1.7); } // a row, with a hole in it
+    beep(200, 70, 0.2, "sawtooth", 0.06);
+  } else if (k === 7 || (mad || more > 1) && (k === 6 || k === 8)) fan(3 + more + (mad ? 1 : 0), 0.9);
+}
+
+// ---- drawing it
+function village(ox) { // sand, a stone path and gardens. The sea on both sides
+  g.fillStyle = "#f0e3c2"; g.fillRect(-ox - 20, 0, VW + 40, VH); const H = 190, first = Math.floor((F.scroll - VH) / H) - 1, last = Math.floor(F.scroll / H) + 1, R = (r, n) => rnd(r * 23 + n) + 0.5;
+  for (let r = first; r <= last; r++) {
+    const y = F.scroll - r * H - H; g.fillStyle = "#e2d3ae"; g.fillRect(392, y - 1, 116, H + 2); for (let i = 0; i < 6; i++) ring(412 + (i % 2) * 58 + R(r, i) * 22, y + 16 + i * 31, 13, { fill: "#d3c6a8", col: "#b5a681", w: 2, seed: i + 3000, amp: 3 });
+    for (let i = 0; i < 5; i++) { const x = R(r, i + 9) * 860 + 20, z = y + R(r, i + 19) * H; pencil([[x - 13, z], [x - 3, z - 4], [x + 11, z + 1]], { col: "#d6c391", w: 2.4, seed: i + 3010 }); }
+    const left = R(r, 30) > 0.5, x = left ? 60 + R(r, 31) * 250 : 590 + R(r, 31) * 250, z = y + 40 + R(r, 32) * 100, what = Math.floor(R(r, 33) * 3), a = left ? 640 + R(r, 34) * 180 : 80 + R(r, 34) * 180;
+    if (what === 0) for (const [a, b] of [[-14, 0], [13, -8], [4, 17]]) { ring(x + a, z + b, 13, { fill: "#b98f62", w: 2.8, seed: 3021 }); ring(x + a, z + b, 7, { col: "#8a6a45", w: 1.8, seed: 3024 }); } // barrels else if (what === 1) palm(x, z, r); else { pencil([[x, z - 34], [x + 15, z - 12], [x + 13, z + 28], [x - 13, z + 28], [x - 15, z - 12]], { close: true, fill: "#c9a77c", w: 3, seed: 3022 }); for (const q of [-6, 10]) pencil([[x - 13, z + q], [x + 13, z + q]], { w: 3, col: "#8a6a45", seed: 3023 }); }
+    palm(a, y + 120, r + 1);
+    for (const s of [-1, 1]) { const e = s < 0 ? -8 : SKY.w + 8, far = s < 0 ? -ox - 20 : SKY.w + ox + 20; g.fillStyle = "#b9d7e6"; g.fillRect(Math.min(e, far), y - 1, Math.abs(far - e), H + 2); pencil([[e, y], [e + s * 9, y + 60], [e - s * 3, y + 125], [e, y + H]], { col: "#fffaf0", w: 6, seed: 3030 }); if (ox > 25) for (let i = 0; i < 3; i++) { const w = e + s * (18 + R(r, i + 40) * (ox - 20)); pencil([[w - 11, y + i * 62 + 20], [w, y + i * 62 + 14], [w + 11, y + i * 62 + 20]], { col: BLUE, w: 2.4, seed: 3031 + i }); } }
+  }
+  if (F.t > L.flight.boss) { // the sea, with a wooden dock
+    const s = shoreY(); if (s > -40) { g.fillStyle = "#b9d7e6"; g.fillRect(-ox - 20, 0, VW + 40, Math.max(0, s)); const pts = []; for (let x = -ox - 20; x <= SKY.w + ox + 20; x += 30) pts.push([x, s + Math.sin(x * 0.04 + time * 2) * 5]); pencil(pts, { col: "#fffaf0", w: 8, seed: 3040 }); for (let i = 0; i < 12; i++) { const x = i * 85 - 20 + Math.sin(time + i) * 8, y = s - 24 - (i * 53 % 120); pencil([[x - 14, y], [x, y - 6], [x + 14, y]], { col: BLUE, w: 2.4, seed: 3041 + i }); }
+      for (const x of [90, 810]) { pencil([[x - 24, s - 74], [x + 24, s - 74], [x + 24, s + 22], [x - 24, s + 22]], { close: true, fill: "#c9a77c", w: 3, seed: 3055 }); for (let i = 1; i < 5; i++) pencil([[x - 23, s - 74 + i * 19], [x + 23, s - 74 + i * 19]], { w: 2, col: "#8a6a45", seed: 3056 + i }); } }
+  }
+}
+function palm(x, y, seed) { for (let i = 0; i < 6; i++) { const a = i * 1.047 + seed; pencil([[x, y], [x + Math.cos(a - 0.25) * 19, y + Math.sin(a - 0.25) * 19], [x + Math.cos(a) * 33, y + Math.sin(a) * 33], [x + Math.cos(a + 0.25) * 19, y + Math.sin(a + 0.25) * 19]], { close: true, fill: i % 2 ? "#a9c688" : "#97b97a", col: "#5d7f4c", w: 2.2, seed: 3060 + i }); } ring(x, y, 5, { fill: "#a07d57", w: 2, seed: 3067 }); }
+const BLOB_HATS = {
+  v: b => { pencil([[-9, -16], [-9, -24], [0, -27], [9, -24], [9, -16]], { close: true, fill: "#a0714d", w: 2.2, seed: b + 6 }); },
+  i: b => { pencil([[-14, -17], [14, -17], [8, -21], [6, -28], [-6, -28], [-8, -21]], { close: true, fill: "#f6c945", w: 2.3, seed: b + 6 }); },
+  x: b => { pencil([[-10, -16], [-9, -25], [0, -28], [9, -25], [10, -16]], { close: true, fill: RED, w: 2.3, seed: b + 6 }); pencil([[9, -18], [18, -14]], { col: RED, w: 3, seed: b + 7 }); }
+};
+function blobFolk(f, x, y, ph, aim) { // the people of the village
+  const step = stuck(f) || f.stun ? 0 : F.t * 8 + f.off * 9, box = (a, b, w, h, fill, seed, wide = 3) => pencil([[a, b], [a + w, b], [a + w, b + h], [a, b + h]], { close: true, fill, w: wide, seed });
+  if (f.k === "b") roof(x, y, Math.round(f.x));
+  else if (f.k === "s") { box(x - 36, y - 26, 72, 52, "#fffaf0", 3100); for (let i = 0; i < 3; i++) box(x - 36 + i * 24 + (i ? 0 : 0), y - 26, 12, 52, "#dd8a7f", 3101 + i, 1.6); if (F.me.hp >= BLOB.big) write("SQUASH!", x, y - 34, 17, { bold: true, col: GREEN }); }
+  else if (f.k === "w") { if (!stuck(f)) { const t = saltAt(f); for (const q of t) { g.fillStyle = "rgba(255,255,255,.9)"; g.beginPath(); g.ellipse(q, y + 14, 27, 11, 0, 0, 7); g.fill(); } for (const q of t) ring(q, y + 14, 4, { col: SOFT, w: 1.4, seed: 3110 }); } for (const c of [-20, 20]) ring(x + c, y + 21, 8, { fill: "#6d5a45", w: 3, seed: 3111 }); box(x - 31, y - 19, 62, 38, "#c9a77c", 3112); pencil([[x - 26, y - 12], [x - 10, y - 26], [x + 12, y - 25], [x + 27, y - 11]], { close: true, fill: "#fffdf6", w: 2.6, seed: 3113 }); write("SALT", x, y + 9, 16, { bold: true }); }
+  else if (f.k === "m") { for (const a of [-1, 1]) for (const c of [-18, 18]) box(x + a * 34 - 5, y + c - 9, 10, 18, "#6d5a45", 3120 + c); box(x - 29, y - 30, 58, 60, "#c9a77c", 3121); box(x - 20, y - 18, 40, 32, "#f6c945", 3122); pencil([[x - 20, y - 5], [x + 20, y - 5]], { w: 3, seed: 3123 }); ring(x, y - 2, 5, { fill: "#fffaf0", w: 2, seed: 3124 }); }
+  else {
+    const flee = f.k === "v" && Math.hypot(x - F.me.x, y - F.me.y) < 190; guy(x, y, step, { shirt: { v: "#d9b0a0", i: "#8fb3cf", x: "#fffaf0", j: "#c98f7a", q: "#c4c9d2", r: "#b99ac6", o: "#e0a95f" }[f.k], hat: f.k === "q" ? HATS.k : BLOB_HATS[f.k] || BLOB_HATS.v, up: aim || flee || f.k === "r" && ph > 0.4, k: f.k === "q" ? 1.15 : 1 });
+    if (f.k === "v" && flee) write("AAH!", x, y - 32, 16, { bold: true });
+    if (f.k === "i") pencil([[x + 14, y + 6], [x + 25, y - 26]], { w: 2.6, col: "#8a6a45", seed: 3130 });
+    if (f.k === "j") { pencil([[x + 16, y + 20], [x + 18, y - 32]], { w: 3.4, col: "#6d4a2c", seed: 3131 }); pencil([[x + 11, y - 26], [x + 18, y - 40], [x + 25, y - 26]], { close: true, fill: aim ? RED : "#b9bec6", w: 2.4, seed: 3132 }); }
+    if (f.k === "q") { if (shieldRaised(f)) { pencil([[x - 21, y - 2], [x + 21, y - 3], [x + 19, y + 17], [x, y + 28], [x - 19, y + 17]], { close: true, fill: "#e0a95f", w: 3.4, seed: 3133 }); ring(x, y + 11, 6, { fill: PAPER, w: 2.4, seed: 3134 }); } else pencil([[x + 18, y + 14], [x + 20, y - 38]], { w: 3.6, col: aim ? RED : "#8a6a45", seed: 3135 }); }
+    if (f.k === "r") netShape(x + 17, y - 14, 12); if (f.k === "o") { pencil([[x + 14, y + 6], [x + 18, y - 16]], { w: 4, col: "#6d4a2c", seed: 3136 }); if (!stuck(f)) flames(x + 11, y - 14, 15, 20, 3); }
+    if (aim && !stuck(f)) write("!", x, y - 34, 22, { bold: true, col: RED });
+  }
+  if (stuck(f)) { const r = FOLK[f.k].r; g.globalAlpha = 0.6; ring(x, y + r * 0.6, r * 1.15, { fill: "#8fcf9f", col: SLIMY2, w: 3, seed: 3140, amp: 5 }); g.globalAlpha = 1; if (!FOLK[f.k].soft) write("EAT!", x, y - r - 12, 17, { bold: true, col: GREEN }); }
+  else if (f.hp < FOLK[f.k].hp) for (let i = 0; i < 3; i++) ring(x - 12 + i * 11, y + 4 + (i % 2) * 9, 5, { fill: "#8fcf9f", col: SLIMY2, w: 1.8, seed: 3141 + i });
+}
+function blobAbove(b, slot) { // you. slot = which color, or -1 when you play alone
+  const c = CREW[slot], fill = c ? c.pale : SLIMY, col = c ? c.col : INK, dying = b.dead > 0, mine = b === F.me; if (!b.ghost && !dying && b.safe > 0 && !b.leap && Math.floor(time * 14) % 2) return;
+  let R = bodyR(b), up = 0; if (b.leap) { const k = mine ? b.leap.t / BLOB.leap : 0.5; up = Math.sin(Math.min(1, k) * 3.14); } if (dying) R *= mine ? Math.max(0.15, b.dead / 1.2) : 0.5; R *= 1 + up * 0.35;
+  g.save(); g.translate(b.x, b.y - up * 46); g.globalAlpha = b.ghost ? 0.4 : 1;
+  if (!b.ghost) { g.fillStyle = up ? "rgba(59,56,54,.16)" : "rgba(143,207,159,.5)"; g.beginPath(); g.ellipse(0, up ? up * 46 + R * 0.5 : R * 0.55, R * 1.12, R * 0.8, 0, 0, 7); g.fill(); if (!up && !dying) for (const [q, w] of [[1.25, 0.5], [1.75, 0.32]]) { g.beginPath(); g.arc(-(b.vx || 0) * 0.02 * q, R * q, R * w, 0, 7); g.fill(); } } // a trail of slime
+  g.rotate(Math.max(-0.2, Math.min(0.2, (b.vx || 0) / 1600))); const pts = [], s = R / 165, P = a => a.map(([x, y]) => [x * s, y * s]), open = b.chew > 0 || mine && b.near;
+  for (let i = 0; i < 16; i++) { const a = i / 16 * 6.283, k = 1 + Math.sin(time * 5 + i * 2.4) * 0.045; pts.push([Math.cos(a) * R * 0.97 * k, Math.sin(a) * R * 1.03 * k]); }
+  pencil(P([[-128, -92], [-182, -190], [-74, -142]]), { close: true, fill, col, w: 3, seed: 141, amp: 0.8 }); pencil(P([[74, -142], [128, -220], [134, -86]]), { close: true, fill, col, w: 3, seed: 142, amp: 0.8 });
+  pencil(pts, { close: true, fill, col, w: 3.6, seed: 143, amp: 1.2 });
+  for (const x of [-60, 50]) { pencil(P([[x - 32, -82], [x + 32, -84], [x + 32, -18], [x - 31, -16]]), { close: true, fill: "#fffdf6", w: 2.4, seed: x + 144, amp: 0.6 }); if (dying) pencil(P([[x - 16, -66], [x + 16, -34]]), { w: 3, seed: 145, amp: 0.4 }); else { g.fillStyle = INK; g.fillRect((x - 11) * s + Math.max(-1, Math.min(1, (b.vx || 0) / 200)) * 13 * s, -72 * s, 23 * s, 34 * s); } }
+  pencil(P([[-108, -122], [-14, -84]]), { w: 4, seed: 146, amp: 0.6 }); pencil(P([[100, -122], [6, -84]]), { w: 4, seed: 147, amp: 0.6 });
+  if (open) { pencil(P([[-84, 20], [-40, -4], [30, -4], [76, 20], [58, 96], [-8, 118], [-68, 94]]), { close: true, fill: "#7a4a4a", w: 3, seed: 148, amp: 0.8 }); for (const x of [-46, 6, 50]) pencil(P([[x - 16, 4], [x, 32], [x + 14, 4]]), { close: true, fill: "#fffdf6", w: 1.6, seed: 149, amp: 0.4 }); }
+  else pencil(P([[-72, 84], [-52, 36], [-8, 18], [40, 36], [62, 84]]), { w: 4, seed: 150, amp: 0.8 });
+  g.globalAlpha = 1; g.restore(); if (b.ghost || dying) return;
+  if (b.shield > 0) { g.globalAlpha = 0.6; ring(b.x, b.y, R + 14, { col: SLIMY2, w: 6, seed: 2460 }); g.globalAlpha = 1; }
+  if (b.baby > 0) { const x = b.x - R - 18, y = b.y + 6; ring(x, y, 13, { fill, col, w: 2.8, seed: 3150 }); for (const d of [-1, 1]) { pencil([[x + d * 5, y - 11], [x + d * 13, y - 20], [x + d * 11, y - 6]], { close: true, fill, col, w: 2, seed: 3151 }); g.fillStyle = INK; g.fillRect(x + d * 5 - 1.5, y - 5, 3, 5); } }
+  if (c && !mine) { g.fillStyle = "#fffaf0"; g.fillRect(b.x - 21, b.y + R + 8, 42, 7); g.fillStyle = c.col; g.fillRect(b.x - 20, b.y + R + 9, 40 * Math.max(0, Math.min(1, b.hp / BLOB.max)), 5); }
+}
+function chompShip() { // from above: a long deck with cannons
+  const X = shipX(), Y = shipY(), [n, u] = shipU(), open = shipOpen(), mad = shipMad(); g.save(); g.translate(X, Y + Math.sin(time * 2) * 3); g.rotate(Math.sin(time * 1.6) * 0.02 + (F.won ? F.won * 0.25 : 0)); if (F.won) g.globalAlpha = Math.max(0, 1 - F.won * 0.5);
+  if (open) { g.save(); g.globalAlpha *= 0.4 + Math.sin(time * 8) * 0.15; g.fillStyle = "#f7b23c"; g.beginPath(); g.ellipse(0, 0, 172, 72, 0, 0, 7); g.fill(); g.restore(); }
+  pencil([[-150, 0], [-118, -40], [92, -44], [152, 0], [92, 44], [-118, 40]], { close: true, fill: "#b98f62", w: 5, seed: 3200 }); pencil([[-132, 0], [-108, -29], [86, -32], [130, 0], [86, 32], [-108, 29]], { close: true, fill: "#d9b98a", w: 3, seed: 3201 }); for (const y of [-15, 0, 15]) pencil([[-116, y], [108, y]], { w: 1.8, col: "#8d7a5c", seed: 3202 + y });
+  for (const x of [-84, -28, 28, 84]) { pencil([[x - 8, 26], [x + 8, 26], [x + 7, 58], [x - 7, 58]], { close: true, fill: "#5b5650", w: 3, seed: 3210 }); if (n >= 0 && u < 3 && u % 0.6 < 0.2) ring(x, 66, 9, { fill: "#fffaf0", col: SOFT, w: 2, seed: 3211 }); }
+  pencil([[-62, -74], [-58, 48], [-70, 46], [-76, -72]], { close: true, fill: "#fffaf0", w: 3, seed: 3212 }); ring(-66, -6, 8, { fill: "#8a6a45", w: 3, seed: 3213 }); // the sail, rolled up
+  chomper(22, 28, X > F.me.x ? -1 : 1, { open: 0.3 + Math.sin(time * 6) * 0.3, step: 0 }); pencil([[4, -48], [23, -66], [42, -48]], { close: true, fill: "#5b5650", w: 3, seed: 3214 });
+  if (mad && !F.won) { flames(-118, 10, 34, 34, 5); flames(72, 6, 36, 36, 6); }
+  if (F.sore > 0) { F.sore -= 1 / 60; g.globalAlpha *= 0.4; g.fillStyle = "#8fcf9f"; g.beginPath(); g.ellipse(0, 0, 140, 42, 0, 0, 7); g.fill(); g.globalAlpha = 1; }
+  if (!open && !F.won) { pencil([[-146, 58], [-70, 74], [0, 79], [70, 74], [146, 58]], { w: 13, col: "#6f8fc0", seed: 3220 }); pencil([[-146, 58], [-70, 74], [0, 79], [70, 74], [146, 58]], { w: 4, col: PAPER, seed: 3220 }); } // his shields
+  if (F.quiet > 0) { g.globalAlpha = 0.4; g.fillStyle = "#8fcf9f"; g.beginPath(); g.ellipse(0, 0, 150, 46, 0, 0, 7); g.fill(); }
+  g.globalAlpha = 1; g.restore(); if (open && !F.won) write("LOADING... SLIME HIM!", X, Y + 88, 21, { bold: true, col: RED });
+}
+function blobShot(s) { // fish, coconuts and harpoons. Returns true if it was one of these
+  if (!["fish", "nut", "harp"].includes(s.kind)) return false; g.save(); g.translate(s.x, s.y);
+  if (s.kind === "nut") { g.rotate(time * 6 + s.x); ring(0, 0, 12, { fill: "#8a6a45", w: 3, seed: 3230 }); g.fillStyle = INK; for (const [a, b] of [[-4, -3], [3, -4], [0, 3]]) g.fillRect(a, b, 3, 3); }
+  else { g.rotate(s.kind === "fish" ? time * 7 : Math.atan2(s.vy, s.vx)); if (s.kind === "fish") { pencil([[-6, 0], [2, -7], [12, 0], [2, 7]], { close: true, fill: "#8fb3cf", w: 2.6, seed: 3231 }); pencil([[-5, 0], [-14, -7], [-14, 7]], { close: true, fill: "#8fb3cf", w: 2.4, seed: 3232 }); } else { pencil([[-26, 0], [20, 0]], { w: 4.6, col: "#6d4a2c", seed: 3233, amp: 0.5 }); pencil([[16, -9], [32, 0], [16, 9], [21, 0]], { close: true, fill: RED, col: RED, w: 2, seed: 3234, amp: 0.4 }); } }
+  g.restore(); return true;
 }
 
 let last = 0, acc = 0, slow = 16, before = 0;
