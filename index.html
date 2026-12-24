@@ -82,18 +82,23 @@ const HEALTH = [20, 28, 34, 39, 43, 47, 50], ARMOR = [0, 0.08, 0.15, 0.21, 0.26,
 const SPEED = [210, 230, 250, 270, 290, 310, 330], JUMP_UP = [130, 135, 140, 145, 150, 155, 160];
 const SWORD = { wait: [0.55, 0.46, 0.39, 0.32], hit: [0.6, 0.8, 1, 1.25], reach: [50, 58, 66, 78] }; // seconds between swings, damage, length
 const SUPER = { wait: 0.3, hit: 1.25, reach: 82 }; // the super sword you can find
+const PADDLE = { wait: [0.6, 0.5, 0.42, 0.35], hit: [1, 1.15, 1.3, 1.5], reach: [56, 64, 72, 82] }; // the same three things for the water world's paddle
+const SUPER_PADDLE = { wait: 0.28, hit: 1.6, reach: 100 };
+const SHELL = 20; // how much damage a crab shell stops before it cracks (it guards every side)
 const SHIELD = [10, 15, 20, 30, 40, 50];           // how much damage it stops before it breaks
 const WINGS = [[0.5], [0.7], [0.9], [0.9, 0.5], [0.9, 0.8]]; // extra jumps in the air: how high each is compared to a normal jump
 const BOW = { gap: [1, 0.8, 0.6], hit: [0.3, 0.45, 0.6], quiver: [2, 3, 4] };
 const BOMB = [6, 3.5, 3.5], LIVES = [2, 3, 4];
 // "level" = how many levels you must have beaten before each upgrade shows up (0 = there from the start).
 // On purpose there is more on sale than you can afford (about 1.5 times your coins), so you have to choose.
-const ITEM_AT = { sword: 1, shield: 3, wings: 5, bow: 7, bomb: 9 }; // the level whose boss gives you each item. It works from the next level on
+const ITEM_AT = { sword: 1, shield: 3, wings: 5, bow: 7, bomb: 9, paddle: 11 }; // the level whose boss gives you each item. It works from the next level on
+const SEA_GEAR = ["paddle"]; // these only work in the water levels, and the castle gear doesn't work there
 const pct = (list, n) => Math.round((list[n + 1] - list[n]) * 100);
 const SHOP = {
   health: { name: "Health", cost: [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75], level: [0, 2, 4, 6, 8, 10, 11, 12, 13, 14, 16, 17], next: n => n % 2 ? `Hits hurt ${pct(ARMOR, (n - 1) / 2)}% less` : `+${HEALTH[n / 2 + 1] - HEALTH[n / 2]} health` },
   agility: { name: "Agility", cost: [20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75], level: [0, 2, 4, 6, 8, 10, 11, 12, 13, 14, 16, 17], next: n => n % 2 ? "Jump higher" : "Run faster" },
   sword: { name: "Sword", cost: [20, 25, 30, 35, 40, 45, 50, 55, 60], level: [1, 1, 3, 4, 4, 6, 7, 9, 10], next: n => ["Swing faster", "Hit harder", "Longer sword"][n % 3], how: "Click to swing it" },
+  paddle: { name: "Paddle", cost: [20, 25, 30, 35, 40, 45, 50, 55, 60], level: [11, 11, 12, 13, 13, 14, 14, 15, 15], next: n => ["Swing faster", "Hit harder", "Longer paddle"][n % 3], how: "Click to swing it" },
   shield: { name: "Shield", cost: [25, 30, 40, 50, 60], level: [3, 3, 5, 8, 10], next: n => `Stops ${SHIELD[n + 1]} damage`, how: "It guards the way you face" },
   wings: { name: "Wings", cost: [40, 50, 60, 70], level: [5, 5, 7, 9], next: n => ["Bigger second jump", "Bigger second jump", "TRIPLE jump!", "Bigger third jump"][n], how: "Press SPACE again in the air" },
   bow: { name: "Bow", cost: [30, 35, 40, 45, 50, 55], level: [7, 7, 8, 9, 10, 10], next: n => ["Shoot faster", "Stronger arrows", "1 more arrow"][n % 3], how: "Press E to shoot" },
@@ -101,7 +106,9 @@ const SHOP = {
   lives: { name: "Lives", cost: [40, 70], level: [2, 10], next: () => "1 more try" },
   team: { name: "Comeback", cost: [30, 45, 60], level: [1, 2, 4], next: n => ["Ghost for only 4 seconds", "Come back with more health", "Ghost for only 3 seconds"][n] } // only in a group, instead of extra lives
 };
-const tiles = () => Object.keys(SHOP).filter(k => k !== (net ? "lives" : "team")); // what the store has on show
+const allTiles = () => Object.keys(SHOP).filter(k => k !== (net ? "lives" : "team"));
+const atSea = (i = level) => LEVELS[i].theme === "water";
+const tiles = () => allTiles().filter(k => ITEM_AT[k] === undefined || SEA_GEAR.includes(k) === atSea(shop.next)); // what the store has on show: the gear for the level you're going to
 const SAVE = "battleRoyaleSave";
 let GROUP_SAVE = "battleRoyaleGroup"; // playing as a group has its own coins and upgrades (see part 8)
 let net = null; // the group you're in, or null when you play alone
@@ -121,6 +128,7 @@ function readBank(q) {
     OLD_ORDER.forEach((id, i) => { if (i < best) b.done[id] = 1; if (i <= best) b.open[id] = 1; });
   }
   if ((+q.world || 0) < WORLD) { startedOver = b.coins > 0 || Object.keys(b.done).length > 0 || Object.keys(b.got).length > 0; b.coins = 0; b.up = {}; b.got = {}; }
+  if (b.done.castle || b.open.island) b.open.twin = 1; // these two levels swapped places
   if (q.champ || b.done.castle) b.champ = 1; // beat the last castle
   return b;
 }
@@ -140,12 +148,15 @@ const owned = k => cheat("items") ? SHOP[k].cost.length : Math.min(bank.up[k] ||
 // You have an item from the level after its boss. On each level you only use upgrades you could have had the first time
 // you got there (level 5 = 4 levels beaten). Health is different: you get all of it everywhere.
 // Beat the last castle and all your castle gear works in every castle level. Wings only work in the castle world.
+// The water levels have their own gear (SEA_GEAR). Beat Captain Chomp and all of it works in every water level.
 let won = {}; // items grabbed on this very level
-const has = (k, i = level) => !!won[k] || UNLOCK_ALL || (k !== "wings" || LEVELS[i].theme === "castle") && (rank(i) >= ITEM_AT[k] || !!bank.champ || cheat("items"));
-const allowed = (k, i) => UNLOCK_ALL || cheat("items") || k === "health" || ITEM_AT[k] !== undefined && bank.champ ? SHOP[k].cost.length : SHOP[k].level.filter(n => n <= rank(i)).length;
+const master = k => SEA_GEAR.includes(k) ? !!bank.done.ship : !!bank.champ; // did you beat the last boss of its world?
+const fits = (k, i) => SEA_GEAR.includes(k) === atSea(i) && (k !== "wings" || LEVELS[i].theme === "castle"); // the right world for it?
+const has = (k, i = level) => !!won[k] || fits(k, i) && (UNLOCK_ALL || rank(i) >= ITEM_AT[k] || k === "paddle" && LEVELS[i].id === "twin" || master(k) || cheat("items")); // the paddle is already on the boat
+const allowed = (k, i) => UNLOCK_ALL || cheat("items") || k === "health" || ITEM_AT[k] !== undefined && master(k) ? SHOP[k].cost.length : SHOP[k].level.filter(n => n <= rank(i)).length;
 const gear = (k, i = level) => Math.min(owned(k), allowed(k, i)); // what you can use on level i (counting from 0)
 const trimmed = i => Object.keys(SHOP).some(k => gear(k, i) < owned(k)); // is anything put away on level i?
-const notYet = k => k === "sword" ? "No sword yet! Jump on their heads" : `No ${SHOP[k].name.toLowerCase()} yet! A boss on level ${ITEM_AT[k]} has ${k === "bomb" ? "them" : "one"}`;
+const notYet = k => atSea() ? "Castle gear doesn't work at sea!" : k === "sword" ? "No sword yet! Jump on their heads" : `No ${SHOP[k].name.toLowerCase()} yet! A boss on level ${ITEM_AT[k]} has ${k === "bomb" ? "them" : "one"}`;
 let megaSword = false; // the power-up sword in the boss level
 const FX = { // the timed power-ups: how long each lasts, and what it says
   giant: { time: TUNE.giantTime, big: "GIANT!", small: "Squash the little ones" },
@@ -161,11 +172,12 @@ let tryBombs = 0; // borrowed bombs you're holding
 let tryArrows = 0; // borrowed arrows. They beat normal monsters in one hit
 const canShoot = () => tryArrows > 0 || stat("bow") > 0;
 const canBomb = () => tryBombs > 0 || stat("bomb") > 0, bombWait = () => tryBombs > 0 ? 0 : p.bombWait || 0;
-const superSword = () => megaSword || trySword > 0;
+const superSword = () => megaSword || trySword > 0; // at sea it's a super paddle
+const blade = () => atSea() ? "paddle" : "sword", blades = () => atSea() ? PADDLE : SWORD, bigBlade = () => atSea() ? SUPER_PADDLE : SUPER; // what you swing
 // tiles that take turns: upgrade number n gives list "turn" of "of" its next step
 const step = (list, k, turn = 0, of = 1) => list[Math.min(list.length - 1, Math.floor((gear(k) + of - 1 - turn) / of))];
 function stat(k) { // what your gear can do right now (0 = you don't have it)
-  if (k === "sword") return superSword() ? Math.max(SUPER.reach, has(k) ? step(SWORD.reach, k, 2, 3) : 0) : has(k) ? step(SWORD.reach, k, 2, 3) : 0;
+  if (k === "sword") { const r = has(blade()) ? step(blades().reach, blade(), 2, 3) : 0; return superSword() ? Math.max(bigBlade().reach, r) : r; } // sword or paddle
   if (k === "speed") return step(SPEED, "agility", 0, 2);
   if (k === "jump") return step(JUMP_UP, "agility", 1, 2);
   if (k === "lives") return step(LIVES, k);
@@ -174,8 +186,8 @@ function stat(k) { // what your gear can do right now (0 = you don't have it)
   return k === "bow" ? step(BOW.gap, k, 0, 3) : k === "bomb" ? step(BOMB, k) : k === "shield" ? step(SHIELD, k) : 0;
 }
 const armor = () => step(ARMOR, "health", 1, 2);
-const swordHit = () => superSword() ? SUPER.hit : step(SWORD.hit, "sword", 1, 3);
-const swordWait = () => superSword() ? SUPER.wait : step(SWORD.wait, "sword", 0, 3);
+const swordHit = () => superSword() ? bigBlade().hit : step(blades().hit, blade(), 1, 3);
+const swordWait = () => superSword() ? bigBlade().wait : step(blades().wait, blade(), 0, 3);
 const arrowHit = () => step(BOW.hit, "bow", 1, 3), quiverSize = () => step(BOW.quiver, "bow", 2, 3);
 function airJumps() { // the extra jumps you can do in the air
   const a = has("wings") ? [...step(WINGS, "wings")] : [];
@@ -847,36 +859,9 @@ const LEVELS = [{
     { x: 2010, y: 60, text: ["CROCS!", "watch for bubbles"] }
   ]
 }, {
-  // A different kind of level: you are the giant horned blob, seen from above, and you eat a whole fishing village (part 10, on top of the dragon flights)
-  // waves: [second, who, ...where they stand (0 to 900)]. ":" = what he drops, and then he glows gold.
-  //   v = villager, i = fisherman (both easy to eat). Slime these first: j = harpooner, q = guard with a shield, r = net thrower, o = torch thrower, w = salt wagon
-  //   m = treasure cart, b = house, s = market stall (you can squash it when you're big), c = seagull
-  id: "island", theme: "water", title: "Blob Rampage", song: 6,
-  flight: {
-    blob: true, stops: [0, 56, 112], boss: 112, name: "CAPTAIN CHOMP", ship: 230, reward: 15,
-    say: { big: "CAPTAIN CHOMP!", small: "Slime his ship when the shield is down", t: 2.8 },
-    tip: ["Slide a finger anywhere to ooze. EAT the villagers to grow!", "Ooze with the arrows or W A S D. EAT the villagers to grow!"],
-    waves: [
-      [3.5, "v", 330, 450, 570], [5.5, "v", 200, 700], [6.5, "b", 120, 780], [7.5, "i", 420, 520], [9.5, "v", 260, 340, 600, 680], [11, "m", "450:wide"],
-      [13, "b", 300, 640], [13.5, "v", 440, 510], [15, "j", 450], [16.5, "i", 200, 720], [17.5, "v", 330, 560], [19, "s", 450], [19.5, "i", "600:heart"],
-      [21, "b", 180, 460, 740], [22, "v", 320, 600], [23, "j", 320], [24, "i", 520, 600, 680], [26, "w", 450], [27.5, "v", 150, 220, 700, 780], [29, "r", "450:burp"],
-      [30, "c", 200, 330, 460], [31, "i", 300, 520], [32.5, "b", 100, 350, 800], [33, "j", 580], [34, "v", 220, 480, 660], [36, "o", 300, 600], [37.5, "m", "250:fast"], [38, "v", 500, 580, 660],
-      [40, "q", 380, 520], [40.5, "j", 720], [41, "i", 250, "650:shield"], [43, "s", 250, 650], [43.5, "v", 440], [44.5, "j", 350, 560], [46, "c", 700, 570, 440], [47, "b", 450], [47.5, "o", 200], [48, "v", 650, 720, 780],
-      [50, "w", 330], [51.5, "i", 500, 600, 700], [53, "v", 200, 300, "400:splat"], [53.5, "j", 600, 760],
-      [59, "v", 300, 400, 500, 600], [60.5, "q", 250, 650], [62, "b", 120, 450, 780], [62.5, "i", 200, 280, 620, 700], [64, "o", "450:heart"], [65, "j", 200, 700], [66.5, "m", "600:hot"], [67, "v", 200, 300], [67.5, "j", 420, 720],
-      [69, "r", 330, 580], [70, "s", 450], [71, "c", 200, 320, 440, 560], [72, "i", 250, 350, 600, "700:glue"], [73.5, "w", 450], [75, "v", 150, 250, 650, 750], [76, "b", 330, 570], [76.5, "j", 450],
-      [78, "o", 200, 700], [79.5, "q", "450:baby"], [80, "v", 300, 600], [81, "i", 380, 520], [82, "b", 150, 750], [82.5, "r", 450], [83.5, "i", 300, 400, 500, "600:heart"], [85.5, "m", "300:fast"], [86, "j", 550, 700],
-      [88, "w", 600], [89, "v", 150, 230, 310], [89.5, "j", 650, 780], [90.5, "o", 450, "720:speed"], [92, "b", 250, 500], [92.5, "q", 380, 650], [94, "c", 720, 600, 480, 360, 240], [95, "v", 300, 450, 600],
-      [96.5, "j", 200, 450, "700:suck"], [98.5, "s", 300, 600], [99, "i", 150, 300, 450, 600, 750], [101, "m", "450:hot"], [101.5, "q", 330, 570], [103, "o", 200, "450:heart", 700],
-      [105, "v", 250, 350, 450, 550, 650], [106.5, "b", 100, 800], [107, "j", 330, 570], [108.5, "o", 250, 650], [110, "i", 200, 400, 500, 700] // no houses after this: the land stops scrolling at the sea
-    ]
-  },
-  start: { x: 0, y: 0 }, exit: 0, width: 900, minX: 0,
-  ground: [], platforms: [], spikes: [], pitSpikes: [], checkpoints: [], hearts: [], gates: [], enemies: [], signs: [], coins: []
-}, {
   dig: 110, moved: [2700, 2200], // everything past x 2700 used to be 2200 further left (keeps old coins remembered)
   tunnels: [{ x: 60, y: 424, w: 240, h: 116 }, { x: 60, y: 400, w: 70, h: 26, part: true }],
-  id: "twin", theme: "water", title: "The Angry Twin", song: 7,
+  id: "twin", theme: "water", title: "The Horned Blob", song: 7, gifts: ["trySword", "shell", "heart"],
   little: ["g"], gang: [["g", 3130, 150], ["g", 1700, 230], ["g", 4590, 60], ["g", 4300, 90], ["c", 3355, 225, 50], ["g", 5750, 220], ["g", 6300, 220], ["g", 2400, 230]], // for groups
   coins: [ // [x, floor, how many]
     [760, 400, 1], [1090, 330, 1], [1267, 290, 1], [1600, 400, 1], [2150, 330, 1], [2350, 400, 1], [5180, 280, 1], [5600, 400, 1], [5917, 260, 1], [6200, 330, 1], [8400, 400, 2],
@@ -916,14 +901,43 @@ const LEVELS = [{
     { at: 5400, kind: "fish", ahead: 110 }, { at: 5640, kind: "nut" }, { at: 5720, kind: "fish", ahead: 30 }, { at: 6050, kind: "nut" }, { at: 6130, kind: "nut" }, { at: 6210, kind: "nut" }, { at: 6620, kind: "fish", ahead: 90 }
   ],
   spikes: [{ x: 4540, y: 165, w: 32 }], pitSpikes: [],
-  powers: [{ x: 160, y: 330, type: "sword" }],
   checkpoints: [{ x: 2600, y: 400 }, { x: 3830, y: 400 }, { x: 5340, y: 400 }, { x: 6800, y: 400 }],
   hearts: [{ x: 2230, y: 340 }, { x: 3800, y: 340 }, { x: 6680, y: 340 }],
   gates: [],
-  enemies: [{ x: 7460, y: 470, min: 7460, max: 7460, big: true, hp: 8, boss: "face", name: "THE ANGRY TWIN", arena: [6760, 7310] }, { x: 3385, y: 225, min: 3315, max: 3405 }],
+  enemies: [{ x: 7460, y: 470, min: 7460, max: 7460, big: true, hp: 8, boss: "face", name: "THE HORNED BLOB", arena: [6760, 7310] }, { x: 3385, y: 225, min: 3315, max: 3405, carry: "trySword" },
+    { x: 860, y: 230, min: 800, max: 900, swooper: true, gull: true, hp: 1, carry: "shell" }, { x: 3950, y: 215, min: 3900, max: 4000, swooper: true, gull: true, hp: 1, carry: "heart" }, { x: 6720, y: 225, min: 6670, max: 6760, swooper: true, gull: true, hp: 1, carry: "shell" },
+    { x: 7000, y: 215, min: 6820, max: 7240, swooper: true, gull: true, hp: 0.3, mini: "face", helper: true } // they bring you things when he's furious
+  ],
   signs: [
-    { x: 262, y: 400, text: ["ALL ABOARD!", "hop on the boat"] }
+    { x: 118, y: 400, text: ["CLICK", "swing your paddle"] }, { x: 262, y: 400, text: ["ALL ABOARD!", "hop on the boat"] }
   ]
+}, {
+  // A different kind of level: you ride the giant horned blob you just beat, seen from above, and he eats a whole fishing village (part 10, on top of the dragon flights)
+  // waves: [second, who, ...where they stand (0 to 900)]. ":" = what he drops, and then he glows gold.
+  //   v = villager, i = fisherman (both easy to eat). Slime these first: j = harpooner, q = guard with a shield, r = net thrower, o = torch thrower, w = salt wagon
+  //   m = treasure cart, b = house, s = market stall (you can squash it when you're big), c = seagull
+  id: "island", theme: "water", title: "Blob Rampage", song: 6,
+  flight: {
+    blob: true, stops: [0, 56, 112], boss: 112, name: "CAPTAIN CHOMP", ship: 230, reward: 15,
+    say: { big: "CAPTAIN CHOMP!", small: "Slime his ship when the shield is down", t: 2.8 },
+    tip: ["Slide a finger anywhere to ooze. EAT the villagers to grow!", "Ooze with the arrows or W A S D. EAT the villagers to grow!"],
+    waves: [
+      [3.5, "v", 330, 450, 570], [5.5, "v", 200, 700], [6.5, "b", 120, 780], [7.5, "i", 420, 520], [9.5, "v", 260, 340, 600, 680], [11, "m", "450:wide"],
+      [13, "b", 300, 640], [13.5, "v", 440, 510], [15, "j", 450], [16.5, "i", 200, 720], [17.5, "v", 330, 560], [19, "s", 450], [19.5, "i", "600:heart"],
+      [21, "b", 180, 460, 740], [22, "v", 320, 600], [23, "j", 320], [24, "i", 520, 600, 680], [26, "w", 450], [27.5, "v", 150, 220, 700, 780], [29, "r", "450:burp"],
+      [30, "c", 200, 330, 460], [31, "i", 300, 520], [32.5, "b", 100, 350, 800], [33, "j", 580], [34, "v", 220, 480, 660], [36, "o", 300, 600], [37.5, "m", "250:fast"], [38, "v", 500, 580, 660],
+      [40, "q", 380, 520], [40.5, "j", 720], [41, "i", 250, "650:shield"], [43, "s", 250, 650], [43.5, "v", 440], [44.5, "j", 350, 560], [46, "c", 700, 570, 440], [47, "b", 450], [47.5, "o", 200], [48, "v", 650, 720, 780],
+      [50, "w", 330], [51.5, "i", 500, 600, 700], [53, "v", 200, 300, "400:splat"], [53.5, "j", 600, 760],
+      [59, "v", 300, 400, 500, 600], [60.5, "q", 250, 650], [62, "b", 120, 450, 780], [62.5, "i", 200, 280, 620, 700], [64, "o", "450:heart"], [65, "j", 200, 700], [66.5, "m", "600:hot"], [67, "v", 200, 300], [67.5, "j", 420, 720],
+      [69, "r", 330, 580], [70, "s", 450], [71, "c", 200, 320, 440, 560], [72, "i", 250, 350, 600, "700:glue"], [73.5, "w", 450], [75, "v", 150, 250, 650, 750], [76, "b", 330, 570], [76.5, "j", 450],
+      [78, "o", 200, 700], [79.5, "q", "450:baby"], [80, "v", 300, 600], [81, "i", 380, 520], [82, "b", 150, 750], [82.5, "r", 450], [83.5, "i", 300, 400, 500, "600:heart"], [85.5, "m", "300:fast"], [86, "j", 550, 700],
+      [88, "w", 600], [89, "v", 150, 230, 310], [89.5, "j", 650, 780], [90.5, "o", 450, "720:speed"], [92, "b", 250, 500], [92.5, "q", 380, 650], [94, "c", 720, 600, 480, 360, 240], [95, "v", 300, 450, 600],
+      [96.5, "j", 200, 450, "700:suck"], [98.5, "s", 300, 600], [99, "i", 150, 300, 450, 600, 750], [101, "m", "450:hot"], [101.5, "q", 330, 570], [103, "o", 200, "450:heart", 700],
+      [105, "v", 250, 350, 450, 550, 650], [106.5, "b", 100, 800], [107, "j", 330, 570], [108.5, "o", 250, 650], [110, "i", 200, 400, 500, 700] // no houses after this: the land stops scrolling at the sea
+    ]
+  },
+  start: { x: 0, y: 0 }, exit: 0, width: 900, minX: 0,
+  ground: [], platforms: [], spikes: [], pitSpikes: [], checkpoints: [], hearts: [], gates: [], enemies: [], signs: [], coins: []
 }, {
   // Under the sea: JUMP swims up (again and again), S dives. Everything below y = "water" is wet
   water: 200, deep: 300,
@@ -964,7 +978,6 @@ const LEVELS = [{
   // currents push you along: vx sideways, vy up (minus) or down
   currents: [{ x: 1800, y: 400, w: 260, h: 330, vx: -120, vy: 0 }, { x: 2700, y: 640, w: 130, h: 160, vx: -100, vy: 0 }, { x: 3620, y: 220, w: 130, h: 540, vx: 0, vy: -900 }],
   spikes: [], pitSpikes: [],
-  powers: [{ x: 2010, y: 690, type: "mystery" }, { x: 3420, y: 600, type: "magnet" }],
   checkpoints: [{ x: 1520, y: 740 }, { x: 2130, y: 800 }, { x: 3350, y: 800 }, { x: 4360, y: 780 }],
   hearts: [{ x: 1700, y: 620 }, { x: 2590, y: 740 }, { x: 4240, y: 720 }],
   gates: [
@@ -973,8 +986,8 @@ const LEVELS = [{
   ],
   enemies: [
     // hunters chase you, then dash. They only get hurt while they're dizzy from missing you. top and low = how high and deep they swim
-    { x: 1330, y: 560, min: 1180, max: 1390, top: 330, low: 620, hp: 2, shark: true, hunter: true },
-    { x: 3640, y: 600, min: 3480, max: 3735, top: 330, low: 720, hp: 2, shark: true, hunter: true }, { x: 4060, y: 500, min: 3890, max: 4200, top: 330, low: 740, hp: 2, shark: true, hunter: true },
+    { x: 1330, y: 560, min: 1180, max: 1390, top: 330, low: 620, hp: 2, shark: true, hunter: true, carry: "shell" },
+    { x: 3640, y: 600, min: 3480, max: 3735, top: 330, low: 720, hp: 2, shark: true, hunter: true, carry: "mystery" }, { x: 4060, y: 500, min: 3890, max: 4200, top: 330, low: 740, hp: 2, shark: true, hunter: true, carry: "shell", also: "heart" },
     { x: 4900, y: 780, min: 4530, max: 5340, big: true, hp: 5, boss: "squid", name: "OLD INKY", arena: [4465, 5405] }
   ],
   signs: [
@@ -1023,7 +1036,6 @@ const LEVELS = [{
   // fish that leap out of the river: top = how high, every = seconds between jumps
   crocs: [{ x: 1330, y: 462, top: 330, every: 3.4, late: 0, dir: -1, fish: true }, { x: 1690, y: 462, top: 330, every: 3.4, late: 1.7, dir: 1, fish: true }, { x: 2272, y: 462, top: 320, every: 3, late: 0.5, dir: 1, fish: true }, { x: 5490, y: -278, top: -420, every: 3.2, late: 1, dir: -1, fish: true }],
   spikes: [], pitSpikes: [],
-  powers: [{ x: 3150, y: 395, type: "mystery" }],
   checkpoints: [{ x: 1980, y: 440 }, { x: 3070, y: 440 }, { x: 3745, y: 440 }, { x: 4270, y: -300 }, { x: 6330, y: 440 }],
   hearts: [{ x: 2030, y: 395 }, { x: 3815, y: 25 }, { x: 4510, y: -345 }, { x: 6420, y: 395 }],
   gates: [
@@ -1031,11 +1043,11 @@ const LEVELS = [{
     { x: 6520, y: 440, beat: [7], trap: true, say: { big: "KING PINCH!", small: "Dodge his claw, then hit him while it's stuck", t: 3 } }, { x: 7500, y: 440, beat: [7] }
   ],
   enemies: [
-    { x: 440, y: 440, min: 370, max: 520, crab: true, hp: 1 }, { x: 640, y: 440, min: 570, max: 720, crab: true, hp: 1 },
-    { x: 3360, y: 440, min: 3360, max: 3360, spitter: true }, { x: 3580, y: 440, min: 3580, max: 3580, spitter: true }, { x: 3460, y: 310, min: 3370, max: 3550, swooper: true, hp: 1 },
+    { x: 440, y: 440, min: 370, max: 520, crab: true, hp: 1 }, { x: 640, y: 440, min: 570, max: 720, crab: true, hp: 1, carry: "shell" },
+    { x: 3360, y: 440, min: 3360, max: 3360, spitter: true, carry: "mystery" }, { x: 3580, y: 440, min: 3580, max: 3580, spitter: true, carry: "shell" }, { x: 3460, y: 310, min: 3370, max: 3550, swooper: true, hp: 1 },
     { x: 5130, y: -450, min: 5060, max: 5210, swooper: true, hp: 1 }, { x: 5800, y: -450, min: 5740, max: 5880, swooper: true, hp: 1 },
     { x: 7200, y: 440, min: 6640, max: 7380, big: true, hp: 14, boss: "crab", name: "KING PINCH", arena: [6525, 7495] },
-    { x: 7000, y: 440, min: 6560, max: 7460, crab: true, hp: 1, helper: true } // washed in by the wave
+    { x: 7000, y: 440, min: 6560, max: 7460, crab: true, hp: 1, helper: true, carry: "shell" } // washed in by the wave
   ],
   signs: [
     { x: 200, y: 440, text: ["WILD RIVER", "ride the logs!"] }, { x: 3834, y: 440, text: ["GOING UP!", "hop log to log"] },
@@ -1085,7 +1097,6 @@ const LEVELS = [{
   balls: [{ x: 2130, y: -545, len: 325, swing: 0.42, time: 3 }], // the thing that dangles at the back of your mouth
   crocs: [{ x: 3630, y: 500, top: 310, every: 3.6, late: 0, dir: 1, fish: true }, { x: 4640, y: 500, top: 310, every: 3.6, late: 1.8, dir: -1, fish: true }],
   spikes: [], pitSpikes: [],
-  powers: [{ x: 4990, y: 395, type: "mystery" }],
   checkpoints: [{ x: 1280, y: -373 }, { x: 2600, y: 47 }, { x: 3300, y: 440 }, { x: 4950, y: 440 }, { x: 6590, y: 440 }, { x: 7110, y: 60 }, { x: 8310, y: 440 }],
   hearts: [{ x: 3360, y: 395 }, { x: 6500, y: 395 }, { x: 8350, y: 395 }],
   gates: [
@@ -1094,14 +1105,14 @@ const LEVELS = [{
   ],
   enemies: [
     { x: 400, y: -300, min: 320, max: 500, bones: true },
-    { x: 1450, y: -373, min: 1340, max: 1520, germ: true, hp: 1, splits: [9, 10], carry: "shieldFix" },
+    { x: 1450, y: -373, min: 1340, max: 1520, germ: true, hp: 1, splits: [9, 10], carry: "shell" },
     { x: 4320, y: 300, min: 4350, max: 4350, spitter: true },
     { x: 4440, y: 150, min: 4400, max: 4560, swooper: true, gull: true, hp: 1 },
     { x: 5180, y: 440, min: 5080, max: 5340, germ: true, hp: 1, splits: [11, 12], carry: "heart" },
-    { x: 5400, y: 440, min: 5340, max: 5560, bones: true, big: true, hp: 3 },
+    { x: 5400, y: 440, min: 5340, max: 5560, bones: true, big: true, hp: 3, carry: "mystery" },
     { x: 5520, y: 440, min: 5380, max: 5600, germ: true, hp: 1, splits: [13, 14] },
     { x: 7000, y: -60, min: 6860, max: 7080, swooper: true, gull: true, hp: 1 },
-    { x: 6060, y: 440, min: 5980, max: 6160, bones: true, carry: "shieldFix" },
+    { x: 6060, y: 440, min: 5980, max: 6160, bones: true, carry: "shell" },
     ...[[1330, 1540, -373], [5060, 5600, 440], [5060, 5600, 440]].flatMap(([min, max, y]) => [0, 1].map(() => ({ x: (min + max) / 2, y, min, max, baby: true, wee: true, hp: 1, helper: true }))),
     { x: 9080, y: 440, min: 8470, max: 9350, big: true, hp: 14, boss: "germ", name: "THE TUMMY BUG", arena: [8405, 9415] },
     { x: 9080, y: 440, min: 8450, max: 9370, big: true, hp: 4, boss: "germ", half: true, helper: true, name: "THE TUMMY BUG", arena: [8405, 9415] },
@@ -1121,7 +1132,7 @@ const LEVELS = [{
   barrels: [1800, 2420],
   masts: [[2230, 196, -330, 150], [3185, 440, -560, 0], [5550, 320, -260, 170], [6360, 440, -200, 0]], // x, bottom, top, half the width of the sail
   tunnels: [{ x: 5400, y: 346, w: 240, h: 94 }], // the hidden cabin
-  id: "ship", theme: "water", title: "Captain Chomp's Ship", song: 17,
+  id: "ship", theme: "water", title: "Captain Chomp's Ship", song: 17, gifts: ["trySword", "shell", "heart"],
   purse: [{ gate: 0, until: 2860, skip: [20] }], little: ["k", "g"], gang: [["k", 320, 440, 60], ["g", 1060, 250], ["s", 1700, 440], ["g", 2300, 60], ["k", 2080, 440, 70], ["s", 2560, 440], ["a", 3700, 440], ["g", 3350, -60], ["k", 3600, 440, 60], ["g", 5150, 250]], // for groups
   coins: [ // [x, floor, how many]
     [300, 440, 2], [790, 400, 1], [1050, 400, 1], [1270, 400, 1], [1600, 440, 1], [1820, 380, 1], [2030, 440, 2], [2540, 440, 1], [2980, 440, 2], [3110, 350, 1], [3400, 85, 1], [3190, -175, 1],
@@ -1148,7 +1159,6 @@ const LEVELS = [{
   ],
   balls: [{ x: 3260, y: -208, len: 205, swing: 0.52, time: 3.1 }, { x: 2962, y: -450, len: 190, swing: 0.8, time: 2.8 }],
   spikes: [], pitSpikes: [],
-  powers: [{ x: 2230, y: 395, type: "mystery" }],
   checkpoints: [{ x: 1575, y: 440 }, { x: 2930, y: 440 }, { x: 3140, y: -350 }, { x: 5195, y: 440 }, { x: 5760, y: 440 }],
   hearts: [{ x: 2900, y: 395 }, { x: 3435, y: 40 }, { x: 5810, y: 395 }],
   gates: [
@@ -1156,12 +1166,12 @@ const LEVELS = [{
     { x: 5880, y: 440, beat: [8], trap: true, say: { big: "CAPTAIN CHOMP!", small: "Jump on a cannon to blast him", t: 3.2 } }, { x: 6860, y: 440, beat: [8] }
   ],
   enemies: [
-    { x: 440, y: 440, min: 380, max: 530, pirate: true },
-    { x: 1970, y: 440, min: 1890, max: 2090, pirate: true }, { x: 2310, y: 440, min: 2250, max: 2385, pirate: true }, { x: 2620, y: 440, min: 2520, max: 2720, pirate: true, big: true, hp: 3 },
+    { x: 440, y: 440, min: 380, max: 530, pirate: true, carry: "trySword" },
+    { x: 1970, y: 440, min: 1890, max: 2090, pirate: true, carry: "shell" }, { x: 2310, y: 440, min: 2250, max: 2385, pirate: true }, { x: 2620, y: 440, min: 2520, max: 2720, pirate: true, big: true, hp: 3, carry: "pearl" },
     { x: 3240, y: -110, min: 3150, max: 3340, swooper: true, gull: true, hp: 1 }, { x: 2840, y: -400, min: 2740, max: 2920, swooper: true, gull: true, hp: 1 },
-    { x: 5260, y: 440, min: 5230, max: 5300, pirate: true }, { x: 5640, y: 320, min: 5640, max: 5640, spitter: true },
+    { x: 5260, y: 440, min: 5230, max: 5300, pirate: true, carry: "shell" }, { x: 5640, y: 320, min: 5640, max: 5640, spitter: true },
     { x: 6560, y: 440, min: 6030, max: 6690, big: true, hp: 14, boss: "captain", name: "CAPTAIN CHOMP", arena: [5885, 6855] },
-    { x: 6400, y: 440, min: 6060, max: 6660, pirate: true, hp: 1, helper: true } // he calls for help when he's angry
+    { x: 6400, y: 440, min: 6060, max: 6660, pirate: true, hp: 1, helper: true, carry: "heart" } // he calls for help when he's angry
   ],
   signs: [
     { x: 200, y: 440, text: ["CAPTAIN CHOMP'S", "keep off my ship!"] }, { x: 1700, y: 440, text: ["CANNONS!", "hide by a barrel"] },
@@ -1588,7 +1598,7 @@ function drawPads() {
     else if (b.k === "Space" && L.flight) { const h = F.me.hold; if (h) { treatIcon(x, y - 6, h.k, 1.5); write(`x${h.n}`, x, y + 45, 20, { bold: true }); } else { g.globalAlpha = 0.45; write("POWER", x, y + 8, 22, { bold: true }); } }
     else if (b.k === "Space") write("JUMP", x, y + 9, 26, { bold: true });
     else if (b.k === "KeyP") { pencil([[x - 6, y - 9], [x - 6, y + 9]], { w: 5, seed: 263, amp: 0.4 }); pencil([[x + 6, y - 9], [x + 6, y + 9]], { w: 5, seed: 264, amp: 0.4 }); }
-    else if (b.k === "sword") { if (stat("sword")) sword(x - 13, y + 13, -0.8, 1.05, 265); else write("GRAB", x, y + 8, 22, { bold: true }); }
+    else if (b.k === "sword") { if (stat("sword")) swingShape(x - 13, y + 13, -0.8, 1.05, 265); else write("GRAB", x, y + 8, 22, { bold: true }); }
     else if (b.item === "bow") { bowShape(x - 5, y, 0.85, 0.3); arrowShape(x + 1, y, 0.85); } else if (b.item === "bomb") bombShape(x - 2, y + 4, 1.1);
     g.globalAlpha = 1; if (wait > 0.05) write(String(Math.ceil(wait)), x, y + 11, 30, { bold: true });
     if (b.item === "bow") quiverDots(x, y - 45);
@@ -1597,7 +1607,7 @@ function drawPads() {
 // the same hints, in touch words
 const TOUCH_WORDS = [["Click to swing it", "Tap the sword button"], ["Press E to shoot", "Tap the bow button"], ["Press Q to throw", "Tap the bomb button"], 
   ["A  and  D", "the arrows"], ["SPACE: YELL!", "Ready to yell!"], ["Press SPACE", "Tap JUMP"], ["SPACE", "JUMP"], ["press S", "tap DOWN"], ["PRESS S", "TAP DOWN"], ["HOLD S", "HOLD DOWN"], ["CLICK", "SWORD"], ["Keep clicking", "Keep tapping"], ["Click again", "Tap again"], ["Click to", "Tap to"], ["Shop  (B)", "Shop"], ["Skip  X", "Skip"]];
-const inTouchWords = t => { for (const [a, b] of TOUCH_WORDS) if (t.includes(a)) return t.replace(a, b); return t; };
+const inTouchWords = t => { for (const [a, b] of TOUCH_WORDS) if (t.includes(a)) return atSea() && /sword/i.test(b) ? t.replace(a, b.replace("SWORD", "PADDLE").replace("sword", "paddle")) : t.replace(a, b); return t; };
 function pauseGame() { if (net) { net.menu = !net.menu; net.sure = -1; net.sureLeave = false; menuWait = 0.3; } else state = "pause"; } // in a group the game goes on behind the menu
 function letGo() { aim.down = false; fingers.clear(); for (const k in keys) keys[k] = false; if (state === "play" && !net) state = "pause"; }
 addEventListener("blur", letGo);
@@ -2064,7 +2074,7 @@ setInterval(() => { // keep a little music queued up ahead of time
 let state = "title"; // title, levels, play, pause, win, shop
 let coins = [], floats = [], earned = 0, paid = [], buttons = [], shop = null;
 function openShop(next, label, more) { shop = { next, label, t: 0, msg: "", sure: 0, ...more }; state = "shop"; if (shop.retry) { endRound(); saveBank(); }
-  shop.fresh = newItems; newItems = [];
+  shop.fresh = newItems.filter(k => tiles().includes(k)); newItems = [];
   if (shop.fresh.length) shop.msg = "New upgrades: " + shop.fresh.map(k => SHOP[k].name).join(", ") + "!";
   if (prize) { shop.msg = `You won the ${SHOP[prize].name}! ${SHOP[prize].how}`; prize = null; }
 }
@@ -2085,7 +2095,7 @@ const unlocked = (k, n) => SHOP[k].level[n] !== undefined && beaten() >= SHOP[k]
 function whyLocked(k, n) { const m = SHOP[k].level[n] - beaten(); return `Beat ${m} more level${m === 1 ? "" : "s"}`; } // what to do to unlock it
 let prize = null; // the item you just won from a boss
 let newItems = [];
-const forSale = () => tiles().filter(k => unlocked(k, owned(k)));
+const forSale = () => allTiles().filter(k => unlocked(k, owned(k)));
 function endRound(beat) { // called when you beat a level or run out of lives
   const was = forSale(); if (beat && !onDragon(L)) prize = bank.done[L.id] ? null : Object.keys(ITEM_AT).find(k => ITEM_AT[k] === level + 1) || null; if (beat) { if (L.id === "castle") bank.champ = 1; bank.done[L.id] = 1; if (nextOf(level) !== undefined) bank.open[LEVELS[nextOf(level)].id] = 1; }
   bank.ads = ADS_PER_ROUND;
@@ -2138,13 +2148,13 @@ function earn(n, x, y) { bank.coins += n; earned += n; floats.push({ x, y, t: 1,
 let loot = [];
 function dropLoot(e) {
   const i = enemies.indexOf(e), home = cast[i] || p, castle = L.theme === "castle";
-  let type = e.carry || (castle && !e.boss && p.hp < maxHealth() && Math.random() < TUNE.heartChance ? "smallHeart" : null);
+  let type = e.carry || ((castle || atSea()) && !e.boss && p.hp < maxHealth() && Math.random() < TUNE.heartChance ? "smallHeart" : null);
   if (castle && e.boss && enemies.every(q => !q.boss || ["ko", "fall"].includes(q.mode))) type = Object.keys(ITEM_AT).find(k => ITEM_AT[k] === level + 1 && !has(k)) || type; // the boss's own weapon!
   let also = e.also; if (net && e.by !== net.me && !everybodyNeeds(e, i, type)) type = also = null; // in a group only the one who beat him gets it
   if (!type) return;
   const x = Math.abs(e.x) < 9000 && e.x > (L.minX || 0) - 500 ? e.x : home.x, pit = L.pitSpikes.some(q => x > q[0] - 20 && x < q[1] + 20), burns = y => (L.pitFire || []).some(q => x > q[0] - 20 && x < q[1] + 20 && y > q[2] - 20 && y < q[2] + 40);
   const under = (x, y) => { const tops = [...solids, ...plats.filter(s => !s.gone && !s.hill && !s.crumble && !s.time)].filter(s => x > s.x && x < s.x + s.w && s.y >= y - 30 && s.y < 640 + (L.deep || 0)).map(s => s.y); return tops.length ? Math.min(...tops) : null; };
-  const here = pit ? null : under(x, e.y), at = here !== null && !burns(here) ? { x, y: here } : { x: home.x, y: under(home.x, home.y) ?? home.y }; // never into a pit
+  const here = pit ? null : under(x, e.y), at = here !== null && !burns(here) ? { x, y: here } : { x: home.x, y: under(home.x, home.y) ?? (boat ? boat.deck : home.y) }; // never into a pit
   loot.push({ type, x: at.x, y: at.y - 70, land: at.y - 32, vy: -430, age: 0 });
   if (also) { const x2 = [50, -50].map(d => at.x + d).find(x => under(x, at.y) === at.y) ?? at.x; loot.push({ type: also, x: x2, y: at.y - 70, land: at.y - 32, vy: -520, age: 0 }); }
 }
@@ -2153,6 +2163,7 @@ function updateLoot(dt) {
     q.age += dt; const prize = ITEM_AT[q.type];
     if (prize && q.age > 1.1) { const mx = p.x - q.x, my = p.y - 40 - q.y, d = Math.hypot(mx, my) || 1, go = Math.min(d, 620 * dt); q.x += mx / d * go; q.y += my / d * go; } // flies into your hands
     else if (q.y < q.land || q.vy < 0) { q.vy += 1300 * dt; q.y += q.vy * dt; if (q.y >= q.land && q.vy > 0) { q.y = q.land; q.vy = q.vy > 200 ? -q.vy * 0.35 : 0; } }
+    if (boat && sailing() && Math.abs(q.land + 32 - boat.deck) < 40) q.x = Math.max(boat.x + 40, Math.min(boat.x + boat.w - 40, q.x + boat.v * dt)); // it sails along with you
     if (q.type === "smallHeart" && q.age > 10) q.got = true;
     if (q.got || q.age < 0.35 || p.dead > 0 || Math.hypot(p.x - q.x, p.y - 35 - q.y) > 48) continue;
     if (q.type === "heart" || q.type === "smallHeart") { if (p.hp >= maxHealth()) continue; heal(q.type === "heart" ? TUNE.heart : TUNE.smallHeart); sfx.heart(); puff(q.x, q.y, 8, RED); }
@@ -2230,11 +2241,13 @@ function updateBoat(dt) {
   }
   sea = sea.filter(f => !f.gone);
 }
-// The Angry Face. The only way to hurt him is to knock his own shots back with the sword
+// The Horned Blob. The only way to hurt him is to knock his own shots back with the paddle
 function faceThink(e, dx, dt, awake) {
   const spit = () => { shots.push({ x: e.x - 150, y: boat.deck - 34, vx: -(e.raged ? 400 : 320), far: 0, back: false, ball: true }); beep(200, 420, 0.18, "square", 0.05); };
   const lob = () => { const T = 1.15, G = 900, sx = e.x - 120, sy = e.y - 150, tx = Math.max(boat.x + 20, Math.min(boat.x + 240, p.x + (Math.random() - 0.5) * 120)); shots.push({ x: sx, y: sy, vx: (tx - sx) / T, vy: (boat.deck - 34 - sy - G * T * T / 2) / T, g: G, far: 0, back: false, ball: true }); beep(240, 480, 0.15, "square", 0.05); };
   if (e.hp <= e.maxHp / 2 && !e.raged) { e.raged = true; e.inv = 1.4; e.mode = "tired"; e.t = 1.4; shake = 0.5; notice = { big: "Now he's FURIOUS!", small: "Run into the wind when he yells", t: 2.4 }; beep(70, 160, 0.9, "sawtooth", 0.1); }
+  if (awake && !e.said) { e.said = true; notice = { big: "THE HORNED BLOB!", small: "Knock his shots back at him", t: 2.8 }; }
+  if (awake && e.raged) callLittle(e, dt, [6860, 7000, 7180]);
   if (!awake || boat.x < boat.stop - 4) { if (e.mode !== "tired") e.mode = "walk"; e.cool = 1.2; return true; }
   if (e.mode === "walk" && e.cool <= 0) {
     e.move = (e.raged ? ["yell", "spit", "lob"] : ["spit", "spit", "lob"])[e.round++ % 3]; e.mode = "windup"; e.t = 0.65;
@@ -2379,7 +2392,7 @@ function popBabies(e, n) { // they pop out of King Blob, away from you
 // Half-beaten bosses call little helpers. One hit each, and they drop things in a fixed order, so luck can't spoil a fight.
 // spots = where they may pop up, most = how many at once. The next one comes 6 seconds later
 const LITTLE = { ninja: ["heart", "trySword"], mole: ["heart", "shieldFix"], dragon: ["tryBomb", "heart", "tryBomb", "shieldFix"], mama: ["heart", "shieldFix"], jail: ["heart", "shieldFix"], shadow: ["heart", "shieldFix"], king: ["heart", "shieldFix"],
-  face: ["heart", "shieldFix"], squid: ["heart", "shieldFix"], crab: ["heart", "shieldFix"], captain: ["heart", "shieldFix"], ufo: ["heart", "shieldFix"], eraser: ["heart", "shieldFix"], goat: [undefined], germ: ["heart", "shieldFix"] };
+  face: ["heart", "shell"], squid: ["heart", "shell"], crab: ["heart", "shell"], captain: ["heart", "shell"], ufo: ["heart", "shieldFix"], eraser: ["heart", "shieldFix"], goat: [undefined], germ: ["heart", "shell"] };
 function callLittle(e, dt, spots, most = 1) {
   if (net) return; // see moreLittle
   const gang = enemies.filter(q => q.mini), out = gang.filter(q => !["hidden", "ko"].includes(q.mode));
@@ -3573,16 +3586,16 @@ function loseHealth(n) { // your health upgrades make every hit hurt a bit less
   n = Math.min(p.hp, tenth(n * (1 - armor()))); p.hp = tenth(p.hp - n); floats.push({ x: p.x, y: p.y - 95, t: 1, text: `-${n}`, col: RED });
 }
 // the shield only guards the way you're facing
-const shielded = fromX => shieldNow > 0 && (fromX - p.x) * p.dir > 0;
+const shielded = fromX => shieldNow > 0 && (atSea() || (fromX - p.x) * p.dir > 0); // at sea it's a crab shell, and that guards every side
 // Something hit you. The big attacks take more than one heart (see TUNE). below = spikes and fire, which get under your shield.
 // Returns true if the shield stopped all of it
 function hurt(fromX, hearts = 1, erase = false, below = false) {
   if (p.safe > 0 || p.dead > 0) return false;
   if (cheat("safe")) { p.safe = 0.35; return false; }
   p.zip = null; dropBomb(); let n = hearts * TUNE.heart;
-  if (!below && shielded(fromX)) {
+  if ((!below || atSea()) && shielded(fromX)) {
     const stop = Math.min(shieldNow, n); shieldNow -= stop; n -= stop; sfx.hit(); puff(p.x + p.dir * 24, p.y - 40, 10, BLUE);
-    if (!shieldNow) { beep(900, 90, 0.35, "square", 0.08); puff(p.x + p.dir * 24, p.y - 34, 14, BLUE); if (!notice) notice = { big: "", small: "Your shield broke!", t: 1.6 }; }
+    if (!shieldNow) { beep(900, 90, 0.35, "square", 0.08); puff(p.x + p.dir * 24, p.y - 34, 14, BLUE); if (!notice) notice = { big: "", small: atSea() ? "Your crab shell cracked!" : "Your shield broke!", t: 1.6 }; }
     if (n <= 0) { p.safe = 0.8; p.stun = 0.12; p.vx = (p.x < fromX ? -1 : 1) * 260; return true; }
   }
   loseHealth(n); p.safe = TUNE.safeTime; p.stun = 0.2; shake = 0.2; sfx.hurt();
@@ -3958,6 +3971,7 @@ function loseLife() {
 function mystery() { // what's in the box?
   let list = ["giant", "freeze", "bubble", "boost", "duck"].filter(k => !(L.notInBox || []).includes(k)); if (coins.some(q => !q.old)) list.push("magnet");
   if (L.theme === "castle") list = list.filter(k => k !== "bubble").concat("trySword", "shieldFix", "goldHeart");
+  if (atSea()) list = list.filter(k => k !== "bubble").concat("trySword", "shell", "pearl");
   if (["battle", "hotel", "dragon"].includes(L.id)) list.push("tryWings"); // the other levels get these when they are rebuilt
   return list[Math.floor(Math.random() * list.length)];
 }
@@ -3967,7 +3981,7 @@ function grab(type, x, y) { // you got a power-up! Returns what it was
   if (type === "duck") { notice = { big: "A rubber duck!", small: "Quack. It does nothing.", t: 2 }; beep(700, 380, 0.16, "sawtooth", 0.07); beep(700, 380, 0.16, "sawtooth", 0.07, 0.24); return type; }
   if (FX[type]) { fx[type] = FX[type].time; notice = { ...FX[type], t: 2 }; }
   else if (type === "boost") { boost = TUNE.boostTime; notice = { big: "Speed boost!", small: "", t: 1.4 }; }
-  else if (type === "trySword") { trySword = TUNE.trySwordTime; notice = { big: "SUPER SWORD!", small: `Click to swing it! ${TUNE.trySwordTime} seconds`, t: 1.8 }; }
+  else if (type === "trySword") { trySword = TUNE.trySwordTime; notice = { big: atSea() ? "SUPER PADDLE!" : "SUPER SWORD!", small: `Click to swing it! ${TUNE.trySwordTime} seconds`, t: 1.8 }; }
   else if (type === "tryWings") { tryWings = TUNE.tryWingsTime; notice = { big: "Dragon wings!", small: "Press SPACE again in the air", t: 2.2 }; }
   else if (type === "tryBomb") { tryBombs = Math.max(tryBombs, L.tower ? 1 : 3); notice = { big: L.tower ? "Throw it in his mouth!" : "Bombs!", small: "Press Q to throw", t: 2.6 }; }
   else if (type === "tryBow") { tryArrows = 3; notice = { big: "3 arrows!", small: "Press E to shoot", t: 2.4 }; }
@@ -3975,6 +3989,8 @@ function grab(type, x, y) { // you got a power-up! Returns what it was
   else if (type === "sword" || type === "bossSword") { megaSword = true; notice = { big: "Boss sword!", small: "Click to swing it", t: 2 }; }
   else if (type === "shieldFix") { shieldNow = Math.max(shieldNow, stat("shield") || SHIELD[0]); notice = { big: "Shield!", small: "It guards the way you face", t: 2 }; }
   else if (type === "shield") { const full = stat("shield") || SHIELD[0]; shieldNow = Math.max(shieldNow, full + Math.max(10, full / 2)); notice = { big: "GOLD shield!", small: "Extra strong! It guards the way you face", t: 2 }; }
+  else if (type === "shell") { shieldNow = Math.max(shieldNow, SHELL); notice = { big: "Crab shell!", small: "It guards every side until it cracks", t: 2 }; }
+  else if (type === "pearl") { p.hp = Math.max(p.hp, tenth(maxHealth() * 1.5)); notice = { big: "A PEARL!", small: "Extra health!", t: 2 }; }
   else if (type === "goldHeart") { p.hp = Math.max(p.hp, tenth(maxHealth() * 1.5)); notice = { big: "GOLD heart!", small: "Extra health!", t: 2 }; }
   else { canDouble = true; notice = { big: "Dragon wings!", small: "Yours for this whole level. Press SPACE again in the air", t: 3 }; }
   sfx.power(); return type;
@@ -3984,7 +4000,7 @@ function collectThings(dt = 0) { // power-ups, hearts and coins
     q.away = Math.max(0, q.away - dt);
     if (q.away > 0 || Math.hypot(p.x - q.x, p.y - 35 - q.y) > 46) continue;
     const type = grab(q.type, q.x, q.y);
-    q.away = FX[type] ? FX[type].time + 10 : { duck: 12, boost: TUNE.boostTime + 3, trySword: TUNE.trySwordTime + TUNE.trySwordAway, tryWings: TUNE.tryWingsTime + 10, shieldFix: 20, goldHeart: 25 }[type] || Infinity;
+    q.away = FX[type] ? FX[type].time + 10 : { duck: 12, boost: TUNE.boostTime + 3, trySword: TUNE.trySwordTime + TUNE.trySwordAway, tryWings: TUNE.tryWingsTime + 10, shieldFix: 20, goldHeart: 25, shell: 20, pearl: 25 }[type] || Infinity;
   }
   updateLoot(dt);
   for (const h of pickups) if (!h.got && p.hp < maxHealth() && Math.hypot(p.x - h.x, p.y - 35 - h.y) < 42) {
@@ -4098,7 +4114,7 @@ function updatePlayer(dt) {
     p.x = q.x + (p.x < q.x ? -1 : 1) * ((q.w || 22) / 2 + p.w / 2); p.vx = 0; b = box(p);
   }
   p.x = Math.max((L.minX || 0) + 20, Math.min(L.width - 20, p.x));
-  if (boat && enemies[0].mode !== "ko") p.x = Math.min(p.x, enemies[0].x - 150); // no getting around the Angry Twin
+  if (boat && enemies[0].mode !== "ko") p.x = Math.min(p.x, enemies[0].x - 150); // no getting around the Horned Blob
   const oldY = p.y; let landed = null, bumped = null;
   p.vy = Math.min(1000, p.vy + TUNE.gravity * (wet ? 0.28 : L.gravity || 1) * dt);
   if (wet) { // sink slowly, dive with S
@@ -4147,7 +4163,7 @@ function updatePlayer(dt) {
     c.on = true; spawn = { x: c.x, y: c.y }; sfx.flag(); puff(c.x, c.y - 80, 8, RED);
   }
   boost = Math.max(0, boost - dt);
-  if (trySword > 0 && (trySword -= dt) <= 0) { trySword = 0; notice = { big: "", small: "The super sword is gone", t: 1.8 }; }
+  if (trySword > 0 && (trySword -= dt) <= 0) { trySword = 0; notice = { big: "", small: `The super ${blade()} is gone`, t: 1.8 }; }
   if (tryWings > 0 && (tryWings -= dt) <= 0) { tryWings = 0; notice = { big: "", small: "The wings are gone", t: 1.8 }; }
   collectThings(dt);
   for (const q of people) if (!q.saved && Math.abs(p.x - q.x) < 36 && Math.abs(p.y - q.y) < 40) {
@@ -4324,7 +4340,7 @@ function strike(e, dir, hit = 1, arrow = false) { // you hit it (see knock in pa
   if (e.boss === "germ" && !e.raged && e.hp <= BUG.split) { sfx.hit(); if (guest()) e.hp = Math.max(e.hp, 1); else bugSplits(e); return; } // he never goes down before he has split
   if (e.hp <= 0 && e.baby && e.king && !guest()) { const b = bridges.find(b => b.boss === e.king); if (++b.popped % 2 === 0 && net) e.carry = "heart"; else if (net) e.carry = undefined; else if (b.popped % 2 === 0) pickups.push({ x: e.x, y: 395, got: false, toss: true, vx: 0, vy: 0 }); } // every second baby drops a heart
   if (e.hp <= 0 && e.boss === "eraser" && !guest()) pow("unerase");
-  if (e.hp <= 0) { e.mode = "ko"; e.t = 0.35; if (e.boss && !enemies.some(q => q !== e && brothers(q, e) && q.mode !== "ko")) for (const q of enemies) if (q.mini && !["hidden", "ko"].includes(q.mode)) { q.mode = "ko"; puff(q.x, q.y - 20, 12, INK); } if (e.boss === "goat") boulders = []; if (e.boss === "snow") { e.y = e.floor; sendHelpersAway("ko"); } sfx.ko(); payFor(e); return; }
+  if (e.hp <= 0) { e.mode = "ko"; e.t = 0.35; if (e.boss && !enemies.some(q => q !== e && brothers(q, e) && q.mode !== "ko")) for (const q of enemies) if (q.mini && !["hidden", "ko"].includes(q.mode)) { q.mode = "ko"; puff(q.x, q.y - 20, 12, INK); } if (e.boss === "goat") boulders = []; if (e.boss === "snow") { e.y = e.floor; sendHelpersAway("ko"); } if (e.boss === "face") notice = { big: "He gives up!", small: "He wants to give you a ride", t: 3.4 }; sfx.ko(); payFor(e); return; }
   sfx.hit();
   if (e.boss === "snow") {
     e.inv = 0.5; e.combo = (e.combo || 0) + hit; if (e.combo >= SNOW_COMBO) { e.combo = 0; e.shieldOn = true; e.shieldT = e.hp <= 8 ? 2 : 1.7; beep(300, 500, 0.12, "triangle", 0.08); }
@@ -4354,7 +4370,7 @@ function strike(e, dir, hit = 1, arrow = false) { // you hit it (see knock in pa
   // the big guard doesn't flinch much
   if (e.tough) e.inv = e.tough;
   if (e.snowman && e.maxHp >= 5) e.inv = 0.6; // no hitting him over and over before he can throw
-  e.mode = "ouch"; e.t = e.big ? 0.25 : 0.35; e.vx = dir * (e.big ? 160 : 330);
+  e.mode = "ouch"; e.t = e.big ? 0.25 : 0.35; e.vx = dir * (e.big ? 160 : 330) * (atSea() ? 1.5 : 1); // the paddle knocks them further
 }
 
 /* ============================================================
@@ -4403,6 +4419,18 @@ function sword(x, y, ang, s = 1, seed = 3, metal = "#fffdf6") { // the striped s
   pencil([[8, -13], [8, 13]], { w: 3.4, seed });
   g.restore();
 }
+function paddleShape(x, y, ang, s = 1, seed = 3, wood = "#e2b984") { // the oar from the boat
+  g.save(); g.translate(x, y); g.rotate(ang); g.scale(s, s);
+  pencil([[-12, 0], [32, 0]], { w: 5, col: "#8a6a45", seed, amp: 0.6 }); pencil([[-12, -5], [-12, 5]], { w: 5, seed });
+  pencil([[27, -3], [35, -11], [53, -11], [61, 0], [53, 11], [35, 11], [27, 3]], { close: true, fill: wood, w: 2.4, seed, amp: 0.8 });
+  pencil([[38, 0], [54, 0]], { w: 1.8, col: "#8a6a45", seed: seed + 1, amp: 0.4 }); g.restore();
+}
+function shellShape(x, y, k, dir = 1) { // a striped crab shell, worn on your back
+  g.save(); g.translate(x, y); g.scale(k * dir, k);
+  pencil([[8, 21], [-6, 23], [-19, 13], [-23, -2], [-17, -17], [-4, -24], [9, -20], [13, 0]], { close: true, fill: "#ee9a78", col: RED, w: 3, seed: 670, amp: 0.8 });
+  for (const q of [[-19, -9], [-20, 5], [-10, 18]]) pencil([[10, 0], q], { col: RED, w: 2, seed: 671, amp: 0.5 }); g.restore();
+}
+const swingShape = (x, y, ang, s, seed, gold) => (atSea() ? paddleShape : sword)(x, y, ang, s, seed, gold ? "#ffd75e" : undefined);
 function hero(x, y, dir, o = {}) {
   const b = boil(), run = o.run || 0, a = Math.sin(o.step || 0) * run, air = o.air, col = o.col || INK, reach = o.reach ?? stat("sword"); // reach = how long the sword is
   g.save(); g.translate(x, y); g.scale(dir, 1);
@@ -4425,7 +4453,7 @@ function hero(x, y, dir, o = {}) {
   }
   const hx = 2 + Math.cos(ang * 0.7) * 15, hy = -43 + Math.sin(ang * 0.7) * 13 + (o.swing < TUNE.swingTime ? 0 : 10);
   pencil([[1, -44], [hx, hy]], { seed: 7 + b, w: 3, col });
-  if (armed) sword(hx, hy, ang, 0.92 * big, 8 + b, (o.gold ?? superSword()) ? "#ffd75e" : undefined);
+  if (armed) swingShape(hx, hy, ang, 0.92 * big, 8 + b, o.gold ?? superSword());
   g.restore();
 }
 function chomper(x, y, dir, o = {}) {
@@ -4978,7 +5006,9 @@ function king(e) { // the big-headed boss from the level 5 drawing
 function powerIcon(x, y, type, s = 1) {
   g.save(); g.translate(x, y); g.scale(s, s);
   ring(0, 0, 21, { fill: "#fff3cf", col: GOLD, w: 2.6, seed: 70, amp: 1.4 });
-  if (["sword", "trySword", "bossSword"].includes(type)) sword(-9, 9, -0.8, 0.52, 74);
+  if (["sword", "trySword", "bossSword"].includes(type)) swingShape(-9, 9, -0.8, 0.52, 74, atSea());
+  else if (type === "shell") shellShape(4, 0, 0.62);
+  else if (type === "pearl") { ring(0, 0, 11, { fill: "#fbf4fb", col: "#a98bb5", w: 2.6, seed: 672 }); pencil([[-5, -2], [-1, -6]], { col: "#ffffff", w: 4, seed: 673, amp: 0.3 }); }
   else if (type === "shield") shieldShape(0, 0, 0.72);
   else if (type === "boost") pencil([[3, -15], [-9, 3], [-1, 3], [-4, 15], [9, -4], [1, -4]], { close: true, fill: "#f0b429", col: INK, w: 2, seed: 71, amp: 0.8 });
   else if (type === "giant") { ring(0, -9, 6, { fill: PAPER, w: 3, seed: 76 }); pencil([[0, -3], [0, 6]], { w: 4, seed: 77, amp: 0.5 }); pencil([[-11, -4], [0, 1], [11, -4]], { w: 4, seed: 78, amp: 0.5 }); pencil([[-8, 15], [0, 6], [8, 15]], { w: 4, seed: 79, amp: 0.5 }); }
@@ -5637,11 +5667,13 @@ function drawShop() {
   pencil([[-10, 92], [VW + 10, 88]], { col: SOFT, w: 2, seed: 60 });
   const hurry = net && net.goT !== null; write(hurry ? `${Math.ceil(net.goT)} seconds left to shop!` : shop.title || (net ? "Group store" : "Shop"), VW / 2, 62, hurry ? 40 : 46, { bold: true, col: shop.title || hurry ? RED : INK, max: VW - 330 });
   coin(48, 46, 1.6); write(String(bank.coins), 76, 60, 38, { bold: true, align: "left" });
-  const ids = tiles(), gap = 10, w = Math.min(232, (VW - 28 - gap * 3) / 4), h = 158;
+  const ids = tiles(), gap = 10, w = Math.min(232, (VW - 28 - gap * 3) / 4), h = 158, one = ids.length < 5; // only one row?
+  if (one) write("Castle gear stays on land. Beat the sea bosses to get water gear!", VW / 2, 385, 21, { col: SOFT, max: VW - 60 });
   ids.forEach((k, i) => { // two rows of four
-    const q = SHOP[k], n = owned(k), cost = q.cost[n], row = Math.floor(i / 4), x = VW / 2 + (i % 4 - 2) * (w + gap) + gap / 2, y = 98 + row * (h + 12), ix = x + 38, iy = y + 50, tx = x + 70 + (w - 78) / 2, tw = w - 80;
+    const q = SHOP[k], n = owned(k), cost = q.cost[n], row = Math.floor(i / 4), x = VW / 2 + (i % 4 - 2) * (w + gap) + gap / 2, y = (one ? 160 : 98) + row * (h + 12), ix = x + 38, iy = y + 50, tx = x + 70 + (w - 78) / 2, tw = w - 80;
     pencil([[x, y + 3], [x + w, y], [x + w - 3, y + h - 2], [x + 3, y + h]], { close: true, fill: "#fbf6ea", w: 3, seed: i + 120 });
     if (k === "sword") sword(ix - 18, iy + 18, -0.8, 1.05, 61);
+    else if (k === "paddle") paddleShape(ix - 20, iy + 20, -0.8, 1.05, 61);
     else if (k === "bow") { bowShape(ix - 6, iy, 1.2, 0.5); arrowShape(ix + 1, iy, 1.15); }
     else if (k === "bomb") bombShape(ix - 4, iy + 6, 1.1, true);
     else if (k === "shield") shieldShape(ix, iy, 1.35);
@@ -6119,7 +6151,8 @@ function drawWorld() {
   for (const b of bombs) bombShape(b.x, b.y, 0.95, true);
   for (const b of blasts) { const k = 1 - b.t / 0.35, pts = []; for (let i = 0; i < 18; i++) { const a = i / 18 * 6.283, q = (i % 2 ? 100 : 62) * (0.5 + k * 0.5); pts.push([b.x + Math.cos(a) * q, b.y + Math.sin(a) * q]); } g.globalAlpha = 1 - k * 0.8; pencil(pts, { close: true, fill: "#f7cf6b", col: RED, w: 4, seed: 234 }); g.globalAlpha = 1; }
   for (const a of arrows) { g.save(); g.translate(a.x, a.y); g.rotate(Math.atan2(a.vy, Math.abs(a.vx)) * Math.sign(a.vx)); arrowShape(0, 0, 1, Math.sign(a.vx)); g.restore(); }
-  if (shieldNow > 0 && p.dead <= 0 && state !== "win") shieldShape(p.x + p.dir * 20, p.y - 34, shieldNow > (stat("shield") || SHIELD[0]) ? 1.2 : 0.9);
+  if (shieldNow > 0 && p.dead <= 0 && atSea()) shellShape(p.x - p.dir * 10, p.y - 36, 1, p.dir);
+  else if (shieldNow > 0 && p.dead <= 0 && state !== "win") shieldShape(p.x + p.dir * 20, p.y - 34, shieldNow > (stat("shield") || SHIELD[0]) ? 1.2 : 0.9);
   if (L.water) seaFront();
   if (L.cannons) shipShots();
   if (L.hills) snowFront();
@@ -6255,8 +6288,8 @@ function draw() {
   { // health bar, and the shield under it
     gauge(16, 14, barWide(), 20, p.hp, stat("health"), stat("health") - maxHealth(), p.hp <= TUNE.heart ? "#c2382e" : "#dd6a5f", RED, 650);
     write(`${Math.ceil(p.hp)} / ${maxHealth()}`, 16 + barWide() / 2, 30, 16, { bold: true });
-    const full = stat("shield") || (shieldNow > 0 ? SHIELD[0] : 0);
-    if (full) { shieldShape(25, 51, 0.5); gauge(40, 43, 34 + full * 2.2, 14, shieldNow, full, 0, "#a9c1e6", BLUE, 660); if (!shieldNow) write("broken", 40 + (34 + full * 2.2) / 2, 55, 12, { col: SOFT, bold: true }); }
+    const full = stat("shield") || (shieldNow > 0 ? atSea() ? SHELL : SHIELD[0] : 0);
+    if (full) { atSea() ? shellShape(27, 50, 0.42) : shieldShape(25, 51, 0.5); gauge(40, 43, 34 + full * 2.2, 14, shieldNow, full, 0, "#a9c1e6", BLUE, 660); if (!shieldNow) write("broken", 40 + (34 + full * 2.2) / 2, 55, 12, { col: SOFT, bold: true }); }
   }
   for (let i = 0; i < (net ? GROUP.tries : stat("lives")); i++) { // lives: little stick figures
     const x = 38 + Math.max(barWide(), barWide() * p.hp / stat("health")) + i * 28, o = { w: 2.2, amp: 0.8, seed: 80 + i, col: i < (net ? net.tries : lives) ? INK : "#cfc6b6" };
@@ -6319,7 +6352,7 @@ function drawPanels() { // the touch buttons, and everything that lies on top of
     button(VW / 2 + 86, 300, 145, 44, "Pick a level", () => { saveBank(); load(furthest()); state = "levels"; }, { size: 18, fill: "#fffaf0" });
   }
   if (state === "fallen" && winT > 0.5) {
-    isBlob() ? panel("The village won!", ["You shrank all the way down. Try again,", "from the start of the village"], RED) : panel("Your dragon is tired!", ["He needs a little rest. Then you can try again,", "from the start of the flight"], RED);
+    isBlob() ? panel("The village won!", ["Your blob shrank all the way down. Try again,", "from the start of the village"], RED) : panel("Your dragon is tired!", ["He needs a little rest. Then you can try again,", "from the start of the flight"], RED);
     button(VW / 2 - 230, 318, 220, 48, isBlob() ? "Ooze again" : "Fly again", () => advance()); button(VW / 2 + 10, 318, 220, 48, "Pick a level", () => { saveBank(); load(furthest()); state = "levels"; }, { fill: "#fffaf0" });
   }
   if (state === "win" && winT > (L.rocket || L.tower ? 2 : 0.6)) {
@@ -6339,7 +6372,7 @@ function drawPanels() { // the touch buttons, and everything that lies on top of
       A group game has its own coins and upgrades (GROUP_SAVE). It never touches the saved game for playing alone.
    ============================================================ */
 const GROUP_LEVELS = 20;       // how many levels are ready for groups, counting from level 1
-const GROUP_VER = 12;          // raise this when the messages change, so old pages don't join new ones
+const GROUP_VER = 13;          // raise this when the messages change, so old pages don't join new ones
 const ROOM = "stickfig-battle-room-";
 const GROUP = { max: 5, tries: 3, back: 3, ghost: 5, comeBack: 12, away: 760, homeWait: 20, shopWait: 5, rate: 0.05 };
 const CREW = [{ name: "BLUE", col: "#2f62b5", pale: "#d5e1f5" }, { name: "GREEN", col: "#33803d", pale: "#d3ebd2" }, { name: "ORANGE", col: "#cf6a12", pale: "#fbe2c8" }, { name: "PURPLE", col: "#8138ab", pale: "#e8d6f3" }, { name: "PINK", col: "#d13f8a", pale: "#fad5e6" }];
@@ -6459,7 +6492,7 @@ function groupCast(list) { // more monsters: copies go at the END, because gates
     if (e.min === e.max) { const x = [-62, -124, 62, 124].map(d => e.x + d).filter(x => canStand(x, e.y))[per[i] - 1]; if (x === undefined) { made--; continue; } c.x = c.min = c.max = x; }
     delete c.carry; delete c.also; out.push(c);
   }
-  const n = net.n, gang = (L.gang || []).slice(0, Math.ceil((L.gang || []).length * n / 5)), gift = ["heart", "shieldFix", "mystery"]; // other kinds of monsters, so it isn't just more of the same
+  const n = net.n, gang = (L.gang || []).slice(0, Math.ceil((L.gang || []).length * n / 5)), gift = L.gifts || (atSea() ? ["heart", "shell", "mystery"] : ["heart", "shieldFix", "mystery"]); // other kinds of monsters, so it isn't just more of the same
   gang.forEach(([kind, x, y, r], i) => out.push({ ...mob(kind, x, y, r), extra: true, carry: i % 2 ? undefined : gift[i / 2 % 3] }));
   list.forEach((e, i) => { if (e.helper && (e.king ? n > 1 : e.snowman ? n > 1 : e.rat && !e.mini && n > 2)) for (let k = 0; k < (e.king && n > 3 ? 2 : 1); k++) out.push({ ...e, copy: i }); }); // searchlights and King Blob can call more helpers
   const boss = list.findIndex(e => e.boss), B = list[boss], minis = list.filter(e => e.mini), kinds = L.little || []; // so can the other bosses, and not all of the same kind
@@ -6965,7 +6998,7 @@ function drawMates() {
     const k = b.giant > 0 ? 1 + 0.85 * Math.min(1, b.giant * 3) : 1; g.save(); g.translate(b.x, b.y); g.scale(k, k);
     if (b.flap) for (const d of [-1, 1]) wing(d * 3, -44, d, 0.9, Math.sin(time * 14));
     hero(0, 0, b.dir, { step: b.step, run: Math.min(1, Math.abs(b.vx) / 200), air: !b.ground, swing: b.swing, reach: b.reach, gold: b.gold, col: c.col, pale: c.pale }); g.restore();
-    if (b.shield) shieldShape(b.x + b.dir * 20, b.y - 34, 0.9); if (b.caged) cageShape(b.x, b.y, 64, 84); if (b.holds) bombShape(b.x, b.y - 118, 1.25, true);
+    if (b.shield) atSea() ? shellShape(b.x - b.dir * 10, b.y - 36, 1, b.dir) : shieldShape(b.x + b.dir * 20, b.y - 34, 0.9); if (b.caged) cageShape(b.x, b.y, 64, 84); if (b.holds) bombShape(b.x, b.y - 118, 1.25, true);
     g.fillStyle = "#fffaf0"; g.fillRect(b.x - 19, b.y - 94 * k, 38, 7); g.fillStyle = c.col; g.fillRect(b.x - 18, b.y - 94 * k + 1, 36 * Math.max(0, Math.min(1, b.hp)), 5); g.globalAlpha = 1;
   }
 }
@@ -7552,7 +7585,7 @@ function flightStars(y) { // just for show
 }
 
 /* ============================================================
-   10. BLOB RAMPAGE - a flight without wings: you are the blob. Slime only makes people STICKY, you beat them by eating them.
+   10. BLOB RAMPAGE - a flight without wings: you ride the blob from level 11. Slime only makes people STICKY, you beat them by eating them.
       Your health is your size (1 to 30). Every device eats for itself and tells the host.
    ============================================================ */
 const BLOB = { start: 14, max: 30, big: 20, drip: 0.11, reach: 250, leap: 0.6 }; // drip = how fast you shrink back to your normal size: the bigger you are, the faster
@@ -7689,6 +7722,7 @@ function blobAbove(b, slot) { // you. slot = which color, or -1 when you play al
   pencil(P([[-108, -122], [-14, -84]]), { w: 4, seed: 146, amp: 0.6 }); pencil(P([[100, -122], [6, -84]]), { w: 4, seed: 147, amp: 0.6 });
   if (open) { pencil(P([[-84, 20], [-40, -4], [30, -4], [76, 20], [58, 96], [-8, 118], [-68, 94]]), { close: true, fill: "#7a4a4a", w: 3, seed: 148, amp: 0.8 }); for (const x of [-46, 6, 50]) pencil(P([[x - 16, 4], [x, 32], [x + 14, 4]]), { close: true, fill: "#fffdf6", w: 1.6, seed: 149, amp: 0.4 }); }
   else pencil(P([[-72, 84], [-52, 36], [-8, 18], [40, 36], [62, 84]]), { w: 4, seed: 150, amp: 0.8 });
+  if (!dying) { g.save(); g.translate(0, -R * 0.9 + Math.sin(time * 5) * 1.5); g.scale(0.62, 0.62); hero(0, 0, (b.vx || 0) < -20 ? -1 : 1, { step: 0, air: true, swing: 9, unarmed: true, reach: 0, ...(c && { col: c.col, pale: c.pale }) }); g.restore(); } // you, on his head
   g.globalAlpha = 1; g.restore(); if (b.ghost || dying) return;
   if (b.shield > 0) { g.globalAlpha = 0.6; ring(b.x, b.y, R + 14, { col: SLIMY2, w: 6, seed: 2460 }); g.globalAlpha = 1; }
   if (b.baby > 0) { const x = b.x - R - 18, y = b.y + 6; ring(x, y, 13, { fill, col, w: 2.8, seed: 3150 }); for (const d of [-1, 1]) { pencil([[x + d * 5, y - 11], [x + d * 13, y - 20], [x + d * 11, y - 6]], { close: true, fill, col, w: 2, seed: 3151 }); g.fillStyle = INK; g.fillRect(x + d * 5 - 1.5, y - 5, 3, 5); } }
